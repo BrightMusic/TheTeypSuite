@@ -19,20 +19,20 @@ wait 100
 turn K1 -2
 wait 50
 shot sampler_11k.png
-turn K2 -1
+turn K4 -1
 wait 1500
 expect sampler 3
 wait 1500
 shot sampler_rec.png
-turn K2 1
+turn K4 1
 wait 100
 expect sampler 4
 expect sampler_n >25000
-spin K3 100
-spin K4 -40
+spin K2 100
+spin K3 -40
 wait 450
 peakreset
-turn K2 1
+turn K4 1
 wait 150
 expect sampler_play 1
 expect peak_db_min -50
@@ -67,7 +67,7 @@ wait 100
 wait 600
 expect sampler 2
 expect page Sample_Recorder
-turn K2 -1
+turn K4 -1
 wait 100
 expect sampler 1
 # DONE with nothing taken: no sample, the sampler closed

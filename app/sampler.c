@@ -1038,8 +1038,9 @@ static void sampler_knob(int k, int32_t e)
     int d = e > 0 ? 1 : -1;
     if (sr.state == SR_FLUSH)                    /* (the take going into the flash: a moment) */
         return;
-    if (k < 2)                                   /* (KNOB 1 the RATE, KNOB 2 the switch, 2026-11-19) */
-        k ^= 1;
+    k = (k + 1) & 3;                             /* (KNOB 1 the RATE, KNOB 2 the bank before a take and START after,
+                                                  * KNOB 3 END, KNOB 4 the switch, 2026-12-18; inside: 0 the switch,
+                                                  * 1 the RATE, 2 bank/START, 3 END) */
     if (k == 0) {                                /* the switch: one place a turn */
         int pos = sr_pos();
         if (sr_play_end && plat_ms() - sr_play_end < 500u)   /* (PLAY just ended: a turn meant to stop it does not
@@ -1074,7 +1075,7 @@ static void sampler_knob(int k, int32_t e)
             sr.rate_i = (uint8_t)clampi(sr.rate_i + d, 0, NSR_RATE - 1);
         return;
     }
-    if (k == 2 && sr.state == SR_READY) {        /* KNOB 3 before a take: the flash bank, A or B (2026-12-18) */
+    if (k == 2 && sr.state == SR_READY) {        /* KNOB 2 before a take: the flash bank, A or B (2026-12-18) */
         uint32_t a0, ae, b0, be;
         sr_banks(&a0, &ae, &b0, &be);
         if (d > 0 && be > b0)
@@ -1112,18 +1113,18 @@ static void sampler_knobs(knob_t *k)
     memset(k, 0, 4 * sizeof k[0]);
     for (int i = 0; i < 4; i++)
         k[i].live = -1;
-    kv(&k[1], "REC/PLAY", POS_N[sr_pos() + 1], sr_pos() + 1, 2);   /* (KNOB 2 the switch, KNOB 1 the RATE, 2026-11-19) */
+    kv(&k[3], "REC/PLAY", POS_N[sr_pos() + 1], sr_pos() + 1, 2);   /* (KNOB 4 the switch, KNOB 1 the RATE, 2026-12-18) */
     kv(&k[0], "RATE", SR_RATE_N[sr.rate_i % NSR_RATE], sr.rate_i % NSR_RATE, NSR_RATE - 1);
     st[0] = en[0] = 0;
     sr_secs((uint32_t)((uint64_t)sr.ts * 10u / SR_RATE), st);
     sr_secs((uint32_t)((uint64_t)sr.te * 10u / SR_RATE), en);
-    kv(&k[2], "START", sr.state == SR_DONE ? st : "-", (int32_t)sr.ts, (int32_t)(sr.n ? sr.n : 1u));
-    if (sr.state == SR_READY)                    /* (before a take: the flash bank) */
-        kv(&k[2], "BANK", sr_bank ? "B" : "A", sr_bank, 1);
-    kv(&k[3], "END", sr.state == SR_DONE ? en : "-", (int32_t)sr.te, (int32_t)(sr.n ? sr.n : 1u));
+    kv(&k[1], "START", sr.state == SR_DONE ? st : "-", (int32_t)sr.ts, (int32_t)(sr.n ? sr.n : 1u));
+    if (sr.state == SR_READY)                    /* (before a take: the flash bank; after: START, 2026-12-18) */
+        kv(&k[1], "BANK", sr_bank ? "B" : "A", sr_bank, 1);
+    kv(&k[2], "END", sr.state == SR_DONE ? en : "-", (int32_t)sr.te, (int32_t)(sr.n ? sr.n : 1u));
     k[0].off = sr.state != SR_READY;
-    k[2].off = sr.state != SR_DONE && sr.state != SR_READY;
-    k[3].off = sr.state != SR_DONE;
+    k[1].off = sr.state != SR_DONE && sr.state != SR_READY;
+    k[2].off = sr.state != SR_DONE;
 }
 /* the slide switch (KNOB 1's colour), its knob at kx (-1 RECORD .. 1 PLAY, moving: animated), its three pictures
  * (the one under the knob in the paper's colour); recording, the dot red, blinking. Its look being tried (the host's
@@ -1148,7 +1149,7 @@ static void sr_icon(int i, float x, float cy, float sc, uint16_t ic, int rec_on)
 }
 static void sr_switch(float cx, float cy, float kx, int rec_on)
 {
-    const uint16_t C = KNOB_C[1], CL = c565_mix(K_BG, KNOB_C[1], 70);   /* (KNOB 2's, 2026-11-19) */
+    const uint16_t C = KNOB_C[3], CL = c565_mix(K_BG, KNOB_C[3], 70);   /* (KNOB 4's, 2026-12-18) */
     const int st = sr_sw_style;
     const float sp = 34.0f, w = 108.0f, x0 = cx - w * 0.5f, px = cx + kx * sp;   /* (the knob's place) */
     const int near = (int)(kx < -0.5f ? 0 : kx > 0.5f ? 2 : 1);
@@ -1336,7 +1337,7 @@ static void draw_sampler(void)
             const felucca_font_t *F = &FONT_31, *RF = &FONT_21, *BF = &FONT_23;
             const uint16_t rc = sr.state == SR_READY ? KNOB_C[0] : c565_mix(K_BG, K_DIM, 120);   /* (KNOB 1's; while
                                                   * it cannot change: grey) */
-            const uint16_t bc = sr.state == SR_READY ? KNOB_C[2] : K_DIM;   /* (the bank: KNOB 3's while it can) */
+            const uint16_t bc = sr.state == SR_READY ? KNOB_C[1] : K_DIM;   /* (the bank: KNOB 2's while it can) */
             const char *rn = SR_RATE_N[sr.rate_i % NSR_RATE], *bl = sr_bank ? "(B)" : "(A)";
             char dn[16];
             t[0] = dn[0] = 0;
@@ -1405,7 +1406,7 @@ static void draw_sampler(void)
         if (done)                                /* START, END: as the tape's loop ends, a line and a ring on it */
             for (int e = 0; e < 2; e++) {
                 float x = (float)(x0 + (int32_t)(e ? ce : cs)) + 0.5f;
-                uint16_t mc = KNOB_C[2 + e];
+                uint16_t mc = KNOB_C[1 + e];   /* (START KNOB 2, END KNOB 3, 2026-12-18) */
                 cv_linef(x, (float)(cy - hh - 2), x, (float)(cy + hh + 2), mc, 2.0f);
                 cv_dotf(x, (float)(cy - hh - 7), 5.5f, mc);
                 cv_dotf(x, (float)(cy - hh - 7), 2.6f, K_BG);
