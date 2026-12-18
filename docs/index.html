@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Teyp Suite – a tape studio for the M-VAVE FM-1</title>
+<meta name="description" content="The Teyp Suite: free, open-source firmware that turns the M-VAVE FM-1 into a small tape-based studio.">
+<style>
+  :root {
+    --bezel: #1d1612; --paper: #efe4cf; --ink: #2b211b; --dim: #8c7a66;
+    --k1: #a01e32; --k2: #1e6e8c; --k3: #ff7000; --k4: #cd5aff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: var(--bezel); color: var(--paper);
+    font-family: "Barlow", "Segoe UI", system-ui, sans-serif; }
+  .deck { position: fixed; inset: 0; }
+  .slide { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+    padding: 3.2vh 7vw 9vh; opacity: 0; visibility: hidden; transform: translateX(4vw);
+    transition: opacity .35s, transform .35s, visibility .35s; }
+  .slide.on { opacity: 1; visibility: visible; transform: none; }
+  .slide.left { transform: translateX(-4vw); }
+  h1, h2 { font-weight: 800; letter-spacing: .01em; line-height: 1.05; text-align: center; }
+  h1 { font-size: clamp(28px, 6vh, 64px); }
+  h2 { font-size: clamp(24px, 5vh, 52px); }
+  .sub { color: var(--dim); font-size: clamp(14px, 2.4vh, 24px); margin-top: .6vh; text-align: center; }
+  ul { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: .8vh 1.2vw;
+    margin: 2.2vh 0 2.4vh; max-width: 1200px; }
+  li { background: #2c221c; border-radius: 999px; padding: .7vh 1.2vw; font-size: clamp(13px, 2.1vh, 21px);
+    border-left: 6px solid var(--c, var(--k1)); }
+  li b { color: #fff; }
+  li:nth-child(4n+2) { --c: var(--k2); } li:nth-child(4n+3) { --c: var(--k3); } li:nth-child(4n+4) { --c: var(--k4); }
+  .shots { flex: 1; width: 100%; min-height: 0; display: flex; flex-wrap: wrap; justify-content: center;
+    align-content: center; gap: var(--g, 12px); }
+  .shots figure { width: var(--s, 160px); }
+  .shots img { display: block; width: 100%; aspect-ratio: 1; border-radius: 8px;
+    box-shadow: 0 0 0 3px #3a2e26, 0 6px 18px #0008; }
+  .shots figcaption { color: var(--dim); text-align: center; font-size: clamp(10px, 1.5vh, 15px); margin-top: .5vh;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  code { background: #2c221c; color: #fff; padding: .1em .4em; border-radius: 4px; font-size: .92em; }
+  a { color: #8fd0ef; }
+  .nav { position: fixed; top: 50%; transform: translateY(-50%); width: 6vw; min-width: 44px; height: 30vh;
+    background: none; border: 0; color: var(--paper); font-size: clamp(30px, 6vh, 64px); cursor: pointer; opacity: .55; }
+  .nav:hover { opacity: 1; } .nav:disabled { opacity: .1; cursor: default; }
+  #prev { left: 0; } #next { right: 0; }
+  .dots { position: fixed; bottom: 3vh; left: 0; right: 0; display: flex; justify-content: center; gap: 12px; }
+  .dots button { width: 13px; height: 13px; border-radius: 50%; border: 0; background: #4a3c32; cursor: pointer; }
+  .dots button.on { background: var(--paper); }
+  .foot { position: fixed; bottom: 2.6vh; right: 2vw; font-size: 13px; color: var(--dim); }
+  @media (max-width: 700px) { .foot { display: none; } .slide { padding: 2.5vh 4vw 8vh; } .nav { width: 34px; min-width: 34px; } }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<section class="slide">
+  <h1>The Teyp Suite</h1>
+  <p class="sub">A small tape studio for the M-VAVE FM-1 · free, open-source firmware</p>
+  <ul>
+    <li><b>Five tapes</b> instead of patterns</li>
+    <li><b>Cut, glue, lift, drop</b> – like real tape</li>
+    <li><b>Every knob has its colour</b>, everywhere</li>
+    <li><b>Pictures, not numbers</b> on every page</li>
+  </ul>
+  <div class="shots">
+    <figure><img src="site/splash.png" alt="Splash screen"><figcaption>Start</figcaption></figure>
+    <figure><img src="site/tape.png" alt="Tape view with five tapes"><figcaption>The tape</figcaption></figure>
+    <figure><img src="site/tape-tools.png" alt="Tape tools"><figcaption>Tape Tools</figcaption></figure>
+    <figure><img src="site/preset.png" alt="Preset"><figcaption>Preset</figcaption></figure>
+    <figure><img src="site/adjust-bellows.png" alt="Adjust page of the organ"><figcaption>Adjust</figcaption></figure>
+    <figure><img src="site/master-lfo.png" alt="Master LFO"><figcaption>Master LFO</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Record. Cut. Rearrange.</h2>
+  <ul>
+    <li><b>Record</b> onto five tapes, in loops or straight through</li>
+    <li><b>Tape Tools:</b> split, glue, lift, drop, erase bar, new bar</li>
+    <li><b>Undo</b> for every edit – or <b>Hardcore mode</b>: none</li>
+    <li><b>Capture:</b> hold REC – the last 8 bars you played land on the tape</li>
+    <li><b>Scene Remix:</b> hear your song in a new order</li>
+    <li><b>Quantize</b> per tape, without touching the notes</li>
+  </ul>
+  <div class="shots">
+    <figure><img src="site/tape.png" alt="Tape view"><figcaption>Tape</figcaption></figure>
+    <figure><img src="site/tape-tools.png" alt="Tape tools"><figcaption>Tape Tools</figcaption></figure>
+    <figure><img src="site/scene-remix.png" alt="Scene Remix"><figcaption>Scene Remix</figcaption></figure>
+    <figure><img src="site/quantization.png" alt="Quantization"><figcaption>Quantization</figcaption></figure>
+    <figure><img src="site/tempo.png" alt="Tempo and metronome"><figcaption>Tempo</figcaption></figure>
+    <figure><img src="site/projects.png" alt="Projects"><figcaption>Projects</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Instruments</h2>
+  <ul>
+    <li><b>Engines:</b> knit, rayon, jacquard, bellows, cane, voile, oriental, fm6</li>
+    <li><b>Drum kits</b> and <b>sample kits</b></li>
+    <li><b>Scale</b> on the white keys, <b>chords</b> with strum, <b>arpeggiator</b></li>
+    <li><b>Favourites:</b> turn the heart</li>
+  </ul>
+  <div class="shots">
+    <figure><img src="site/preset.png" alt="Preset"><figcaption>Preset</figcaption></figure>
+    <figure><img src="site/combination.png" alt="Combination"><figcaption>Combination</figcaption></figure>
+    <figure><img src="site/adjust-knit.png" alt="Adjust knit"><figcaption>knit</figcaption></figure>
+    <figure><img src="site/adjust-rayon.png" alt="Adjust rayon"><figcaption>rayon</figcaption></figure>
+    <figure><img src="site/adjust-jacquard.png" alt="Adjust jacquard"><figcaption>jacquard</figcaption></figure>
+    <figure><img src="site/adjust-bellows.png" alt="Adjust bellows"><figcaption>bellows</figcaption></figure>
+    <figure><img src="site/adjust-cane.png" alt="Adjust cane"><figcaption>cane</figcaption></figure>
+    <figure><img src="site/adjust-voile.png" alt="Adjust voile"><figcaption>voile</figcaption></figure>
+    <figure><img src="site/adjust-oriental.png" alt="Adjust oriental"><figcaption>oriental</figcaption></figure>
+    <figure><img src="site/drumkit.png" alt="Drum kit"><figcaption>Drum kit</figcaption></figure>
+    <figure><img src="site/drumkit-adjust.png" alt="Drum kit adjust"><figcaption>Kit adjust</figcaption></figure>
+    <figure><img src="site/polyphony.png" alt="Polyphony"><figcaption>Polyphony</figcaption></figure>
+    <figure><img src="site/scale.png" alt="Scale"><figcaption>Scale</figcaption></figure>
+    <figure><img src="site/chords.png" alt="Chords"><figcaption>Chords</figcaption></figure>
+    <figure><img src="site/arpeggiator.png" alt="Arpeggiator"><figcaption>Arpeggiator</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Sampler</h2>
+  <ul>
+    <li><b>Record samples</b> on the device: phone or PC via USB-C</li>
+    <li><b>Trim</b>, loop, one-shot, level and envelope per sample</li>
+    <li><b>Sample kits:</b> your own samples, one per key</li>
+  </ul>
+  <div class="shots">
+    <figure><img src="site/sample-recorder.png" alt="Sample Recorder"><figcaption>Sample Recorder</figcaption></figure>
+    <figure><img src="site/sample-kit.png" alt="Sample kit"><figcaption>Kit</figcaption></figure>
+    <figure><img src="site/sample-parameters.png" alt="Sample parameters"><figcaption>Sample Parameters</figcaption></figure>
+    <figure><img src="site/kit-amplitude.png" alt="Kit envelope"><figcaption>Kit envelope</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Shape the sound</h2>
+  <ul>
+    <li><b>Envelope</b> and <b>filter</b> per tape</li>
+    <li><b>Two effects</b>: delay, chorus, flanger · lush and studio reverb</li>
+    <li><b>Character</b>, <b>background noise</b>, <b>master LFO</b></li>
+    <li><b>Master EQ</b>, compressor and pump, <b>mix</b></li>
+  </ul>
+  <div class="shots">
+    <figure><img src="site/amplitude.png" alt="Amplitude envelope"><figcaption>Amplitude</figcaption></figure>
+    <figure><img src="site/filter.png" alt="Filter"><figcaption>Filter</figcaption></figure>
+    <figure><img src="site/fx-sends.png" alt="FX sends"><figcaption>FX Sends</figcaption></figure>
+    <figure><img src="site/character.png" alt="Character"><figcaption>Character</figcaption></figure>
+    <figure><img src="site/fx1.png" alt="FX I"><figcaption>FX I</figcaption></figure>
+    <figure><img src="site/fx2.png" alt="FX II"><figcaption>FX II</figcaption></figure>
+    <figure><img src="site/background-noise.png" alt="Background noise"><figcaption>Background Noise</figcaption></figure>
+    <figure><img src="site/master-lfo.png" alt="Master LFO"><figcaption>Master LFO</figcaption></figure>
+    <figure><img src="site/master-eq.png" alt="Master EQ"><figcaption>Master EQ</figcaption></figure>
+    <figure><img src="site/master-out.png" alt="Master out"><figcaption>Master out</figcaption></figure>
+    <figure><img src="site/mix.png" alt="Mix"><figcaption>Mix</figcaption></figure>
+    <figure><img src="site/tuning.png" alt="Tuning"><figcaption>Tuning</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Get it</h2>
+  <ul>
+    <li><b>Source:</b> <a href="https://github.com/BrightMusic/TheTapeSuite">github.com/BrightMusic/TheTapeSuite</a></li>
+    <li><b>Build:</b> see <a href="https://github.com/BrightMusic/TheTapeSuite/blob/main/BUILDING.md">BUILDING.md</a></li>
+    <li><b>Update mode:</b> hold OCT− and OCT+ for 5 seconds</li>
+    <li><b>Install:</b> <code>python3 base/tools/fm1_install.py thetapesuite.fwsc</code></li>
+    <li><b>At your own risk</b> – M-VAVE's firmware can be put back</li>
+    <li><b>Based on</b> LOOM-8 by Charles Vestal, fm1-base and Felucca by Leo Kuroshita</li>
+    <li><b>License:</b> GPL-3.0 (most files MPL-2.0)</li>
+  </ul>
+  <div class="shots">
+    <figure><img src="site/system.png" alt="System settings"><figcaption>System</figcaption></figure>
+    <figure><img src="site/projects.png" alt="Projects"><figcaption>Projects</figcaption></figure>
+    <figure><img src="site/pitch-bend.png" alt="Pitch bend"><figcaption>Pitch Bend</figcaption></figure>
+    <figure><img src="site/splash.png" alt="Splash"><figcaption>The Teyp Suite</figcaption></figure>
+  </div>
+</section>
+
+</div>
+<button class="nav" id="prev" aria-label="Previous">&#8249;</button>
+<button class="nav" id="next" aria-label="Next">&#8250;</button>
+<nav class="dots" aria-label="Sections"></nav>
+<div class="foot">Not affiliated with M-VAVE or teenage engineering.</div>
+<script>
+  const S = [...document.querySelectorAll('.slide')], dots = document.querySelector('.dots');
+  let i = 0;
+  S.forEach((_, k) => { const b = document.createElement('button'); b.setAttribute('aria-label', 'Section ' + (k + 1));
+    b.onclick = () => go(k); dots.appendChild(b); });
+  function fit(s) {                      /* the biggest square that lets all screenshots fit without scrolling */
+    const box = s.querySelector('.shots'); if (!box) return;
+    const n = box.children.length, W = box.clientWidth, H = box.clientHeight;
+    const g = Math.max(8, Math.min(W, H) * 0.025), cap = 26; let best = 40;
+    for (let c = 1; c <= n; c++) {
+      const r = Math.ceil(n / c), sz = Math.min((W - (c - 1) * g) / c, (H - (r - 1) * g) / r - cap);
+      best = Math.max(best, Math.floor(sz));
+    }
+    box.style.setProperty('--s', best + 'px'); box.style.setProperty('--g', g + 'px');
+  }
+  function go(k) {
+    i = Math.max(0, Math.min(S.length - 1, k));
+    S.forEach((s, j) => { s.classList.toggle('on', j === i); s.classList.toggle('left', j < i); });
+    [...dots.children].forEach((d, j) => d.classList.toggle('on', j === i));
+    document.getElementById('prev').disabled = i === 0;
+    document.getElementById('next').disabled = i === S.length - 1;
+    fit(S[i]); history.replaceState(null, '', '#' + (i + 1));
+  }
+  document.getElementById('prev').onclick = () => go(i - 1);
+  document.getElementById('next').onclick = () => go(i + 1);
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); });
+  let tx = null;
+  addEventListener('touchstart', e => tx = e.touches[0].clientX, { passive: true });
+  addEventListener('touchend', e => { if (tx === null) return; const d = e.changedTouches[0].clientX - tx;
+    if (Math.abs(d) > 50) go(i + (d < 0 ? 1 : -1)); tx = null; });
+  addEventListener('resize', () => fit(S[i]));
+  S.forEach(s => { s.style.visibility = 'visible'; fit(s); s.style.visibility = ''; });
+  go((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>
