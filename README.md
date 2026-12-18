@@ -1,43 +1,30 @@
-# Allegro Suite for the M-VAVE FM-1
+# The Teyp Suite for the M-VAVE FM-1
 
-> **Allegro Suite is LOOM-8 (by Charles Vestal, <https://github.com/charlesvestal/fm1-loom>) rebuilt to work like an OP-1: a
-> four-track tape instead of patterns.** Record onto the tape, then lift, drop,
-> split, join and erase pieces of it, all on bar lines. See [docs/TAPE.md](docs/TAPE.md). The manual below still
-> describes the pattern sequencer for everything else (the sounds, the players, the mixer, MIDI).
+The Teyp Suite turns the M-VAVE FM-1 into a small tape-based studio, in the spirit of the OP-1: five tapes instead of
+patterns. Record onto a tape, then split, glue, lift, drop and erase pieces of it on bar lines, chain scenes, capture
+what you just played, and sample through USB-C.
 
-Allegro Suite keeps LOOM-8's sounds. LOOM-8 turns the M-VAVE FM-1 into a pocket groovebox: eight instrument tracks, each in its own colour, on
-eleven engines (eight synths: knit, rayon, jacquard, bellows, cane, voile, oriental (kanun, ud and ney) and fm6, a six-operator DX7-style FM synth; a sample player, a break slicer and a drum kit), 115 factory presets; a 64-step sequencer with step tricks and parameter locks; players (arp,
-strum, hold); weave, which crosses two patterns (bar by bar, step by step, or one's rhythm with the other's
-notes); throws (momentary effects); a conductor track that moves the song through a progression; two
-send-effect tracks (the reverb with the PlayStation's reverbs among its modes), a mixer with EQ
-and a compressor on the master, scenes and a song. MIDI over USB, Bluetooth and the TRS jack, and as a USB MIDI host
-for a keyboard or synth (through a powered hub). Built on
-[fm1-base](https://github.com/charlesvestal/fm1-base) and [felucca-bsp](https://github.com/hugelton/felucca-bsp),
-from [Felucca](https://github.com/hugelton/Felucca) by Leo Kuroshita (Hügelton Instruments), with X0X's sequencer
-discipline and Polly's menu paradigm.
+**The Teyp Suite is a modified version of LOOM-8 by Charles Vestal** (<https://github.com/charlesvestal/fm1-loom>):
+its sounds, engines, platform glue and much of its code are LOOM-8's. It is built on
+[fm1-base](https://github.com/charlesvestal/fm1-base) and [felucca-bsp](https://github.com/hugelton/felucca-bsp), from
+[Felucca](https://github.com/hugelton/Felucca) by Leo Kuroshita (Hügelton Instruments). LOOM-8's own credits are
+kept below and in `LICENSING.md`.
 
-- **Read the manual**: [docs/MANUAL.md](docs/MANUAL.md), with a ten-minute quick start, every page and gesture, and screenshots
-- **Try it in your browser** (no FM-1 needed): <https://charlesvestal.github.io/fm1-loom/emu/>
-- **Install it** (Chrome or Edge, with the FM-1 plugged in): <https://charlesvestal.github.io/fm1-loom/install/>
-- **Download the firmware file**: [releases](https://github.com/charlesvestal/fm1-loom/releases)
-
-Installing is at your own risk, though it's hard to get stuck: the web installer can put M-VAVE's
-firmware back, and an FM-1 that keeps crashing starts in a safe mode.
-
-The design is in `docs/superpowers/specs/2026-10-15-xy1-design.md`.
-
-Your projects and presets can be backed up to a computer and put back (the site's Backup page), and the screen
-mirrored to it and played from there (the Mirror page); your own
-samples load from their WAV files with `tools/thetapesuite_samples.py` (see the manual).
+Installing is at your own risk. The M-VAVE firmware can be put back with M-VAVE's or fm1-base's installer.
 
 ## Building and testing
 
-Allegro Suite is an app (`app/`) on fm1-base, a git submodule (`base/`): clone with `--recursive`. See `BUILDING.md`.
+The Teyp Suite is an app (`app/`) on fm1-base (`base/`, with felucca-bsp in `base/bsp`; included here as files, with this firmware's changes). See `BUILDING.md`.
 `tests/run_tests.sh` runs everything on the host, silently (the audio goes to WAV files). `LICENSING.md` says
-where the code comes from. Allegro Suite, like LOOM-8, is GPL-3.0-only as a whole (`COPYING`), for its fm6 engine and 909 models; most of its files are
+where the code comes from. The Teyp Suite, like LOOM-8, is GPL-3.0-only as a whole (`COPYING`), for its fm6 engine and 909 models; most of its files are
 MPL-2.0 (`LICENSE`), each on its own.
 
 ## Credits
+
+The Teyp Suite: a fork of LOOM-8 by Charles Vestal (MPL-2.0 / GPL-3.0-only as below). The screen's dimming by
+its colours instead of the backlight: after the idea of Frodhes by leonardoMirabal (no code from it).
+
+LOOM-8's credits, which hold for the code The Teyp Suite keeps:
 
 The platform: fm1-base and felucca-bsp (MPL-2.0), from Felucca by Leo Kuroshita (Hügelton Instruments), with his
 permission (felucca-bsp#4). cane and voile: Mutable Instruments Braids by Emilie Gillet (MIT). fm6: Melodee's FM6 by Kerem Kilic (Ellic Studio), portions by Leo Kuroshita (Hügelton Instruments), restating Dexed by Pascal Gauthier (GPL-3.0-or-later) and MSFA (Copyright 2012 Google Inc., Apache-2.0), with Felucca's and Melodee's own 24 voices. The reverb's PlayStation modes: PSXVerb (MIT). The x drums: after MACHINEDRUM by Omodaka9375 (MIT); sophie: Sophie by Matt Estela (MIT); clang: digisophie (MIT). The factory breaks: free loops by u/FCTRYBEATS,
@@ -48,5 +35,5 @@ encoder (Apache-2.0) and micro-ecc by Kenneth MacKay (BSD-2-Clause); the radio's
 after JieLi's AC79 SDK (Apache-2.0).
 The idea of a browser emulator: Groove OS.
 
-LOOM-8's way of working owes a great deal to teenage engineering's OP-XY, Allegro Suite's to the OP-1; neither is affiliated with
+LOOM-8's way of working owes a great deal to teenage engineering's OP-XY, The Teyp Suite's to the OP-1; neither is affiliated with
 teenage engineering.
