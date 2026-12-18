@@ -82,6 +82,8 @@ static void uh_ps_desc(uh_ps_t *p, uh_midi_t *m)
     if (d[1] == 2u && l >= 9u) {
         p->cfg = d[5];
     } else if (d[1] == 4u && l >= 9u) {
+        extern uint16_t uh_dg[8];
+        uh_dg[6]++;                                     /* (interfaces seen: the MIDI page) */
         if (m->found) {
             p->stop = 1;                                /* never combine interfaces or alternate settings */
             return;

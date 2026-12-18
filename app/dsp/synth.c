@@ -2156,7 +2156,15 @@ static void voice_release(voice_t *v)
     }
 }
 
-static void key_release(voice_t *v) { voice_release(v); }   /* a key let go: the release */
+static void key_release(voice_t *v)             /* a key let go: the release; a one-shot sample plays to its end
+                                                  * (it frees its voice there, smp_run's done; the user 2026-12-18) */
+{
+    if (v->engine == EG_SAMPLE && (int)v->c.ex[7] == SM_ONESHOT && v->c.ex[0] > 0.0f) {
+        v->held = 0;
+        return;
+    }
+    voice_release(v);
+}
 
 void synth_note_off(synth_t *s, int trk, uint32_t tag)
 {

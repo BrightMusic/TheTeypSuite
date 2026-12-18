@@ -443,6 +443,13 @@ const char *plat_usb_host_name(void) { return usb_host_name(); }
 const char *plat_usb_host_name(void) { return ""; }
 #endif
 #endif
+#if FELUCCA_USB_HOST
+extern uint16_t uh_dg[8];
+const uint16_t *plat_usb_host_diag(void) { return uh_dg; }   /* (the MIDI page, 2026-12-18) */
+#else
+static const uint16_t uh_dg0[8];
+const uint16_t *plat_usb_host_diag(void) { return uh_dg0; }
+#endif
 
 /* the keys' velocity and pressure (APP_KEY_SENSE): felucca-bsp's analog rows, as fm1-ctl and fm1-monk read them (the
  * converter's clock, a held key driven, the top row probed). Off, the converter is the main loop's (MASTER). */

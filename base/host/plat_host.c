@@ -464,6 +464,15 @@ const char *plat_usb_host_name(void)
     usbh_step();
     return uhs.conn ? uhs.name : "";
 }
+const uint16_t *plat_usb_host_diag(void)          /* (the device's last probe, as usb_host.c counts it: a connected
+                                                  * one MIDI ok, 2026-12-18) */
+{
+    static uint16_t dg[8];
+    usbh_step();
+    dg[0] = uhs.conn ? 8 : 0, dg[1] = uhs.conn ? 0x1234 : 0, dg[2] = uhs.conn ? 0x5678 : 0;
+    dg[3] = uhs.conn ? 101 : 0, dg[6] = uhs.conn ? 2 : 0, dg[7] = uhs.conn ? 0x0101 : 0;
+    return dg;
+}
 static uint32_t mk_pkt(const char *a, const char *b, const char *c);
 /* the script's usbh: plug NAME [in|out|nomidi] (both ways by default; _ in NAME a space), unplug, midi B0 B1 B2 (from the device) */
 static int usbh_cmd(const char *a, const char *b, const char *c, const char *d)

@@ -9,7 +9,7 @@ turn PRESET 2
 expect trk 3
 knob 3 engine sample
 tap EDIT
-turn ALGO 20
+turn ALGO 1
 expect page Sample_Recorder
 wait 50
 expect sampler 2
@@ -60,7 +60,7 @@ expect page Preset
 turn K3 8
 wait 300
 said SAMPLE ERASED
-turn ALGO 20
+turn ALGO 1
 wait 100
 # RECORD with nothing coming in over USB (2026-11-20): armed, waiting (the words on the card say why); the take
 # begins as audio comes

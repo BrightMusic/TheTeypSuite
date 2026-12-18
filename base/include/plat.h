@@ -142,6 +142,8 @@ int plat_usb_lost(void);
  * APP_USB_HOST_NAME (below): felucca-bsp's FELUCCA_USB_HOST_NAME reads it at the connection (another app's image stays
  * as it was, byte for byte). Main loop */
 const char *plat_usb_host_name(void);
+/* the USB host's last probe (The Teyp Suite, 2026-12-18; usb_host.c uh_dg): 8 words, all 0 without a host */
+const uint16_t *plat_usb_host_diag(void);
 uint32_t plat_midi_count(int port, int out);   /* messages through port PORT_* since the start (out: sent), real-time (clock...) left out */
 uint32_t plat_midi_ago(int port, int out);     /* ms since the last one (0xFFFFFFFF: none yet) */
 

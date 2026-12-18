@@ -100,10 +100,7 @@ static uint32_t sr_room(uint32_t *v0, uint32_t *vend)   /* the picked bank's roo
 {
     uint32_t a0, ae, b0, be;
     sr_banks(&a0, &ae, &b0, &be);
-    if (ae == a0 && be > b0)                     /* (no A: B) */
-        sr_bank = 1;
-    if (be == b0)
-        sr_bank = 0;
+    /* (only the user changes the bank, 2026-12-18: an empty one shows 0 s) */
     *v0 = sr_bank ? b0 : a0;
     *vend = sr_bank ? be : ae;
     return *vend - *v0;
@@ -136,16 +133,12 @@ static void sr_room_snap(void)                   /* (the picked bank's time left
     sr_room_b = sr_room(&v0, &ve);
 }
 static uint32_t sr_room_shown10(void) { return sr_room_b / 68u * 128u * 10u / SR_RATE; }   /* (at the rate now) */
-static uint32_t sr_room_all10(void) { return sr_room_all / 68u * 128u * 10u / SR_RATE; }
 static uint32_t sr_play_end;                     /* (PLAY ended by itself: when; the switch still a moment, 2026-12-18) */
 static int sr_live(void)                         /* (audio comes in: the packets still counting; unplugged, a config can
                                                   * linger, 2026-12-18) */
 {
-    static uint32_t lp, lt;
-    const uint32_t p = plat_usb_in_pkts();
-    if (p != lp)
-        lp = p, lt = plat_ms() | 1u;
-    return plat_usb_in_live() && lt && plat_ms() - lt < 500u;
+    return plat_usb_in_live();                   /* (back as before 2026-12-18: the packet count stopped takes at
+                                                  * once on the device, and made the hint come and go) */
 }
 extern volatile uint8_t eng_lend_req, eng_lent;   /* (engine.c: the effects' lines lent) */
 uint8_t *eng_lines(int i, uint32_t *bytes);
@@ -1078,10 +1071,8 @@ static void sampler_knob(int k, int32_t e)
     if (k == 2 && sr.state == SR_READY) {        /* KNOB 2 before a take: the flash bank, A or B (2026-12-18) */
         uint32_t a0, ae, b0, be;
         sr_banks(&a0, &ae, &b0, &be);
-        if (d > 0 && be > b0)
-            sr_bank = 1;
-        else if (d < 0 && ae > a0)
-            sr_bank = 0;
+        (void)a0, (void)ae, (void)b0, (void)be;
+        sr_bank = (uint8_t)(d > 0);
         sr_room_snap();
         return;
     }
@@ -1146,6 +1137,24 @@ static void sr_icon(int i, float x, float cy, float sc, uint16_t ic, int rec_on)
         const float tri[6] = {x - 4.5f * sc, cy - 6.5f * sc, x + 6.5f * sc, cy, x - 4.5f * sc, cy + 6.5f * sc};
         cv_poly(tri, 3, ic);
     }
+}
+static void sr_swoop(float x0, float y0, float x1, float y1, uint16_t c)   /* FLASH BANK's arrow: out to the left,
+                                                  * a smooth bend down onto the letter; solid, its head straight down
+                                                  * (2026-12-18) */
+{
+    const float c1x = x0 + (x1 - x0) * 0.6f - (x1 > x0 - 8.0f ? 10.0f : 0.0f), c1y = y0, c2x = x1, c2y = y1 - (y1 - y0) * 0.5f;
+    float px = x0, py = y0;
+    for (int i = 1; i <= 40; i++) {
+        float t = (float)i / 40.0f, u = 1.0f - t;
+        float x = u * u * u * x0 + 3.0f * u * u * t * c1x + 3.0f * u * t * t * c2x + t * t * t * x1;
+        float y = u * u * u * y0 + 3.0f * u * u * t * c1y + 3.0f * u * t * t * c2y + t * t * t * y1;
+        if (i == 40)                             /* (the line into the head: no gap) */
+            y -= 3.0f;
+        cv_linef(px, py, x, y, c, 2.2f);
+        cv_dotf(x, y, 1.1f, c);                  /* (round joints: no kinks) */
+        px = x, py = y;
+    }
+    tool_solid_head(x1, y1, 0.0f, 1.0f, c);      /* (straight down) */
 }
 static void sr_switch(float cx, float cy, float kx, int rec_on)
 {
@@ -1292,8 +1301,7 @@ static void draw_sampler(void)
 {
     const int pos = sr_pos(), down = (int)(ui.btn >> B_SEL & 1u), rec_on = 0;   /* (recording: nothing blinks, 2026-11-18) */
     const int hint = sr.state != SR_REC && !(sr.state == SR_DONE && sr.n) && !sr_live();
-    const int blink = 0;                         /* (the hint steady since 2026-12-18) */
-    (void)hint;
+    const int blink = hint && (plat_ms() / 400u & 1u);   /* (the hint blinks till audio comes in, again 2026-12-18) */
     static float kx;                             /* (the switch's knob, sliding to its place) */
     const int tgt = sr_bin_anim() && plat_ms() - sr_bin_t < 220u ? -1 : pos;   /* (erased: to the bin a moment) */
     kx += ((float)tgt - kx) * 0.35f;
@@ -1314,7 +1322,7 @@ static void draw_sampler(void)
     if (done && sr_prev_on())
         ph = (int32_t)((uint64_t)(uint32_t)eng_prev_pos * SR_COLS / sr.n);
     h = hash_u(hash_u(hash_u(h, sr.ts ^ sr.te << 12), (uint32_t)ph), (uint32_t)MAIN_H | sr_room_shown10() << 8 | (uint32_t)sr_bank << 30);
-    h = hash_u(h, sr_room_all10());
+    h = hash_u(h, sr_room_all + sr_bank);
     h = hash_u(h, (uint32_t)sr_bin_anim());
     h = hash_u(h, (uint32_t)(int32_t)(kx * 64.0f) + 1000u + (uint32_t)(sr_sw_style << 12 | sr_rate_style << 16));
     if (!big_begin(h))
@@ -1338,7 +1346,7 @@ static void draw_sampler(void)
             const uint16_t rc = sr.state == SR_READY ? KNOB_C[0] : c565_mix(K_BG, K_DIM, 120);   /* (KNOB 1's; while
                                                   * it cannot change: grey) */
             const uint16_t bc = sr.state == SR_READY ? KNOB_C[1] : K_DIM;   /* (the bank: KNOB 2's while it can) */
-            const char *rn = SR_RATE_N[sr.rate_i % NSR_RATE], *bl = sr_bank ? "(B)" : "(A)";
+            const char *rn = SR_RATE_N[sr.rate_i % NSR_RATE];
             char dn[16];
             t[0] = dn[0] = 0;
             sr_secs(sr.state == SR_DONE ? (sr.te > sr.ts ? sr.te - sr.ts : 0u) * 10u / SR_RATE   /* (the part kept:
@@ -1351,8 +1359,38 @@ static void draw_sampler(void)
             const float dm = (float)ry + 14.0f;  /* (the denominator's capitals' middle: cap_y's c2 / 2) */
             text_c(fx, 4, F, t, K_TEXT);
             cv_linef((float)fx0, (float)ly + 0.5f, (float)(fx0 + fw), (float)ly + 0.5f, K_TEXT, 1.5f);
-            text_c(fx, ry, F, dn, K_DIM);
-            cv_text(fx0 + fw + 3, cap_y(ry, 30, BF) - 1, BF, bl, bc);
+            (void)bc;
+            text_c(fx, ry, F, dn, KNOB_C[1]);    /* (the bank's time: KNOB 2's, 2026-12-18) */
+            {                                    /* A and B side by side (no brackets), KNOB 2's; over them, top right,
+                                                  * FLASH / BANK justified, a swinging dashed arrow from it to the
+                                                  * picked one (as FX Sends'), 2026-12-18 */
+                const felucca_font_t *FA = sr_bank ? BF : F, *FB = sr_bank ? F : BF;   /* (the picked one larger) */
+                const int32_t ax = fx0 + fw + 6, aw = text_w(FA, "A"), bx = ax + aw + 8, bw = text_w(FB, "B");
+                cv_text(ax, cap_y(ry, 30, FA) - 1, FA, "A", KNOB_C[1]);
+                cv_text(bx, cap_y(ry, 30, FB) - 1, FB, "B", KNOB_C[1]);
+                if (sr.state != SR_REC && sr.state != SR_FLUSH) {
+                    const felucca_font_t *LF = &FONT_12B;
+                    static const char W1[] = "FLASH", W2[] = "BANK";
+                    const int32_t w1 = text_w(LF, W1), x1 = 234 - w1;
+                    int32_t lw = 0, gap;
+                    char ch[2] = {0, 0};
+                    cv_text(x1, 4, LF, W1, KNOB_C[1]);
+                    for (int i = 0; i < 4; i++)
+                        ch[0] = W2[i], lw += text_w(LF, ch);
+                    gap = (w1 - lw) / 3;
+                    for (int i = 0, x = x1; i < 4; i++) {   /* (justified: as wide as FLASH) */
+                        ch[0] = W2[i];
+                        cv_text(i == 3 ? 234 - text_w(LF, ch) : x, 18, LF, ch, KNOB_C[1]);
+                        x += text_w(LF, ch) + gap;
+                    }
+                    {
+                        const float tx = (float)(sr_bank ? bx + bw / 2 : ax + aw / 2), ty = (float)ry - 7.0f,
+                                    sx = (float)x1 - 4.0f, sy = 24.0f;   /* (from left of the words, down onto
+                                                  * the letter's top) */
+                        sr_swoop(sx, sy, tx, ty, KNOB_C[1]);
+                    }
+                }
+            }
             if (rate) {                          /* the rate under its picture, an arrow from it to the time left */
                 const float tip = (float)fx0 - 3.0f, tail = (float)(rx0 + rw) + 4.0f;
                 sr_rate_pic((float)rx0 + (float)rw * 0.5f - 28.0f, (float)ry - 18.0f, sr.rate_i, rc);
@@ -1364,12 +1402,6 @@ static void draw_sampler(void)
                         cv_poly(hd, 3, K_DIM);
                     }
                 }
-            }
-            if (sr.state != SR_REC && sr.state != SR_FLUSH) {   /* the banks together, top right */
-                char ab[24];
-                s_cat(num_s(sr_room_all10() / 10u, s_cat(ab, "A + B = ")), " s");
-                text_r(234, 6, &FONT_12, "FLASH BANKS", K_DIM);
-                text_r(234, 21, &FONT_12, ab, K_DIM);
             }
         }
         if (done && ce > cs)                     /* the part kept: tinted */
@@ -1397,8 +1429,10 @@ static void draw_sampler(void)
             {                               /* (one step, as large as it fits; the user's words, 2026-12-18) */
                 static const char *const L1 = "Connect phone/PC via USB-C", *const L2 = "and set its Audio Out to FM-1.";
                 const felucca_font_t *f = fit_big(text_w(&FONT_31, L1) > text_w(&FONT_31, L2) ? L1 : L2, 228);
-                text_c(120, cy - f->h - 2, f, L1, K_DIM);   /* (steady: no blinking with one step) */
-                text_c(120, cy + 2, f, L2, K_DIM);
+                if (!blink) {
+                    text_c(120, cy - f->h - 2, f, L1, K_DIM);
+                    text_c(120, cy + 2, f, L2, K_DIM);
+                }
             }
         }
         if (ph >= 0 && ph < SR_COLS)             /* where PLAY is (3 px, dark, clear of the waveform, 2026-12-18) */
@@ -1415,7 +1449,7 @@ static void draw_sampler(void)
         if (sr_clip_on(ph))
             sr_clip_draw(79.0f, (float)(cy - hh - 24));   /* (over the waveform: the time left took its place, 2026-12-18) */
         if (sr.state == SR_DONE || sr.state == SR_REC)   /* (only with a take to keep, 2026-12-18) */
-            sel_key(128, (float)MAIN_H - 22.0f, down, "DONE");   /* (the corner, down right) */
+            sel_key(128, (float)MAIN_H - 22.0f, down, "SAVE");   /* (SAVE, the user 2026-12-18) */   /* (the corner, down right) */
         big_pass_end();
     }
 }

@@ -34,6 +34,12 @@ enum { UH_MSG_NONE, UH_MSG_ON, UH_MSG_OFF, UH_MSG_MIDI, UH_MSG_NOMIDI, UH_MSG_LO
 static uint8_t uh_rx[64 + 4] __attribute__((aligned(4)));
 static uint8_t uh_cfg[16];                                   /* a configuration's head (the rest is parsed as it comes,
                                                              * uh_ps: 2026-12-18, it was cut at 320 bytes) */
+uint16_t uh_dg[8];                                           /* (The Teyp Suite, 2026-12-18) the last probe, for the app's
+                                                             * MIDI page: 0 its stage (1 no device descriptor, 2 address,
+                                                             * 3 config head, 4 config, 5 no MIDI interface, 6 SET_CONFIG,
+                                                             * 7 SET_INTERFACE, 8 MIDI ok, 9 a hub), 1 VID, 2 PID, 3 the
+                                                             * config's length, 4 device class, 5 probes, 6 interfaces seen,
+                                                             * 7 MIDI's endpoints (in << 8 | out) */
 static uh_ps_t *uh_ps;                                       /* set: uh_ctl's IN data goes to this parse */
 static uh_midi_t *uh_pm;
 static struct {
@@ -194,33 +200,51 @@ static int uh_probe(uint8_t depth, uh_midi_t *m)
     uint8_t d8[8], mps, cls, addr = uh.next_addr++;
     uint32_t total;
     int r;
+    uh_dg[5]++;
+    uh_dg[0] = 1;
     r = uh_ctl(0, 0x80, 6, 0x0100, 0, 8, d8, 8);        /* GET_DESCRIPTOR(device), first 8 bytes */
     if (r < 8)
         return 0;
     mps = d8[7] == 16u || d8[7] == 32u || d8[7] == 64u ? d8[7] : 8u;
     cls = d8[4];
+    uh_dg[4] = cls;
+    uh_dg[0] = 2;
     if (uh_ctl(0, 0x00, 5, addr, 0, 0, 0, mps) < 0)     /* SET_ADDRESS */
         return 0;
     uh_wait(10);                                        /* the device settles to its new address */
+    if (uh_ctl(addr, 0x80, 6, 0x0100, 0, 12, uh_cfg, mps) >= 12)   /* (its VID and PID: the MIDI page) */
+        uh_dg[1] = (uint16_t)(uh_cfg[8] | uh_cfg[9] << 8), uh_dg[2] = (uint16_t)(uh_cfg[10] | uh_cfg[11] << 8);
+    uh_dg[0] = 3;
     r = uh_ctl(addr, 0x80, 6, 0x0200, 0, 9, uh_cfg, mps);
     if (r < 9)
         return 0;
     total = (uint32_t)(uh_cfg[2] | uh_cfg[3] << 8);
-    if (cls == 9u)                                      /* a hub */
+    uh_dg[3] = (uint16_t)total;
+    if (cls == 9u) {                                    /* a hub */
+        uh_dg[0] = 9;
         return depth == 0u ? uh_hub_probe(addr, mps, uh_cfg[5], m) : 0;
+    }
+    uh_dg[0] = 4, uh_dg[6] = 0;
     {                                                   /* the whole configuration, parsed as it comes */
         uh_ps_t ps = {{0}};
         *m = (uh_midi_t){0};
         uh_ps = &ps, uh_pm = m;
         r = uh_ctl(addr, 0x80, 6, 0x0200, 0, (uint16_t)(total < 9u ? 9u : total), 0, mps);
         uh_ps = 0, uh_pm = 0;
-        if (r < 9 || !m->found)
+        if (r < 9)
+            return 0;
+        uh_dg[7] = (uint16_t)(m->in_ep << 8 | m->out_ep);
+        uh_dg[0] = 5;
+        if (!m->found)
             return 0;
     }
+    uh_dg[0] = 6;
     if (uh_ctl(addr, 0x00, 9, m->cfg, 0, 0, 0, mps) < 0)   /* SET_CONFIGURATION */
         return 0;
+    uh_dg[0] = 7;
     if (m->alt && uh_ctl(addr, 0x01, 11, m->alt, m->iface, 0, 0, mps) < 0)   /* SET_INTERFACE */
         return 0;
+    uh_dg[0] = 8;
 #if FELUCCA_USB_HOST_NAME
     uh_name_read(addr, mps);
 #endif

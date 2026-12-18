@@ -3662,6 +3662,13 @@ static void knob_do(int k, int32_t e)
         return;
     case P_STATUS: (void)debug_knob; status_knob(k, e); return;   /* (System Settings: one row, 2026-12-02) */
     case P_DEBUG: if (k == 0 && e) dbg_reset(); return;   /* (DEBUG: KNOB 1 clears its counts, 2026-12-18) */
+    case P_MIDIDBG:                              /* (MIDI: KNOB 1 the USB port, up HOST, down DEVICE, 2026-12-18) */
+        if (k == 0 && e) {
+#if FM1B_USB_HOST
+            plat_usb_host(e > 0), usb_want = (int8_t)(e > 0);
+#endif
+        }
+        return;
     case P_PLAYERS:                              /* the Arpeggiator: KNOB 1 on/off, 2 pattern, 3 range, 4 speed */
         if (is_aux(trk) || is_drum(trk))
             return;
@@ -3992,6 +3999,7 @@ static void knob_do(int k, int32_t e)
         if (K[w] >= 1 && K[w] <= SMP_NSET) {     /* (the sample's own settings: a factory one's too, 2026-11-26) */
             static const uint8_t KP[4] = {US_START, US_LEN, US_MODE, US_LV};
             const int u = K[w] - 1;
+            k = (k + 2) & 3;                     /* (KNOB 1 MODE, 2 LEVEL, 3 START, 4 END, 2026-12-18) */
             uint8_t *us = smp_uset[u];
             if (!us[US_ROOT]) {                  /* (begun: the sample engine's defaults, the entry's root) */
                 uint8_t d[NTP];
@@ -4087,7 +4095,7 @@ static void presets(int32_t e)
             fx_pick(ui.page == P_FX1 ? AUX_FX1 : AUX_FX2, d);
         break;
     case P_CHARACTER:                            /* (the character's type: KNOB 1 only) */
-    case P_SAVE: case P_METRO: case P_CLICK: case P_QUANT: case P_TEMPO: case P_TUNE: case P_SETUP: case P_STATUS: case P_FLOW: case P_DEBUG:   /* (nothing of a track's here) */
+    case P_SAVE: case P_METRO: case P_CLICK: case P_QUANT: case P_TEMPO: case P_TUNE: case P_SETUP: case P_STATUS: case P_FLOW: case P_DEBUG: case P_MIDIDBG:   /* (nothing of a track's here) */
         break;
     case P_FILTER: case P_KITF:                  /* the filter type (a kit: the key's; Kit filter: the bus on / off) */
         if (!is_aux(trk) && !filter_card(ui.page) && !kit_filter_card(ui.page)) {   /* (a kit's card: no type to pick,
