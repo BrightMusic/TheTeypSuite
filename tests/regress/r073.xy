@@ -1,0 +1,65 @@
+# regress 073 (tests/regress/gen.py): preset, pages, lfo, pick, steps, knobs
+wait 300
+preset 5 sync_lead
+wait 30
+tap HOME
+wait 60
+turn ALGO -1
+wait 40
+turn ALGO 3
+wait 40
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par1.pan >-99999
+expect par1.e3 >-99999
+expect par1.oct >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap LFO
+wait 60
+turn K1 2
+turn K2 5
+turn K3 5
+wait 60
+tap EDIT
+wait 40
+turn SELECT -1
+wait 80
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par1.e3 >-99999
+expect par1.s >-99999
+expect par1.e1 >-99999
+expect page Zz
+wait 40
+shot c1.png
+tap SEQ
+wait 100
+turn ALGO 1
+wait 60
+tap SEQ
+wait 60
+turn K1 5
+wait 30
+turn K2 9
+wait 30
+turn K3 -1
+wait 30
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par2.level >-99999
+expect par2.cut >-99999
+expect par2.e2 >-99999
+expect page Zz
+wait 40
+shot c2.png

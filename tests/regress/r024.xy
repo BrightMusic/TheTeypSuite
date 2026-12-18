@@ -1,0 +1,61 @@
+# regress 024 (tests/regress/gen.py): fx, sampler, fx, octave
+wait 300
+tap FX
+turn ALGO 0
+wait 60
+turn K4 20
+wait 60
+listen
+turn PRESET -20
+turn PRESET 2
+knob 3 engine sample
+tap EDIT
+turn ALGO -20
+turn K3 1
+wait 700
+expect sampler_room >-99999
+usbin 1
+wait 100
+turn K2 -1
+wait 1800
+expect sampler_n >-99999
+turn K2 1
+wait 300
+shot sampler.png
+turn K1 -1
+wait 300
+expect sampler >-99999
+usbin 0
+wait 100
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par6.vmode >-99999
+expect par6.r >-99999
+expect par6.e4 >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap FX
+turn ALGO 3
+wait 60
+turn K1 20
+wait 60
+tap OCT+
+wait 60
+tap OCT+
+wait 300
+expect octave >-99999
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par4.pan >-99999
+expect par4.cut >-99999
+expect par4.e1 >-99999
+expect page Zz
+wait 40
+shot c1.png

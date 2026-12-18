@@ -1,0 +1,30 @@
+# (2026-11-25: QUANT off / 1/16 / 1/8 / 1/4) HOME's QUANT (KNOB 1, the tape track's): a note 11 ticks late (of a sixteenth's 24) in bar 2 plays late at 0 %; at
+# 100 % on its sixteenth, some 11 ticks sooner (the tape itself unchanged); 2026-12-13: QUANT on its own page (EDIT, after Polyphony), each tape its own
+wait 300
+spin PRESET 1
+wait 40
+expect trk 2
+tapenote 2 2 1 C4 100 1 11
+tap HOME
+expect quant2 0
+tap PLAY
+wait 1925
+expect voices 0
+wait 40
+expect voices >0
+tap PLAY
+wait 500
+tap EDIT
+turn ALGO 10
+turn ALGO -1
+expect page Quant
+turn K1 1
+tap HOME
+expect quant2 1
+expect quant3 0
+turn ALGO -10
+expect tape_head 1
+tap PLAY
+wait 1925
+expect voices >0
+tap PLAY

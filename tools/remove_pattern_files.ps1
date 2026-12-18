@@ -1,0 +1,45 @@
+# Removes the files the tape replaced (the pattern sequencer's tests, AUTOSAVE's off: it is always on now). Run once
+# in PowerShell from this folder:
+#   powershell -ExecutionPolicy Bypass -File tools\remove_pattern_files.ps1
+$files = @(
+  "tests\host\seq_test.c",
+  "tests\host\seq_test.sh",
+  "tests\scenarios\autosave_off.xy",
+  "tests\scenarios\barsteps.xy",
+  "tests\scenarios\bass.xy",
+  "tests\scenarios\beat.xy",
+  "tests\scenarios\brain.xy",
+  "tests\scenarios\chordmode.xy",
+  "tests\scenarios\copyempty.xy",
+  "tests\scenarios\copypaste.xy",
+  "tests\scenarios\demo_cmds.xy",
+  "tests\scenarios\edits.xy",
+  "tests\scenarios\firstnote.xy",
+  "tests\scenarios\harmony.xy",
+  "tests\scenarios\hits.xy",
+  "tests\scenarios\jump.xy",
+  "tests\scenarios\kitedit.xy",
+  "tests\scenarios\liverec.xy",
+  "tests\scenarios\loop.xy",
+  "tests\scenarios\melcells.xy",
+  "tests\scenarios\migrate17.xy",
+  "tests\scenarios\multistep.xy",
+  "tests\scenarios\pattern_octave.xy",
+  "tests\scenarios\playfrom.xy",
+  "tests\scenarios\punch.xy",
+  "tests\scenarios\random.xy",
+  "tests\scenarios\recknob.xy",
+  "tests\scenarios\sceneclear.xy",
+  "tests\scenarios\scenes.xy",
+  "tests\scenarios\songprog.xy",
+  "tests\scenarios\stepfresh.xy",
+  "tests\scenarios\ticks.xy",
+  "tests\scenarios\undo.xy",
+  "tests\scenarios\ux_beat.xy",
+  "tests\scenarios\ux_chords.xy",
+  "tests\scenarios\ux_melody.xy",
+  "tests\scenarios\weavepage.xy",
+  "tests\scenarios\weavetrack.xy"
+)
+Set-Location (Split-Path $PSScriptRoot -Parent)
+foreach ($f in $files) { if (Test-Path $f) { Remove-Item $f; Write-Host "removed $f" } }

@@ -1,0 +1,67 @@
+# regress 037 (tests/regress/gen.py): knobs, pitch, tools, keys
+#env LOOM_DEMO=1
+wait 300
+turn K1 -1
+wait 30
+tap EDIT
+turn ALGO 3
+wait 60
+turn K1 1
+wait 60
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par5.e2 >-99999
+expect par5.s >-99999
+expect par5.e1 >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap HOME
+wait 60
+tap SEQ
+wait 100
+key w0 down
+wait 80
+key w0 up
+wait 80
+key w4 down
+wait 80
+key w0 up
+wait 80
+key w1 down
+wait 80
+key w0 up
+wait 80
+tap SEQ
+wait 100
+expect tape_n >-99999
+key w0 down
+wait 200
+key w0 up
+wait 40
+key w1 down
+wait 120
+key w1 up
+wait 40
+key w6 down
+wait 200
+key w6 up
+wait 40
+key w0 down
+wait 120
+key w0 up
+wait 40
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par3.level >-99999
+expect par3.cut >-99999
+expect par3.vmode >-99999
+expect page Zz
+wait 40
+shot c1.png

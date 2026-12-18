@@ -1,0 +1,49 @@
+# regress 131 (tests/regress/gen.py): adjust, steps, knobs, lfo
+wait 300
+tap EDIT
+turn ALGO 1
+wait 60
+turn K4 -5
+wait 60
+tap SEQ
+wait 100
+turn ALGO 1
+wait 60
+tap SEQ
+wait 60
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par1.level >-99999
+expect par1.s >-99999
+expect par1.e2 >-99999
+expect page Zz
+wait 40
+shot c0.png
+turn K2 1
+wait 30
+turn K3 -1
+wait 30
+turn K3 1
+wait 30
+turn K2 1
+wait 30
+tap LFO
+wait 60
+turn K1 2
+turn K2 5
+turn K3 5
+wait 60
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par1.d >-99999
+expect par1.e4 >-99999
+expect par1.oct >-99999
+expect page Zz
+wait 40
+shot c1.png

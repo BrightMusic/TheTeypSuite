@@ -1,0 +1,26 @@
+# GLO's Tempo page: KNOB 2 the BPM (KNOB 1 the meter, 2026-11-18) in whole steps, 40 .. 220 (no way round); kept over a restart
+wait 300
+tap GLO
+turn SELECT 2
+turn SELECT -2
+expect page Tempo
+expect tempo 120
+turn K2 1
+expect tempo 121
+spin K2 400
+wait 40
+expect tempo 220
+turn K2 1
+expect tempo 220
+spin K2 -600
+wait 40
+expect tempo 40
+turn K2 -1
+expect tempo 40
+spin K2 60
+wait 40
+expect tempo 100
+projsave 1
+reboot
+wait 400
+expect tempo 100

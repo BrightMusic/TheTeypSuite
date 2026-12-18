@@ -1,0 +1,84 @@
+# regress 140 (tests/regress/gen.py): pages, loop, save, head, gfx, chords
+wait 300
+tap GLO
+wait 60
+turn ALGO -2
+wait 40
+turn ALGO 2
+wait 40
+turn ALGO 1
+wait 40
+turn ALGO 3
+wait 40
+tapeloop 1 3
+tap PLAY
+wait 2500
+tap PLAY
+wait 200
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par6.cut >-99999
+expect par6.e4 >-99999
+expect par6.level >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap SAVE
+wait 100
+turn K2 0
+wait 60
+shot save.png
+tap HOME
+wait 60
+tap HOME
+wait 60
+turn ALGO 1
+wait 80
+expect tape_head >-99999
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par5.r >-99999
+expect par5.d >-99999
+expect par5.cut >-99999
+expect page Zz
+wait 40
+shot c1.png
+tap GLO
+turn ALGO 20
+turn ALGO -2
+wait 60
+turn K1 1
+turn K2 10
+wait 60
+tap ARP
+turn ALGO 1
+wait 60
+turn K1 1
+turn K2 5
+turn K3 1
+turn K4 6
+wait 60
+key w2 down
+wait 200
+peakreset
+wait 120
+expect peak_db_min -999
+key w2 up
+wait 100
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par6.oct >-99999
+expect par6.e3 >-99999
+expect par6.a >-99999
+expect page Zz
+wait 40
+shot c2.png

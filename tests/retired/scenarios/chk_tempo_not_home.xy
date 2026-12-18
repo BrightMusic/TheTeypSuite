@@ -1,0 +1,11 @@
+# HOME held + SELECT: no tempo any more (it is GLO's Tempo page), and no page turned
+wait 300
+tap HOME
+expect page Tape
+press HOME
+spin SELECT 10
+wait 40
+release HOME
+wait 50
+expect tempo 120
+expect page Tape

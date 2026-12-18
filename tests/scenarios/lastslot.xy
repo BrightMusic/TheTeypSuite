@@ -1,0 +1,44 @@
+# power-on opens the song saved or loaded last (the save count in its settings: project.c)
+wait 300
+# slot 2 at 90 BPM (saved: as the autosave would), a restart opens it
+tap HOME
+tap GLO
+turn ALGO 2
+turn ALGO -20
+turn ALGO -20
+turn ALGO 1
+expect page Tempo
+spin K2 -30
+tap HOME
+wait 50
+expect tempo 90
+projsave 2
+reboot
+wait 400
+expect tempo 90
+# slot 1 at 100 BPM; a restart opens slot 1
+tap HOME
+tap GLO
+turn ALGO 2
+turn ALGO -20
+turn ALGO -20
+turn ALGO 1
+expect page Tempo
+spin K2 10
+tap HOME
+projsave 1
+reboot
+wait 400
+expect tempo 100
+# slot 2 loaded (not changed): a restart opens slot 2
+tap HOME
+tap SAVE
+turn K2 1
+turn K1 1
+wait 50
+tap SEL
+wait 300
+expect tempo 90
+reboot
+wait 400
+expect tempo 90

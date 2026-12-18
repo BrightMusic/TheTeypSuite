@@ -1,0 +1,87 @@
+# regress 118 (tests/regress/gen.py): master, knobs, mix, save, keys
+wait 300
+tap GLO
+turn ALGO -20
+turn ALGO 5
+wait 60
+turn K1 40
+wait 30
+turn K2 12
+wait 30
+turn K3 12
+wait 30
+turn K4 -5
+wait 30
+turn K1 -6
+wait 30
+turn K3 -1
+wait 30
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par4.e2 >-99999
+expect par4.e4 >-99999
+expect par4.cut >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap GLO
+turn ALGO -20
+turn ALGO 3
+wait 60
+turn K1 5
+turn K2 -10
+wait 40
+tapkey b3 100
+wait 60
+tap SAVE
+wait 100
+turn K2 1
+wait 60
+shot save.png
+tap HOME
+wait 60
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par6.s >-99999
+expect par6.e3 >-99999
+expect par6.r >-99999
+expect page Zz
+wait 40
+shot c1.png
+key w0 down
+wait 60
+key w0 up
+wait 40
+key w0 down
+wait 60
+key w0 up
+wait 40
+key w9 down
+wait 60
+key w9 up
+wait 40
+key w6 down
+wait 120
+key w6 up
+wait 40
+key w10 down
+wait 120
+key w10 up
+wait 40
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par5.cut >-99999
+expect par5.s >-99999
+expect par5.e3 >-99999
+expect page Zz
+wait 40
+shot c2.png

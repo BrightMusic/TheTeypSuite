@@ -1,0 +1,25 @@
+# GLO's Setup: BRIGHT (its upper row, KNOB 2) 10 .. 100 %, stops at either end; the backlight follows; kept over a restart
+wait 300
+projsave 1
+tap GLO
+turn SELECT 2
+turn SELECT 4
+expect page Setup
+expect bright 10
+expect backlight 10
+turn K2 1
+expect bright 10
+spin K2 -12
+wait 40
+expect bright 1
+expect backlight 1
+spin K2 4
+expect bright 5
+expect backlight 5
+tap SAVE
+tap SEL
+wait 100
+reboot
+wait 400
+expect bright 5
+expect backlight 5

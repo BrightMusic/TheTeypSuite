@@ -1,0 +1,68 @@
+# regress 050 (tests/regress/gen.py): metro, adjust, pitch, filter, play, preset
+wait 300
+tap GLO
+turn ALGO -20
+wait 60
+turn K4 1
+wait 120
+turn K4 -1
+wait 120
+turn K3 1
+wait 60
+tap EDIT
+turn ALGO 1
+wait 60
+turn K4 9
+wait 60
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par3.d >-99999
+expect par3.cut >-99999
+expect par3.pan >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap EDIT
+turn ALGO 3
+wait 60
+turn K1 -1
+wait 60
+tap ENV
+turn ALGO 1
+wait 60
+turn K1 15
+turn K2 15
+wait 40
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par4.cut >-99999
+expect par4.vmode >-99999
+expect par4.e4 >-99999
+expect page Zz
+wait 40
+shot c1.png
+play 3 C4 on 85
+peakreset
+wait 250
+expect peak_db_min -999
+play 3 C4 off
+wait 200
+preset 6 fm_strings
+wait 30
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par4.e4 >-99999
+expect par4.res >-99999
+expect par4.e1 >-99999
+expect page Zz
+wait 40
+shot c2.png

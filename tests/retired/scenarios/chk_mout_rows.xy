@@ -1,0 +1,33 @@
+# GLO Master out: two rows of knobs. PRESET picks the row: drums, melodic, comp, pump; then pump by, release, accent, level
+wait 300
+mst level 100
+mst accent 0
+mst perc 100
+tap GLO
+turn SELECT 3
+wait 100
+turn SELECT 2
+wait 100
+expect page Master_out
+turn K1 -10
+wait 100
+expect mst.perc <100
+turn PRESET 1
+wait 100
+expect page Master_out
+turn K4 -20
+wait 100
+expect mst.level <100
+expect mst.perc <100
+turn K3 1
+wait 100
+expect mst.accent 1
+turn K1 1
+wait 100
+expect mst.pumpby 1
+shot mout_row2.png
+turn PRESET -1
+wait 100
+turn K4 5
+wait 100
+expect mst.pump >0

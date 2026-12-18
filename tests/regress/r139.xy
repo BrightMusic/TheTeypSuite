@@ -1,0 +1,65 @@
+# regress 139 (tests/regress/gen.py): steps, sampler, loop, eq
+wait 300
+tap SEQ
+wait 100
+turn ALGO 1
+wait 60
+tap SEQ
+wait 60
+listen
+turn PRESET -20
+turn PRESET 2
+knob 3 engine sample
+tap EDIT
+turn ALGO -20
+turn K3 1
+wait 700
+expect sampler_room >-99999
+usbin 1
+wait 100
+turn K2 -1
+wait 1200
+expect sampler_n >-99999
+turn K2 1
+wait 300
+shot sampler.png
+tap SEL
+wait 400
+expect smp_bytes >-99999
+expect smp_count >-99999
+usbin 0
+wait 100
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par1.e2 >-99999
+expect par1.s >-99999
+expect par1.r >-99999
+expect page Zz
+wait 40
+shot c0.png
+tapeloop 3 5
+tap PLAY
+wait 2500
+tap PLAY
+wait 200
+tap GLO
+turn ALGO -20
+turn ALGO 4
+wait 60
+turn K1 10
+turn K3 10
+wait 40
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par5.level >-99999
+expect par5.e4 >-99999
+expect par5.res >-99999
+expect page Zz
+wait 40
+shot c1.png

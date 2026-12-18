@@ -1,0 +1,67 @@
+# regress 055 (tests/regress/gen.py): octave, keys, filter, master
+wait 300
+tap OCT-
+wait 60
+tap OCT-
+wait 300
+expect octave >-99999
+key w6 down
+wait 200
+key w6 up
+wait 40
+key w10 down
+wait 120
+key w10 up
+wait 40
+key w1 down
+wait 200
+key w1 up
+wait 40
+key w4 down
+wait 200
+key w4 up
+wait 40
+key w4 down
+wait 200
+key w4 up
+wait 40
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par6.a >-99999
+expect par6.s >-99999
+expect par6.e1 >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap ENV
+turn ALGO 1
+wait 60
+turn K1 -10
+turn K2 15
+wait 40
+tap GLO
+turn ALGO -20
+turn ALGO 5
+wait 60
+turn K1 -5
+wait 30
+turn K2 1
+wait 30
+turn K3 40
+wait 30
+turn K4 2
+wait 30
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par3.cut >-99999
+expect par3.r >-99999
+expect par3.pan >-99999
+expect page Zz
+wait 40
+shot c1.png

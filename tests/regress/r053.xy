@@ -1,0 +1,72 @@
+# regress 053 (tests/regress/gen.py): gfx, filter, lfo, eq, filter, adjust
+wait 300
+tap GLO
+turn ALGO 20
+turn ALGO -3
+wait 60
+turn K1 2
+turn K2 10
+wait 60
+tap ENV
+turn ALGO 1
+wait 60
+turn K1 -10
+turn K2 15
+wait 40
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par1.e2 >-99999
+expect par1.oct >-99999
+expect par1.pan >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap LFO
+wait 60
+turn K1 1
+turn K2 20
+turn K3 30
+wait 60
+tap GLO
+turn ALGO -20
+turn ALGO 4
+wait 60
+turn K1 -10
+turn K3 -10
+wait 40
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par5.res >-99999
+expect par5.vmode >-99999
+expect par5.e4 >-99999
+expect page Zz
+wait 40
+shot c1.png
+tap ENV
+turn ALGO 1
+wait 60
+turn K1 15
+turn K2 15
+wait 40
+tap EDIT
+turn ALGO 1
+wait 60
+turn K2 3
+wait 60
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par5.e1 >-99999
+expect par5.a >-99999
+expect par5.e2 >-99999
+expect page Zz
+wait 40
+shot c2.png

@@ -1,0 +1,25 @@
+wait 300
+projnew
+wait 100
+turn PRESET 1
+wait 50
+expect trk 2
+tapekeep 2 1 8
+tap SEL
+wait 50
+expect tape_tools 1
+turn ALGO 4
+wait 300
+expect tape_head 5
+tapkey w1
+wait 100
+wait 300
+expect scenes 2
+expect scene_at1 1
+expect scene_at5 2
+turn ALGO -3
+wait 300
+expect tape_head 2
+tapkey w9
+wait 100
+expect scene_at1 3

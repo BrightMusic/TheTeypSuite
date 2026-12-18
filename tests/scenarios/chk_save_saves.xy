@@ -1,0 +1,16 @@
+# SAVE with changes: the song saved at once (nothing left unsaved), then Songs open
+wait 300
+projsave 1
+spin PRESET 1
+wait 40
+param 2 cut 44
+knob 2 cut 45
+wait 20
+tap SAVE
+tap SEL
+wait 100
+expect dirty 0
+expect page Projects
+reboot
+wait 400
+expect par2.cut 45

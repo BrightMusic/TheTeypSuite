@@ -1,0 +1,33 @@
+# OCT+ / OCT- tapped twice: an octave each, the keys' octave stops at +4 and -4
+wait 300
+spin ALGO 1
+wait 40
+expect trk 2
+expect octave 0
+tap OCT+
+wait 100
+tap OCT+
+wait 500
+expect octave 1
+tap OCT+
+wait 100
+tap OCT+
+wait 500
+tap OCT+
+wait 100
+tap OCT+
+wait 500
+tap OCT+
+wait 100
+tap OCT+
+wait 500
+tap OCT+
+wait 100
+tap OCT+
+wait 500
+expect octave 4
+tap OCT-
+wait 100
+tap OCT-
+wait 500
+expect octave 3

@@ -1,0 +1,49 @@
+wait 300
+projnew
+wait 100
+turn PRESET 1
+wait 50
+expect trk 2
+tapekeep 2 2 9
+tap SEL
+wait 50
+expect tape_tools 1
+turn ALGO 3
+wait 300
+expect tape_head 4
+tapkey w1
+wait 100
+turn ALGO 2
+wait 300
+expect tape_head 6
+tapkey w1
+wait 100
+turn ALGO 2
+wait 300
+expect tape_head 8
+tapkey w1
+wait 100
+turn ALGO -2
+wait 300
+expect tape_head 6
+tapkey w2
+wait 100
+expect tape_head 6
+tapkey w2
+wait 100
+expect tape_head 6
+tapkey w2
+wait 100
+expect tape_cut2.4 0
+expect tape_cut2.6 0
+expect tape_cut2.8 0
+expect paper2.2 1
+expect paper2.3 1
+expect paper2.4 1
+expect paper2.5 1
+expect paper2.6 1
+expect paper2.7 1
+expect paper2.8 1
+expect paper2.9 1
+expect paper2.1 0
+expect paper2.10 0

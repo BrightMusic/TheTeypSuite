@@ -1,0 +1,25 @@
+# a kit's key picked while playing: no preview over the tape (a sound page's key, black or white, picks the key the
+# knobs edit); on the Tape page every key plays (and records); stopped, the keys sound too
+wait 300
+expect trk 1
+tap PLAY
+wait 200
+tap EDIT
+tapkey b2
+wait 20
+expect drumhits 0
+key w3 down
+wait 20
+key w3 up
+expect drumhits 0
+expect dsound 3
+tap HOME
+tapkey b1
+wait 20
+expect drumhits 1
+tap PLAY
+wait 300
+tap EDIT
+tapkey b3
+wait 20
+expect drumhits 2

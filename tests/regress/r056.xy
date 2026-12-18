@@ -1,0 +1,65 @@
+# regress 056 (tests/regress/gen.py): env, mix, lfo, automation
+wait 300
+tap ENV
+wait 60
+turn K1 6
+turn K2 25
+turn K3 -5
+turn K4 25
+wait 40
+tap GLO
+turn ALGO -20
+turn ALGO 3
+wait 60
+turn K1 -20
+turn K2 4
+wait 40
+tapkey b5 100
+wait 60
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par2.cut >-99999
+expect par2.s >-99999
+expect par2.res >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap LFO
+wait 60
+turn K1 2
+turn K2 5
+turn K3 5
+wait 60
+tap GLO
+turn ALGO -20
+turn ALGO 3
+wait 60
+press REC
+tap PLAY
+release REC
+wait 2050
+turn K1 -9
+wait 250
+turn K1 3
+wait 250
+turn K1 -9
+wait 250
+wait 600
+tap PLAY
+wait 300
+expect tape_t2 >-99999
+expect tape_t1 >-99999
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par2.level >-99999
+expect par2.cut >-99999
+expect par2.e1 >-99999
+expect page Zz
+wait 40
+shot c1.png

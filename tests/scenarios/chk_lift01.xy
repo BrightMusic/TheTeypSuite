@@ -1,0 +1,22 @@
+# 2026-11-18 lift/drop the head on a cut: the piece right of it lifted, the left one keeps its paper to the cut
+wait 300
+tapenote 1 1 1 C3 100 4
+tapenote 1 2 1 C3 100 4
+tapenote 1 3 1 C3 100 4
+tapenote 1 4 1 C3 100 4
+tapenote 1 5 1 C3 100 4
+tapenote 1 6 1 C3 100 4
+tap SEL
+turn ALGO 2
+tapkey w1
+tapkey w3
+expect tape_bar1.1 1
+expect tape_bar1.2 1
+expect tape_bar1.3 0
+expect tape_bar1.6 0
+expect paper1.1 1
+expect paper1.2 1
+expect paper1.3 0
+expect paper1.6 0
+# (2026-11-26: nothing after it: no cut left on the empty canvas)
+expect tape_cut1.3 0

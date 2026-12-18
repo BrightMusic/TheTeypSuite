@@ -1,0 +1,84 @@
+# regress 196 (tests/regress/gen.py): env, tuning, sampler, save, filter
+wait 300
+tap ENV
+wait 60
+turn K1 -5
+turn K2 -20
+turn K3 25
+turn K4 6
+wait 40
+tap GLO
+turn ALGO -20
+turn ALGO 1
+wait 60
+turn K1 -5
+wait 60
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par5.e3 >-99999
+expect par5.level >-99999
+expect par5.vmode >-99999
+expect page Zz
+wait 40
+shot c0.png
+listen
+turn PRESET -20
+turn PRESET 2
+knob 3 engine sample
+tap EDIT
+turn ALGO -20
+turn K3 1
+wait 700
+expect sampler_room >-99999
+usbin 1
+wait 100
+turn K2 -1
+wait 1800
+expect sampler_n >-99999
+turn K2 1
+wait 300
+shot sampler.png
+tap SEL
+wait 400
+expect smp_bytes >-99999
+expect smp_count >-99999
+usbin 0
+wait 100
+tap SAVE
+wait 100
+turn K2 0
+wait 60
+shot save.png
+tap HOME
+wait 60
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par1.pan >-99999
+expect par1.vmode >-99999
+expect par1.e4 >-99999
+expect page Zz
+wait 40
+shot c1.png
+tap ENV
+turn ALGO 1
+wait 60
+turn K1 -10
+turn K2 15
+wait 40
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par3.e2 >-99999
+expect par3.cut >-99999
+expect par3.e1 >-99999
+expect page Zz
+wait 40
+shot c2.png

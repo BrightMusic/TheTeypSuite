@@ -1,0 +1,18 @@
+# GLO's Tempo (the metronome's page): KNOB 1 the BPM; KNOB 4 the sound (10, no way round), KNOB 3 when it clicks (2026-11-18)
+wait 300
+tap GLO
+turn SELECT 2
+turn SELECT -2
+expect page Tempo
+turn K4 -1
+expect metro_snd 0
+spin K4 30
+wait 40
+expect metro_snd 9
+turn K4 1
+expect metro_snd 9
+turn K3 -5
+turn K3 3
+turn K3 3
+wait 40
+shot tempo_page.png

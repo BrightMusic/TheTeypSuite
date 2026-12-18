@@ -1,0 +1,130 @@
+# regress 103 (tests/regress/gen.py): save, sampler, sample, loop, automation, play, record
+wait 300
+tap SAVE
+wait 100
+turn K2 0
+wait 60
+shot save.png
+tap HOME
+wait 60
+listen
+turn PRESET -20
+turn PRESET 2
+knob 3 engine sample
+tap EDIT
+turn ALGO -20
+turn K3 1
+wait 700
+expect sampler_room >-99999
+usbin 1
+wait 100
+turn K2 -1
+wait 1800
+expect sampler_n >-99999
+turn K2 1
+wait 300
+shot sampler.png
+turn K1 -1
+wait 300
+expect sampler >-99999
+usbin 0
+wait 100
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par5.cut >-99999
+expect par5.s >-99999
+expect par5.e4 >-99999
+expect page Zz
+wait 40
+shot c0.png
+preset 3 piano
+param 3 e4 1
+play 3 G4 on
+peakreset
+wait 300
+expect peak_db_min -999
+play 3 C4 off
+wait 100
+tapeloop 1 3
+tap PLAY
+wait 4200
+tap PLAY
+wait 200
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par2.e4 >-99999
+expect par2.res >-99999
+expect par2.vmode >-99999
+expect page Zz
+wait 40
+shot c1.png
+tap GLO
+turn ALGO -20
+turn ALGO 3
+wait 60
+press REC
+tap PLAY
+release REC
+wait 2050
+turn K1 -4
+wait 250
+turn K1 -9
+wait 250
+turn K1 3
+wait 250
+turn K1 7
+wait 250
+wait 600
+tap PLAY
+wait 300
+expect tape_t2 >-99999
+expect tape_t1 >-99999
+play 4 D3 on 120
+peakreset
+wait 120
+expect peak_db_min -999
+play 4 D3 off
+wait 200
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par2.s >-99999
+expect par2.e4 >-99999
+expect par2.res >-99999
+expect page Zz
+wait 40
+shot c2.png
+press REC
+tap PLAY
+release REC
+wait 2100
+key w10 down
+wait 150
+key w10 up
+wait 60
+key w0 down
+wait 150
+key w0 up
+wait 400
+wait 500
+tap PLAY
+wait 300
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par5.e1 >-99999
+expect par5.r >-99999
+expect par5.pan >-99999
+expect page Zz
+wait 40
+shot c3.png

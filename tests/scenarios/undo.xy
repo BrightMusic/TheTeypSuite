@@ -1,0 +1,27 @@
+# undo (HOME + REC) and redo (HOME + PLAY) of more than a pattern's notes: a track's sound (a knob, PRESETS), the master,
+# (the pattern's steps went with the patterns: the tape's takes have their own undo, tests/scenarios/tape*.xy)
+wait 300
+turn PRESET 1
+expect trk 2
+tap EDIT
+turn ALGO 2
+expect page Adjust
+turn SELECT 1
+param 2 e1 40
+turn K1 5
+expect par2.e1 45
+press HOME
+tap REC
+release HOME
+expect par2.e1 40
+press HOME
+tap PLAY
+release HOME
+expect par2.e1 45
+wait 1200
+param 2 e1 40
+turn SELECT 1
+press HOME
+tap REC
+release HOME
+expect par2.e1 40

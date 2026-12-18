@@ -1,0 +1,52 @@
+# songs (the project slots): the autosave (always on: stopped and quiet, 3 s after the last change); SAVE's page:
+# load, erase one (asked: KNOB 1 turns a hand to YES or NO)
+wait 300
+tap GLO
+turn ALGO 1
+turn K3 1
+tap HOME
+expect dirty 1
+tap SAVE
+tap SEL
+wait 100
+expect dirty 0
+# SAVE's page: the songs (a song is its slot: no names)
+tap HOME
+tap SAVE
+wait 100
+expect page Projects
+shot proj_list.png
+tap HOME
+wait 100
+expect page Tape
+# song 2 saved (SAVE's page has no save since 2026-11-14: the autosave saves)
+projsave 2 two
+tap SAVE
+turn K2 -2
+turn K1 1
+wait 600
+shot proj_new.png
+expect ask 0
+# erase song 2: KNOB 2 erase, SEL; asked: the needle (KNOB 1) into NO's field a second: nothing; again, into YES's;
+# (out of the field before the second: no answer)
+turn K2 2
+tap SEL
+wait 100
+expect ask 1
+shot proj_erase_ask.png
+turn K1 16
+wait 300
+expect ask 1
+turn K1 -6
+wait 1000
+expect ask 1
+turn K1 6
+wait 1200
+expect ask 0
+wait 500
+tap SEL
+wait 100
+expect ask 1
+spin K1 -20
+wait 1200
+expect ask 0

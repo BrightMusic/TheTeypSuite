@@ -1,0 +1,92 @@
+# the master's PUMP: the Master out page's knobs (perc, mel, comp, pump) and its second row (SEL: pump by, release, accent,
+# level); a kick ducks the mix, a muted kick too (a silent kick can drive it), the depth at 0 nothing
+wait 300
+tapehits 1 1 x...x...x...x...
+tapeloop 1 1
+expect mst.pump 0
+expect mst.level 100
+expect mst.release 60
+expect mst.accent 1
+tap GLO
+turn SELECT 3
+expect page Mix
+turn SELECT 2
+expect mst.pump 0
+spin K4 64
+expect mst.pump 64
+wait 40
+shot master_out.png
+# the second row (SEL): pump by, release, accent, level on KNOB 1-4
+turn PRESET 1
+wait 40
+shot master_out_row2.png
+turn K1 3
+expect mst.pumpby 3
+wait 40
+shot master_out_row2_t3.png
+turn K1 6
+expect mst.pumpby 9
+wait 40
+shot master_out_row2_metro.png
+turn K1 -9
+expect mst.pumpby 0
+spin K2 20
+wait 20
+expect mst.release 80
+spin K3 -1
+wait 20
+expect mst.accent 0
+spin K4 -10
+wait 40
+expect mst.level 90
+shot master_out_row2_level.png
+turn PRESET -1
+wait 20
+# the kick plays: the pump moves (12 dB at 64, accent off: every kick fully)
+tap PLAY
+expect playing 1
+wait 520
+expect pump >30
+wait 40
+shot master_out_pumping.png
+tap PLAY
+expect playing 0
+wait 1500
+expect pump <5
+# the kit muted: its kick still pumps
+scenemute 1 x
+scene 1
+tap PLAY
+wait 520
+expect pump >30
+tap PLAY
+wait 1500
+# the depth at 0: nothing
+spin K4 -64
+expect mst.pump 0
+tap PLAY
+wait 520
+expect pump 0
+tap PLAY
+# pump by T1 (a kit): its kicks, not its hats
+projnew
+tap SEQ
+tapehits 1 3 x.x.x.x.x.x.x.x.
+tapeloop 1 1
+mst pump 127
+mst pumpby 1
+mst accent 0
+tap PLAY
+wait 40
+expect playing 1
+wait 480
+expect pump 0
+tap PLAY
+wait 1500
+tapehits 1 1 x...x...x...x...
+tap PLAY
+wait 40
+expect playing 1
+wait 480
+expect pump >30
+tap PLAY

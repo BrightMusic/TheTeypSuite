@@ -1,0 +1,17 @@
+# 2026-11-18 lift/drop an empty piece: nothing lifted, nothing changed
+wait 300
+tapenote 1 1 1 C3 100 4
+tapenote 1 2 1 C3 100 4
+tapenote 1 5 1 C3 100 4
+tap SEQ
+turn SELECT 2
+tapkey w2
+turn SELECT 2
+tapkey w2
+turn SELECT -1
+tapkey w4
+expect tape_t1 3
+expect tape_cut1.3 1
+expect tape_cut1.5 1
+expect paper1.2 1
+expect paper1.5 1

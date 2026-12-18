@@ -1,0 +1,100 @@
+# DROP onto notes already there: merged (nothing erased): the tape's first steps, then a second drop at bar 5
+# takes the take away; SEQ + white keys cut the tape (1 lift, 2 drop, 3 split, 4 join, 5 erase, 6 loop, 7 to the
+# start), on bar lines; KNOB 1 moves the head by bars, KNOB 2 and 3 the loop; the tape is saved with the project
+wait 300
+expect page Tape
+expect trk 1
+expect tape_n 0
+expect tape_head 1
+shot tape_empty.png
+# a take on T1: a note in bar 1, one in bar 2 (120 BPM: a bar is 2 s)
+press REC
+tap PLAY
+release REC
+# a recording counts in first (a bar: 2 s at 120)
+wait 2000
+expect playing 1
+wait 500
+key w0 down
+wait 250
+key w0 up
+wait 1750
+key w4 down
+wait 250
+key w4 up
+wait 1200
+shot tape_rec.png
+tap PLAY
+wait 100
+expect playing 0
+expect tape_t1 2
+expect tape_take 2
+expect tape_bar1.1 1
+expect tape_bar1.2 1
+# (a stop leaves the head where it stopped since 2026-11-14: back by SELECT)
+turn SELECT -20
+expect tape_head 1
+# HOME + REC: the take undone
+press HOME
+tap REC
+release HOME
+wait 60
+expect tape_n 0
+# again, and kept
+press REC
+tap PLAY
+release REC
+# a recording counts in first (a bar: 2 s at 120)
+wait 2000
+wait 500
+key w0 down
+wait 250
+key w0 up
+wait 1750
+key w4 down
+wait 250
+key w4 up
+wait 1200
+tap PLAY
+wait 100
+expect tape_t1 2
+# PLAY twice quickly: from the start; it plays what was recorded
+tap PLAY
+wait 1000
+tap PLAY
+wait 100
+tap PLAY
+expect playing 1
+wav tape_play.wav
+wait 2400
+wavstop
+expect peak_db_max >-40
+tap PLAY
+wait 100
+# the head to bar 1 (KNOB 1: bars), LIFT: the piece (no cuts: the whole track)
+turn SELECT -8
+expect tape_head 1
+press SEQ
+tapkey w4
+release SEQ
+wait 60
+expect tape_t1 0
+expect tape_clip 20002
+# DROP it back, and again at bar 5
+press SEQ
+tapkey w5
+release SEQ
+expect tape_t1 2
+turn SELECT 4
+expect tape_head 5
+press SEQ
+tapkey w5
+release SEQ
+expect tape_t1 4
+expect tape_bar1.5 1
+expect tape_bar1.6 1
+press SEQ
+tapkey w5
+release SEQ
+expect tape_t1 6
+expect tape_bar1.5 1

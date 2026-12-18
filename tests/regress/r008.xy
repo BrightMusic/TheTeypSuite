@@ -1,0 +1,99 @@
+# regress 008 (tests/regress/gen.py): playtape, pitch, env, play, keys, preset, loop, tape
+wait 300
+tap PLAY
+wait 2600
+peakreset
+wait 300
+expect peak_db_min -999
+tap PLAY
+wait 200
+tap EDIT
+turn ALGO 3
+wait 60
+turn K1 1
+wait 60
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par6.level >-99999
+expect par6.a >-99999
+expect par6.e4 >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap ENV
+wait 60
+turn K1 6
+turn K2 -5
+turn K3 25
+turn K4 -5
+wait 40
+play 5 C3 on 87
+peakreset
+wait 120
+expect peak_db_min -999
+play 5 C3 off
+wait 200
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par6.pan >-99999
+expect par6.e2 >-99999
+expect par6.cut >-99999
+expect page Zz
+wait 40
+shot c1.png
+key w1 down
+wait 60
+key w1 up
+wait 40
+key w2 down
+wait 60
+key w2 up
+wait 40
+key w5 down
+wait 60
+key w5 up
+wait 40
+key w3 down
+wait 60
+key w3 up
+wait 40
+preset 5 marimba
+wait 30
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par3.e4 >-99999
+expect par3.vmode >-99999
+expect par3.e1 >-99999
+expect page Zz
+wait 40
+shot c2.png
+tapeloop 2 3
+tap PLAY
+wait 4200
+tap PLAY
+wait 200
+tapenote 6 4 12 G4 94 8
+tapenote 6 3 2 F4 114 2
+tapenote 6 4 5 A3 57 2
+tapenote 6 4 9 C4 107 8
+tapehits 1 4 ..o.x..xxo...xx.
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par1.a >-99999
+expect par1.e1 >-99999
+expect par1.res >-99999
+expect page Zz
+wait 40
+shot c3.png

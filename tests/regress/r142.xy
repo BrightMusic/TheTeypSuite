@@ -1,0 +1,74 @@
+# regress 142 (tests/regress/gen.py): knobs, master, chords, chords
+wait 300
+turn K2 5
+wait 30
+turn K2 2
+wait 30
+turn K2 9
+wait 30
+turn K1 -6
+wait 30
+tap GLO
+turn ALGO -20
+turn ALGO 5
+wait 60
+turn K1 12
+wait 30
+turn K2 2
+wait 30
+turn K3 1
+wait 30
+turn K4 1
+wait 30
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par5.cut >-99999
+expect par5.a >-99999
+expect par5.oct >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap ARP
+turn ALGO 1
+wait 60
+turn K1 1
+turn K2 0
+turn K3 3
+turn K4 3
+wait 60
+key w2 down
+wait 200
+peakreset
+wait 120
+expect peak_db_min -999
+key w2 up
+wait 100
+tap ARP
+turn ALGO 1
+wait 60
+turn K1 1
+turn K2 5
+turn K3 1
+turn K4 6
+wait 60
+key w2 down
+wait 200
+peakreset
+wait 120
+expect peak_db_min -999
+key w2 up
+wait 100
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par2.r >-99999
+expect par2.e2 >-99999
+expect par2.pan >-99999
+expect page Zz
+wait 40
+shot c1.png

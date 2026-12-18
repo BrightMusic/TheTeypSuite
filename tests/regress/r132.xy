@@ -1,0 +1,101 @@
+# regress 132 (tests/regress/gen.py): polyphony, mix, keys, env, filter, arp, adjust, loop
+wait 300
+tap EDIT
+turn ALGO 2
+wait 60
+turn K1 -1
+turn K2 5
+wait 60
+tap GLO
+turn ALGO -20
+turn ALGO 3
+wait 60
+turn K1 -8
+turn K2 -10
+wait 40
+tapkey b4 100
+wait 60
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par1.d >-99999
+expect par1.e3 >-99999
+expect par1.e4 >-99999
+expect page Zz
+wait 40
+shot c0.png
+key w8 down
+wait 60
+key w8 up
+wait 40
+key w4 down
+wait 120
+key w4 up
+wait 40
+tap ENV
+wait 60
+turn K1 -20
+turn K2 -5
+turn K3 -5
+turn K4 -20
+wait 40
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par2.cut >-99999
+expect par2.s >-99999
+expect par2.e3 >-99999
+expect page Zz
+wait 40
+shot c1.png
+tap ENV
+turn ALGO 1
+wait 60
+turn K1 15
+turn K2 -10
+wait 40
+tap ARP
+wait 60
+turn K1 1
+turn K2 3
+wait 40
+key w4 down
+wait 500
+key w4 up
+wait 100
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par5.cut >-99999
+expect par5.e1 >-99999
+expect par5.e2 >-99999
+expect page Zz
+wait 40
+shot c2.png
+tap EDIT
+turn ALGO 1
+wait 60
+turn K4 -5
+wait 60
+tapeloop 3 4
+tap PLAY
+wait 4200
+tap PLAY
+wait 200
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par4.e2 >-99999
+expect par4.d >-99999
+expect par4.s >-99999
+expect page Zz
+wait 40
+shot c3.png

@@ -1,0 +1,52 @@
+# regress 119 (tests/regress/gen.py): eq, pages, gfx, knobs
+wait 300
+tap GLO
+turn ALGO -20
+turn ALGO 4
+wait 60
+turn K1 -10
+turn K3 10
+wait 40
+tap HOME
+wait 60
+turn ALGO -2
+wait 40
+turn ALGO 3
+wait 40
+turn ALGO 3
+wait 40
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par2.level >-99999
+expect par2.vmode >-99999
+expect par2.e3 >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap GLO
+turn ALGO 20
+turn ALGO -1
+wait 60
+turn K1 1
+turn K2 30
+wait 60
+turn K1 -1
+wait 30
+turn K2 -1
+wait 30
+turn K2 -6
+wait 30
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par5.r >-99999
+expect par5.level >-99999
+expect par5.d >-99999
+expect page Zz
+wait 40
+shot c1.png

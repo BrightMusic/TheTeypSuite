@@ -1,0 +1,167 @@
+# first boot: every page on a drum track (T1) and a synth track (T3), cards, a list
+wait 300
+expect page Tape
+shot tape.png
+tap SEL
+wait 40
+shot tape_list.png
+tap HOME
+expect page Tape
+tap EDIT
+turn ALGO -20
+turn ALGO 1
+expect page Combination
+wait 40
+shot drum_combination.png
+turn ALGO 1
+expect page Adjust
+wait 40
+shot drum_engine.png
+tap SEL
+wait 40
+shot drum_key_list.png
+tap HOME
+tap EDIT
+turn ALGO -20
+tap ENV
+turn ALGO -20
+wait 40
+shot drum_envelope.png
+turn ALGO 1
+expect page Filter
+wait 40
+shot drum_filter.png
+spin PRESET 2
+expect trk 3
+tap EDIT
+turn ALGO -20
+wait 40
+shot engine.png
+turn ALGO 1
+wait 40
+shot play.png
+tap ENV
+turn ALGO -20
+wait 40
+shot envelope.png
+turn ALGO 1
+expect page Filter
+wait 40
+shot filter.png
+turn ALGO 1
+wait 40
+shot envelope2.png
+tap FX
+turn ALGO -20
+turn ALGO 1
+expect page Character
+wait 40
+shot character.png
+param 3 30 0
+turn K1 2
+expect par3.30 1
+wait 40
+shot character_fold.png
+turn ALGO -1
+expect page FX_Sends
+wait 40
+shot sends.png
+turn ALGO 1
+wait 40
+shot fx_page1.png
+turn ALGO 1
+wait 40
+shot fx_page2.png
+tap SEL
+wait 40
+shot fx_list.png
+tap HOME
+tap LFO
+turn ALGO -20
+spin K1 1
+wait 40
+shot lfo.png
+turn ALGO 1
+wait 40
+shot lfo2.png
+spin K1 -1
+tap ARP
+turn ALGO -20
+spin K1 1
+wait 40
+shot players.png
+turn ALGO 1
+wait 40
+shot players2.png
+turn ALGO 1
+wait 40
+shot players3.png
+spin K1 -1
+tap LFO
+turn ALGO -20
+# (2026-12-02: LFO is "Global: Sound": LFO, FX I, FX II, Background Noise, Mix, Master LFO, Master EQ, Master out;
+# GLO "Global: Setup": Tempo, Tuning, Pitch Bend, Scene Chain (2026-12-14), System; until 2026-12-13 System Settings)
+# (2026-12-02, round 19: the tape's LFO gone: FX I first; 2026-12-05: Mix last)
+turn ALGO 6
+expect page Mix
+wait 40
+shot mix.png
+turn ALGO -2
+wait 40
+shot master.png
+turn ALGO 1
+wait 40
+shot master3.png
+tap GLO
+turn ALGO -20
+expect page Scene_Remix
+turn ALGO 1
+expect page Tempo
+wait 40
+shot metronome_page.png
+turn ALGO 1
+expect page Tuning
+wait 40
+shot tuning_page.png
+turn ALGO 1
+expect page Pitch_Bend
+wait 40
+shot tempo_page.png
+turn ALGO 1
+expect page System
+wait 40
+shot setup.png
+expect clock 2
+shot status.png
+# the help cards
+tap HOME
+wait 100
+expect page Tape
+press HOME
+wait 1000
+release HOME
+press REC
+wait 1000
+release REC
+expect playing 0
+spin PRESET -2
+expect trk 1
+# the effects: FX I and FX II pages (2026-12-02: Global: Sound's, after the LFO)
+tap LFO
+turn ALGO -20
+wait 40
+shot fx1.png
+turn ALGO 1
+wait 40
+shot fx2.png
+shot fx2_lush.png
+# the reverb's SPU modes: the longest names on the page, its title and its list (from the plate: lush is the default)
+# (2026-11-25: FX II lush (14) and studio S (6) alone)
+turn K1 -10
+expect par12.0 6
+turn K1 6
+wait 40
+expect par12.0 14
+turn K1 -8
+expect par12.0 6
+expect trk 1

@@ -1,0 +1,105 @@
+# regress 156 (tests/regress/gen.py): tuning, keys, fx, lfo, adjust, sample, adjust, keys
+wait 300
+tap GLO
+turn ALGO -20
+turn ALGO 1
+wait 60
+turn K4 12
+wait 60
+key w8 down
+wait 60
+key w8 up
+wait 40
+key w1 down
+wait 120
+key w1 up
+wait 40
+key w4 down
+wait 120
+key w4 up
+wait 40
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par4.e1 >-99999
+expect par4.e3 >-99999
+expect par4.e2 >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap FX
+turn ALGO 1
+wait 60
+turn K3 -15
+wait 60
+tap LFO
+wait 60
+turn K1 2
+turn K2 20
+turn K3 30
+wait 60
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par2.pan >-99999
+expect par2.level >-99999
+expect par2.a >-99999
+expect page Zz
+wait 40
+shot c1.png
+tap EDIT
+turn ALGO 1
+wait 60
+turn K3 -5
+wait 60
+preset 4 piano
+param 4 e4 0
+play 4 G3 on
+peakreset
+wait 300
+expect peak_db_min -999
+play 4 C4 off
+wait 100
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par6.cut >-99999
+expect par6.e1 >-99999
+expect par6.vmode >-99999
+expect page Zz
+wait 40
+shot c2.png
+tap EDIT
+turn ALGO 1
+wait 60
+turn K3 3
+wait 60
+key w0 down
+wait 60
+key w0 up
+wait 40
+key w4 down
+wait 60
+key w4 up
+wait 40
+key w7 down
+wait 200
+key w7 up
+wait 40
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par4.cut >-99999
+expect par4.s >-99999
+expect par4.pan >-99999
+expect page Zz
+wait 40
+shot c3.png

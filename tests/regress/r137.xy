@@ -1,0 +1,110 @@
+# regress 137 (tests/regress/gen.py): head, master, tuning, sample, automation, fx, pages
+#env LOOM_DEMO=2
+wait 300
+tap HOME
+wait 60
+turn ALGO -3
+wait 80
+expect tape_head >-99999
+tap GLO
+turn ALGO -20
+turn ALGO 5
+wait 60
+turn K1 -30
+wait 30
+turn K2 -5
+wait 30
+turn K3 12
+wait 30
+turn K4 40
+wait 30
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par2.d >-99999
+expect par2.e4 >-99999
+expect par2.oct >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap GLO
+turn ALGO -20
+turn ALGO 1
+wait 60
+turn K2 -5
+wait 60
+preset 2 piano
+param 2 e4 4
+play 2 C4 on
+peakreset
+wait 300
+expect peak_db_min -999
+play 2 C4 off
+wait 100
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par4.e3 >-99999
+expect par4.level >-99999
+expect par4.s >-99999
+expect page Zz
+wait 40
+shot c1.png
+tap GLO
+turn ALGO -20
+turn ALGO 3
+wait 60
+press REC
+tap PLAY
+release REC
+wait 2050
+turn K1 -4
+wait 250
+turn K1 7
+wait 250
+turn K1 -4
+wait 250
+wait 600
+tap PLAY
+wait 300
+expect tape_t2 >-99999
+expect tape_t1 >-99999
+tap FX
+turn ALGO 2
+wait 60
+turn K3 20
+wait 60
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par1.pan >-99999
+expect par1.oct >-99999
+expect par1.res >-99999
+expect page Zz
+wait 40
+shot c2.png
+tap ENV
+wait 60
+turn ALGO 3
+wait 40
+turn ALGO 1
+wait 40
+turn ALGO -2
+wait 40
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par3.level >-99999
+expect par3.cut >-99999
+expect par3.r >-99999
+expect page Zz
+wait 40
+shot c3.png

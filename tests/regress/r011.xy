@@ -1,0 +1,69 @@
+# regress 011 (tests/regress/gen.py): mix, tuning, track, adjust, mix, pitch
+wait 300
+tap GLO
+turn ALGO -20
+turn ALGO 3
+wait 60
+turn K1 -8
+turn K2 4
+wait 40
+tap GLO
+turn ALGO -20
+turn ALGO 1
+wait 60
+turn K3 -5
+wait 60
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par1.res >-99999
+expect par1.s >-99999
+expect par1.e3 >-99999
+expect page Zz
+wait 40
+shot c0.png
+turn PRESET 3
+wait 40
+tap EDIT
+turn ALGO 1
+wait 60
+turn K4 9
+wait 60
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par1.e4 >-99999
+expect par1.e2 >-99999
+expect par1.pan >-99999
+expect page Zz
+wait 40
+shot c1.png
+tap GLO
+turn ALGO -20
+turn ALGO 3
+wait 60
+turn K1 -8
+turn K2 4
+wait 40
+tapkey b0 100
+wait 60
+tap EDIT
+turn ALGO 3
+wait 60
+turn K1 1
+wait 60
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par2.a >-99999
+expect par2.level >-99999
+expect par2.s >-99999
+expect page Zz
+wait 40
+shot c2.png

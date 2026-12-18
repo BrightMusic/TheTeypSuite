@@ -1,0 +1,27 @@
+# 2026-11-18 lift/drop dropped twice: two copies
+wait 300
+tapenote 1 1 1 C3 100 4
+tapenote 1 2 1 C3 100 4
+tapenote 1 3 1 C3 100 4
+tapenote 1 4 1 C3 100 4
+tapenote 1 5 1 C3 100 4
+tapenote 1 6 1 C3 100 4
+tap SEQ
+turn SELECT 2
+tapkey w2
+turn SELECT 2
+tapkey w2
+turn SELECT -2
+tapkey w4
+turn SELECT 5
+tapkey w5
+turn SELECT 2
+expect tape_head 10
+tapkey w5
+expect tape_bar1.8 1
+expect tape_bar1.9 1
+expect tape_bar1.10 1
+expect tape_bar1.11 1
+expect tape_t1 8
+expect paper1.11 1
+expect paper1.12 0

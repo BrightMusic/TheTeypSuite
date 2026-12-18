@@ -1,0 +1,47 @@
+# save and reboot: the tape, the tempo and the selected track survive
+wait 200
+press REC
+tap PLAY
+release REC
+# a recording counts in first (a bar: 2 s at 120)
+wait 2000
+wait 300
+tapkey w0
+wait 400
+tapkey w4
+wait 300
+tap PLAY
+wait 100
+expect tape_t1 2
+tap GLO
+turn ALGO -20
+turn ALGO 1
+expect page Tempo
+spin K2 10
+tap HOME
+wait 50
+expect tempo 130
+expect dirty 1
+tap SAVE
+tap SEL
+wait 100
+expect dirty 0
+wait 40
+shot saved.png
+reboot
+wait 300
+expect tape_t1 2
+expect tempo 130
+expect dirty 0
+press SAVE
+tapkey w1
+release SAVE
+wait 100
+shot save_slot.png
+tap GLO
+turn ALGO 2
+turn ALGO 3
+tap SEL
+wait 40
+shot setup_list.png
+tap HOME

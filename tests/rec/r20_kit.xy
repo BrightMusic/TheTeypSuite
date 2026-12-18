@@ -1,0 +1,21 @@
+wait 300
+projnew
+wait 100
+tapeloop 1 1
+tap HOME
+press REC
+tap PLAY
+release REC
+wait 2000
+key w0 down
+wait 100
+key w0 up
+wait 900
+key w0 down
+wait 100
+key w0 up
+wait 1500
+tap PLAY
+wait 300
+expect trk 1
+expect tnotes1 2

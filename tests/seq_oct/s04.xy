@@ -1,0 +1,22 @@
+wait 300
+turn PRESET 1
+wait 50
+tap SEQ
+wait 120
+turn K1 1
+wait 60
+key w4 down
+wait 60
+key w4 up
+wait 60
+tap OCT+
+wait 60
+tap OCT+
+wait 450
+clearon
+turn K4 1
+wait 700
+expect laston2 72
+wait 450
+turn K4 -1
+wait 450

@@ -1,0 +1,41 @@
+# oriental (synth.h EG_ORIENTAL, in acid's place): kanun, ud and ney, each with its own moving picture on the Engine
+# page; each sounds, the plucked ones end after the note, the ney too
+wait 300
+projnew
+knob 3 engine oriental
+expect par3.0 10
+turn ALGO 2
+expect trk 3
+tap EDIT
+turn SELECT 1
+expect page Adjust
+knob 3 e1 0
+wait 100
+shot oriental_kanun.png
+peakreset
+play 3 57 on
+wait 300
+expect voices 1
+expect peak_db_min -36
+play 3 57 off
+knob 3 e1 1
+wait 4000
+expect voices 0
+shot oriental_ud.png
+peakreset
+play 3 50 on
+wait 300
+expect peak_db_min -36
+play 3 50 off
+knob 3 e1 2
+wait 4000
+expect voices 0
+shot oriental_ney.png
+peakreset
+play 3 69 on
+wait 600
+expect voices 1
+expect peak_db_min -36
+play 3 69 off
+wait 4000
+expect voices 0

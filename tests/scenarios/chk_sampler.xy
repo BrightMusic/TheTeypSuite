@@ -1,0 +1,80 @@
+# the sampler (2026-11-15; one card 2026-11-18): the sample engine's Sample Record (EDIT's last page, 2026-11-27),
+# opens it there (its own page since 2026-11-27, no popup); the computer
+# plays into USB (the host: a test tone); KNOB 1 the switch: left RECORD (the room erased, then taken), back STOP (the
+# take kept), right PLAY (the part kept); KNOB 2 the rate, KNOB 3 START, KNOB 4 END; SEL DONE puts only that part into
+# the bank (the rest free again) and on the track; Preset's bin (Sampler, KNOB 3) takes it out of the bank again
+wait 300
+listen
+turn PRESET 2
+expect trk 3
+knob 3 engine sample
+tap EDIT
+turn ALGO 20
+expect page Sample_Recorder
+wait 50
+expect sampler 2
+shot sampler_open.png
+usbin 1
+wait 100
+turn K1 -2
+wait 50
+shot sampler_11k.png
+turn K2 -1
+wait 1500
+expect sampler 3
+wait 1500
+shot sampler_rec.png
+turn K2 1
+wait 100
+expect sampler 4
+expect sampler_n >25000
+spin K3 100
+spin K4 -40
+wait 450
+peakreset
+turn K2 1
+wait 150
+expect sampler_play 1
+expect peak_db_min -50
+shot sampler_trim.png
+tap SEL
+wait 300
+said SAMPLE SAVED
+expect sampler_play 0
+expect smp_bytes <16400
+wait 100
+expect sampler 2
+expect smp_count >0
+expect par3.e1 >15
+usbin 0
+peakreset
+play 3 60 on
+wait 300
+expect peak_db_min -50
+play 3 60 off
+wait 600
+expect page Sample_Recorder
+turn ALGO -20
+wait 100
+expect page Preset
+turn K3 8
+wait 300
+said SAMPLE ERASED
+turn ALGO 20
+wait 100
+# RECORD with nothing coming in over USB (2026-11-20): armed, waiting (the words on the card say why); the take
+# begins as audio comes
+wait 600
+expect sampler 2
+expect page Sample_Recorder
+turn K2 -1
+wait 100
+expect sampler 1
+# DONE with nothing taken: no sample, the sampler closed
+wait 450
+tap SEL
+wait 100
+said NO SAMPLE KEPT
+wait 100
+expect sampler 2
+expect page Sample_Recorder

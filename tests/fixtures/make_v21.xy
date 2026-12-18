@@ -1,0 +1,12 @@
+# a format-21 project (the tape inside the whole pattern store): made by the build before format 22 (Allegro Suite as of
+# 2026-11-09 18:00), run in its tests/host simulator
+wait 300
+bpm 103
+wait 100
+tapenote 1 1 1 C3 100 4
+tapenote 1 2 5 E3 90 2
+tapenote 2 3 1 G3 80 8
+tapenote 4 5 9 3 110 1
+tapeloop 2 3
+projsave 1
+storesave tests/fixtures/store_v21.bin

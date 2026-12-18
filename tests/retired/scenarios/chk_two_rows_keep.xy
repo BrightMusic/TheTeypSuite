@@ -1,0 +1,24 @@
+# two rows of knobs (ENV's Filter, FX I): the upper at first; the row picked stays when the menu is left and opened
+# again (it opens on the page left last too); a new song: the upper again
+wait 300
+tap ENV
+turn SELECT 1
+expect page Filter
+expect knob_row 0
+turn PRESET 1
+expect knob_row 1
+tap HOME
+tap ENV
+expect page Filter
+expect knob_row 1
+tap FX
+turn SELECT 2
+expect page FX_I
+# (a delay, a lofi: one card, KNOB 1 the effect, 2026-11-16/18: the phaser, its two rows)
+turn K1 1
+turn K1 1
+expect knob_row 0
+turn PRESET 1
+tap HOME
+tap FX
+expect knob_row 1

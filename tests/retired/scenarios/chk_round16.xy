@@ -1,0 +1,99 @@
+# 2026-11-16: a kit's Adjust with FAVORITE and RANDOM above, Instrument's line, Pitch's keyboards, Filter off without
+# a picture, the LFO pump's sources (tapes and the metronome), GLO Tempo's tap tempo (SEL), Tuning's stroke and frame
+# in KNOB 1's colour (a tap is 80 ms here: 420 ms between, a beat of 500 ms), the tape's "full" with its tools only
+wait 300
+tap EDIT
+turn SELECT -20
+turn SELECT 1
+expect page Adjust
+wait 40
+shot kit_adjust.png
+spin ALGO 2
+expect trk 3
+tap EDIT
+turn SELECT -20
+expect page Instrument
+wait 40
+shot instrument.png
+turn SELECT 3
+expect page Pitch
+wait 40
+shot pitch.png
+tap ENV
+turn SELECT -20
+turn SELECT 1
+expect page Filter
+turn K1 -1
+wait 30
+turn K1 -1
+wait 30
+turn K1 -1
+wait 30
+turn K1 -1
+wait 40
+shot filter_off.png
+tap LFO
+turn SELECT -20
+spin K1 4
+wait 40
+shot lfo_pump.png
+tap GLO
+turn SELECT 2
+turn SELECT -2
+expect page Tempo
+spin K2 -20
+wait 40
+expect tempo 100
+tap SEL
+wait 420
+tap SEL
+wait 420
+tap SEL
+wait 420
+tap SEL
+wait 60
+expect tempo 120
+shot tempo_tap.png
+turn SELECT 1
+expect page Tuning
+wait 60
+shot tuning_off.png
+turn K1 1
+wait 80
+shot tuning_m1.png
+wait 80
+shot tuning_m2.png
+wait 80
+shot tuning_m3.png
+wait 600
+shot tuning_on.png
+tap HOME
+expect page Tape
+wait 40
+shot tape_plain.png
+tap SEQ
+wait 60
+shot tape_tools.png
+tap SEQ
+wait 40
+tap SEL
+wait 60
+shot tape_pfx.png
+tap SEL
+tap EDIT
+turn SELECT -20
+press HOME
+wait 300
+shot home_held.png
+release HOME
+wait 40
+knob 3 engine sample
+expect trk 3
+expect par3.engine 6
+param 3 e4 1
+tap EDIT
+turn SELECT -20
+turn SELECT 2
+expect page Loop
+wait 40
+shot loop_page.png

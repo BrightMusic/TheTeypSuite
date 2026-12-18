@@ -1,0 +1,67 @@
+# regress 112 (tests/regress/gen.py): tape, pick, tuning, save, knobs, polyphony
+wait 300
+tapenote 2 3 6 C4 115 1
+tapenote 2 1 5 C3 75 1
+tapenote 2 4 7 C5 86 8
+tapenote 2 3 15 E3 71 2
+tapenote 2 1 15 C3 112 2
+tapenote 2 4 3 A4 116 8
+tapehits 1 4 .o.....o...x.xxo
+tap EDIT
+wait 40
+turn SELECT -1
+wait 80
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par4.e4 >-99999
+expect par4.vmode >-99999
+expect par4.s >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap GLO
+turn ALGO -20
+turn ALGO 1
+wait 60
+turn K3 12
+wait 60
+tap SAVE
+wait 100
+turn K2 0
+wait 60
+shot save.png
+tap HOME
+wait 60
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par2.res >-99999
+expect par2.a >-99999
+expect par2.vmode >-99999
+expect page Zz
+wait 40
+shot c1.png
+turn K3 -1
+wait 30
+tap EDIT
+turn ALGO 2
+wait 60
+turn K1 -1
+turn K2 5
+wait 60
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par1.e1 >-99999
+expect par1.s >-99999
+expect par1.cut >-99999
+expect page Zz
+wait 40
+shot c2.png

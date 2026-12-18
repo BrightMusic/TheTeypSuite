@@ -1,0 +1,15 @@
+# ALGORITHM off Mix: the tape's six tracks, stops at T1 and T6 (no way round)
+wait 300
+tap EDIT
+expect trk 1
+turn ALGO -1
+expect trk 1
+spin ALGO 10
+wait 40
+expect trk 6
+turn ALGO 1
+expect trk 6
+tap ENV
+spin ALGO -10
+wait 40
+expect trk 1

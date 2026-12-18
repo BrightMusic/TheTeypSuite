@@ -1,0 +1,15 @@
+# the Tape page's zoom (PRESETS): right closer (4 bars at the end), left further (64 bars), no way round
+wait 300
+tap HOME
+expect zoom 8
+turn PRESET 1
+expect zoom 4
+turn PRESET 1
+expect zoom 4
+turn PRESET -10
+wait 40
+expect zoom 64
+turn PRESET -1
+expect zoom 64
+turn PRESET 2
+expect zoom 16

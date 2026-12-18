@@ -1,0 +1,21 @@
+# 2026-11-18 (2026-11-20: Scale the first page): the chords on: the track poly, the arp off; off again: its play mode back; the arp on: the chords off
+wait 300
+spin PRESET 1
+wait 40
+param 2 vmode 1
+param 2 player 1
+tap ARP
+turn ALGO 2
+expect page Chords
+turn K1 1
+expect par2.vmode 0
+expect par2.player 0
+turn K1 -1
+expect par2.vmode 1
+turn K1 1
+expect par2.vmode 0
+turn ALGO -1
+expect page Arpeggiator
+turn K1 1
+expect par2.player 1
+expect par2.vmode 1

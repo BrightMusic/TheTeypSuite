@@ -1,0 +1,172 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* Allegro Suite's MIDI CC map: a CC on channel 1-8 (a track), 12-16 (the instrument track selected, inst_trk), 9 / 10
+ * (FX I / II) or 11 (the master) sets a parameter as its knob would, scaled onto the parameter's range; a track's CC
+ * is also recorded into its own lane while recording. Channel 11's Program Change and notes 36-67 pick scenes 1-32.
+ * The other way: a mapped value changed by hand (a knob, a SEL list row) goes out as its CC, with CC OUT on; a scene
+ * change as its Program Change, with SCENES OUT on. The packets come from engine.c's ring (raw, from the interrupt),
+ * looked up here in the main loop. Part of app.c's unity build, after ui.c: is_aux, is_drum, inst_trk, set_tp. */
+
+#define CC_NONE 0xFFu                         /* (the map's "nothing here") */
+#define CC_MUTE 0xFEu                         /* the track's mute, not a parameter */
+#define CC_KSEND1 0xFDu                       /* a kit: every sound's send I / II by an offset */
+#define CC_KSEND2 0xFCu
+/* tracks 1-8: the CC, what it sets on a synth, on a kit */
+static const struct { uint8_t cc, syn, kit; } CC_TRK[] = {
+    {7, TP_LEVEL, TP_LEVEL}, {10, TP_PAN, TP_PAN},  {91, TP_SEND1, CC_KSEND1}, {93, TP_SEND2, CC_KSEND2},
+    {9, CC_MUTE, CC_MUTE},   {74, TP_CUT, TP_KTRK}, {71, TP_RES, TP_CUT},      {73, TP_A, TP_D},
+    {72, TP_R, TP_R},        {75, TP_D, CC_NONE},   {5, TP_PORTA, CC_NONE},     {1, TP_LAMT, CC_NONE}};
+/* a kit's sounds 1-11: CC first + sound */
+#define CC_KMUTE 16
+#define CC_KPAN 80
+#define CC_KLEVEL 102
+/* FX I / II: the return level, the four knobs, low-pass / high-pass; fx1: FX I only (93, its feed into FX II) */
+static const struct { uint8_t cc, par, fx1; } CC_FX[] = {
+    {7, TP_LEVEL, 0}, {16, TP_E1, 0}, {17, TP_E2, 0}, {18, TP_E3, 0}, {19, TP_E4, 0}, {74, TP_CUT, 0},
+    {75, TP_FENV, 0}, {93, TP_SEND2, 1}};
+/* the master */
+static const struct { uint8_t cc, m; } CC_MST[] = {
+    {16, MS_EQ_LO}, {17, MS_EQ_MID}, {18, MS_EQ_HI}, {26, MS_COMP},  {27, MS_PUMP},  {28, MS_PUMP_REL}};   /* (level,
+                                                      * drums, melodic: gone, 2026-11-20) */
+
+static int cc_to(int v, int lo, int hi) { return lo + (v * (hi - lo) + 63) / 127; }   /* 0..127 onto lo..hi */
+/* CC IN endless (Setup; proj.rsv[3] CC_IN_ENDLESS): an encoder's value is a turn, not a place (fm1-base midi_rel.h:
+ * about 64, 65 +1 and 63 -1, or signed, 1 +1 and 127 -1) */
+#include "midi_rel.h"
+static int cc_rel;                            /* (this message: endless) */
+#define cc_delta midi_rel_delta
+static int cc_on(int v, int cur) { return cc_rel ? (cc_delta(v) > 0 ? 1 : cc_delta(v) < 0 ? 0 : cur) : v >= 64; }
+
+static void cc_par(int t, int p, int v)       /* a track's parameter from a CC (recorded as a knob turn would be) */
+{
+    if (cc_rel)                                /* endless: the turn on its value, in the knob's own steps */
+        set_tp(t, p, proj.trk[t].par[p] + cc_delta(v));   /* (set_tp clamps to the range) */
+    else if (is_aux(t))
+        set_tp(t, p, v);                       /* an FX track's knobs: 0..127 as they come */
+    else {
+        const tp_info_t *in = tp_info_par(p, proj.trk[t].par);
+        set_tp(t, p, cc_to(v, in->lo, in->hi));
+    }
+    if (seq.rec && playing() && !is_aux(t))
+        seq_rec_knob(&seq, t, p, proj.trk[t].par[p]);
+}
+static void cc_master(int m, int v)
+{
+    int nv = cc_rel ? clampi(proj.master[m] + cc_delta(v), 0, master_max(m)) : cc_to(v, 0, master_max(m));
+    if (nv == proj.master[m])                  /* (as the master list's knob: no undo step for a value that holds) */
+        return;
+    undo_master();
+    proj.master[m] = (uint8_t)nv;
+    engine_master(m, proj.master[m]);
+    mark_dirty();
+}
+static uint8_t cc_ksend[NTRK][2] = {[0 ... NTRK - 1] = {64, 64}};   /* a kit's last CC 91 / 93 (the offsets' base) */
+static void cc_mute(int t, int on)            /* as the Mix page's tap: the mute now, in the scene playing */
+{
+    if ((int)(seq.mute >> t & 1u) != on) {
+        set_mute(t, on);
+        say(on ? "MUTED" : "UNMUTED", TRACK_NAME[t]);
+    }
+}
+static void cc_kmute(int t, int snd, int on)  /* a kit's sound, as Arrange's (the first four kits) */
+{
+    int k = kit_slot(t);
+    if (k >= 0 && (int)(seq.kmute[k] >> snd & 1u) != on)
+        kit_sound_mute(t, snd);
+}
+static void cc_kit_send(int t, int which, int v)   /* every sound's send moved by the CC's change: eleven lanes for
+                                                    * one knob, so this move is not recorded (a kit sound's own
+                                                    * send is, from set_tp) */
+{
+    int d = cc_rel ? cc_delta(v) : v - cc_ksend[t][which];
+    if (!cc_rel)
+        cc_ksend[t][which] = (uint8_t)v;
+    for (int k = 0; k < DL_NSOUND; k++) {
+        int p = TP_DRUM(k, DP_SEND1 + which);
+        set_tp(t, p, proj.trk[t].par[p] + d);    /* (set_tp clamps to the send's range) */
+    }
+}
+static void cc_track(int t, int cc, int v)
+{
+    int kit = is_drum(t);
+    if (kit && cc >= CC_KMUTE && cc < CC_KMUTE + DL_NSOUND) {
+        int k = kit_slot(t);
+        cc_kmute(t, cc - CC_KMUTE, cc_on(v, k >= 0 && (seq.kmute[k] >> (cc - CC_KMUTE) & 1u)));
+        return;
+    }
+    if (kit && cc >= CC_KPAN && cc < CC_KPAN + DL_NSOUND) {
+        cc_par(t, TP_DRUM(cc - CC_KPAN, DP_PAN), v);
+        return;
+    }
+    if (kit && cc >= CC_KLEVEL && cc < CC_KLEVEL + DL_NSOUND) {
+        cc_par(t, TP_DRUM(cc - CC_KLEVEL, DP_VOLUME), v);
+        return;
+    }
+    for (uint32_t i = 0; i < sizeof CC_TRK / sizeof CC_TRK[0]; i++)
+        if (CC_TRK[i].cc == cc) {
+            int p = kit ? CC_TRK[i].kit : CC_TRK[i].syn;
+            if (p == CC_MUTE)
+                cc_mute(t, cc_on(v, (int)(seq.mute >> t & 1u)));
+            else if (p == CC_KSEND1 || p == CC_KSEND2)
+                cc_kit_send(t, p == CC_KSEND2, v);
+            else if (p < TP_DRUM0) {
+                cc_par(t, p, v);
+                if ((p == TP_SEND1 || p == TP_SEND2) && !cc_rel)   /* a synth's send: keep the kit's base current too
+                                                        * (91 / 93's last value), so a track turned back into a kit
+                                                        * doesn't jump */
+                    cc_ksend[t][p == TP_SEND2] = (uint8_t)v;
+            }
+            return;
+        }
+}
+static uint8_t cc_scene_quiet = 0xFF;         /* the last scene asked for over MIDI: its landing is not sent back
+                                                * out; cleared the moment any scene change is seen (ui_frame) */
+static void cc_scene(int n)                   /* as a white key on Arrange: made if unused, cued by SCENES SWITCH */
+{
+    if (n < 0 || n >= NSCENE || 1)            /* (the tape replaced the scenes: a scene by MIDI does nothing) */
+        return;
+    cc_scene_quiet = (uint8_t)n;               /* quiet for whichever scene lands next, even this one again */
+    scene_go(n, proj.rsv[2] & SCENES_AT_END ? SCENE_END : SCENE_BAR);
+}
+static void cc_in(uint32_t pkt)
+{
+    int st = (int)(pkt >> 8 & 0xFFu), ch = st & 15, ty = st & 0xF0, d1 = (int)(pkt >> 16 & 0x7Fu),
+        v = (int)(pkt >> 24 & 0x7Fu);
+    if (ty == 0xC0) {                         /* Program Change: on the master's channel, the scene */
+        if (ch == CH_MASTER)
+            cc_scene(d1);
+        return;
+    }
+    if (ty == 0x90) {                         /* the master's channel's notes 36-67: scenes 1-32 */
+        if (ch == CH_MASTER && v && d1 >= 36 && d1 <= 67)
+            cc_scene(d1 - 36);
+        return;
+    }
+    if (ty != 0xB0)
+        return;
+    cc_rel = (proj.rsv[3] & CC_IN_ENDLESS) != 0;
+    if (cc_rel && !cc_delta(v))                /* (endless: 64, or 0, turns nothing) */
+        return;
+    if (ch == CH_MASTER) {
+        for (uint32_t i = 0; i < sizeof CC_MST / sizeof CC_MST[0]; i++)
+            if (CC_MST[i].cc == d1)
+                cc_master(CC_MST[i].m, v);
+    } else if (ch == CH_FX1 || ch == CH_FX2) {
+        int ft = ch == CH_FX1 ? AUX_FX1 : AUX_FX2;
+        for (uint32_t i = 0; i < sizeof CC_FX / sizeof CC_FX[0]; i++)
+            if (CC_FX[i].cc == d1 && !(CC_FX[i].fx1 && ft != AUX_FX1))
+                cc_par(ft, CC_FX[i].par, v);
+    } else
+        cc_track(ch < NTRK ? ch : inst_trk(), d1, v);
+}
+static void cc_in_drain(void)                 /* the main loop: what MIDI in brought since the last frame */
+{
+    uint32_t pkt;
+    while (engine_cc_take(&pkt))
+        cc_in(pkt);
+}
+
+/* ---- out: none (2026-11-14: MIDI OUT gone; the hooks stay, empty) ---- */
+static uint32_t cc_out_last, cc_out_n;        /* (the host's expect ccouts, ccst, ccd1, ccd2: never moved now) */
+static void cc_out_param(int t, int p) { (void)t, (void)p; }
+static void cc_out_master(int m) { (void)m; }
+static void cc_out_scene(int n) { (void)n; cc_scene_quiet = 0xFF; }

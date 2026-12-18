@@ -1,0 +1,49 @@
+# regress 067 (tests/regress/gen.py): head, gfx, fx, mix
+#env LOOM_DEMO=1
+wait 300
+tap HOME
+wait 60
+turn ALGO 2
+wait 80
+expect tape_head >-99999
+tap GLO
+turn ALGO 20
+turn ALGO -3
+wait 60
+turn K1 2
+turn K2 30
+wait 60
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par4.a >-99999
+expect par4.e1 >-99999
+expect par4.e4 >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap FX
+turn ALGO 1
+wait 60
+turn K4 8
+wait 60
+tap GLO
+turn ALGO -20
+turn ALGO 3
+wait 60
+turn K1 -8
+turn K2 4
+wait 40
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par1.d >-99999
+expect par1.vmode >-99999
+expect par1.level >-99999
+expect page Zz
+wait 40
+shot c1.png

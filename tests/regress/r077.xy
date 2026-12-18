@@ -1,0 +1,49 @@
+# regress 077 (tests/regress/gen.py): tape, eq, env, filter
+#env LOOM_DEMO=2
+wait 300
+tapenote 5 3 14 G4 112 2
+tapenote 5 4 16 D4 61 4
+tapenote 5 3 11 A3 109 4
+tapehits 1 2 x.xx...x..o..x..
+tap GLO
+turn ALGO -20
+turn ALGO 4
+wait 60
+turn K1 10
+turn K3 10
+wait 40
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par4.r >-99999
+expect par4.level >-99999
+expect par4.s >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap ENV
+wait 60
+turn K1 6
+turn K2 6
+turn K3 6
+turn K4 -20
+wait 40
+tap ENV
+turn ALGO 1
+wait 60
+turn K1 15
+turn K2 15
+wait 40
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par3.res >-99999
+expect par3.a >-99999
+expect par3.e3 >-99999
+expect page Zz
+wait 40
+shot c1.png

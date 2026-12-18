@@ -1,0 +1,88 @@
+# regress 170 (tests/regress/gen.py): sampler, record, playtape, eq
+wait 300
+listen
+turn PRESET -20
+turn PRESET 2
+knob 3 engine sample
+tap EDIT
+turn ALGO -20
+turn K3 1
+wait 700
+expect sampler_room >-99999
+usbin 1
+wait 100
+turn K2 -1
+wait 1800
+expect sampler_n >-99999
+turn K2 1
+wait 300
+shot sampler.png
+tap SEL
+wait 400
+expect smp_bytes >-99999
+expect smp_count >-99999
+usbin 0
+wait 100
+press REC
+tap PLAY
+release REC
+wait 2100
+key w6 down
+wait 150
+key w6 up
+wait 60
+key w9 down
+wait 150
+key w9 up
+wait 400
+key w5 down
+wait 150
+key w5 up
+wait 200
+key w6 down
+wait 150
+key w6 up
+wait 400
+key w6 down
+wait 150
+key w6 up
+wait 400
+wait 500
+tap PLAY
+wait 300
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par4.s >-99999
+expect par4.a >-99999
+expect par4.r >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap PLAY
+wait 1500
+peakreset
+wait 300
+expect peak_db_min -999
+tap PLAY
+wait 200
+tap GLO
+turn ALGO -20
+turn ALGO 4
+wait 60
+turn K1 10
+turn K3 -10
+wait 40
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par2.level >-99999
+expect par2.a >-99999
+expect par2.pan >-99999
+expect page Zz
+wait 40
+shot c1.png

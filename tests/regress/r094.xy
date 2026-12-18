@@ -1,0 +1,117 @@
+# regress 094 (tests/regress/gen.py): fx, steps, lfo, sampler, preset, tools, octave, head
+wait 300
+tap FX
+turn ALGO 3
+wait 60
+turn K1 8
+wait 60
+tap SEQ
+wait 100
+turn ALGO 1
+wait 60
+tap SEQ
+wait 60
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par4.r >-99999
+expect par4.e3 >-99999
+expect par4.oct >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap LFO
+wait 60
+turn K1 2
+turn K2 20
+turn K3 5
+wait 60
+listen
+turn PRESET -20
+turn PRESET 2
+knob 3 engine sample
+tap EDIT
+turn ALGO -20
+turn K3 1
+wait 700
+expect sampler_room >-99999
+usbin 1
+wait 100
+turn K2 -1
+wait 1800
+expect sampler_n >-99999
+turn K2 1
+wait 300
+shot sampler.png
+tap SEL
+wait 400
+expect smp_bytes >-99999
+expect smp_count >-99999
+usbin 0
+wait 100
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par1.vmode >-99999
+expect par1.e4 >-99999
+expect par1.e1 >-99999
+expect page Zz
+wait 40
+shot c1.png
+preset 3 harp
+wait 30
+tap HOME
+wait 60
+tap SEQ
+wait 100
+key w0 down
+wait 80
+key w0 up
+wait 80
+key w0 down
+wait 80
+key w0 up
+wait 80
+key w0 down
+wait 80
+key w0 up
+wait 80
+tap SEQ
+wait 100
+expect tape_n >-99999
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par6.e3 >-99999
+expect par6.level >-99999
+expect par6.e1 >-99999
+expect page Zz
+wait 40
+shot c2.png
+tap OCT+
+wait 60
+tap OCT+
+wait 300
+expect octave >-99999
+tap HOME
+wait 60
+turn ALGO -3
+wait 80
+expect tape_head >-99999
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par1.d >-99999
+expect par1.a >-99999
+expect par1.cut >-99999
+expect page Zz
+wait 40
+shot c3.png

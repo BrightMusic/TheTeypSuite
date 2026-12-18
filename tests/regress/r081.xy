@@ -1,0 +1,120 @@
+# regress 081 (tests/regress/gen.py): mix, chords, head, pick, automation, tools, env
+wait 300
+tap GLO
+turn ALGO -20
+turn ALGO 3
+wait 60
+turn K1 -8
+turn K2 -10
+wait 40
+tapkey b0 100
+wait 60
+tap ARP
+turn ALGO 1
+wait 60
+turn K1 1
+turn K2 5
+turn K3 3
+turn K4 6
+wait 60
+key w2 down
+wait 200
+peakreset
+wait 120
+expect peak_db_min -999
+key w2 up
+wait 100
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par2.s >-99999
+expect par2.vmode >-99999
+expect par2.e3 >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap HOME
+wait 60
+turn ALGO 2
+wait 80
+expect tape_head >-99999
+tap EDIT
+wait 40
+turn SELECT -1
+wait 80
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par4.a >-99999
+expect par4.s >-99999
+expect par4.e2 >-99999
+expect page Zz
+wait 40
+shot c1.png
+tap GLO
+turn ALGO -20
+turn ALGO 3
+wait 60
+press REC
+tap PLAY
+release REC
+wait 2050
+turn K1 3
+wait 250
+turn K1 3
+wait 250
+turn K1 -9
+wait 250
+wait 600
+tap PLAY
+wait 300
+expect tape_t2 >-99999
+expect tape_t1 >-99999
+tap HOME
+wait 60
+tap SEQ
+wait 100
+key w0 down
+wait 80
+key w0 up
+wait 80
+key w0 down
+wait 80
+key w0 up
+wait 80
+tap SEQ
+wait 100
+expect tape_n >-99999
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par1.e3 >-99999
+expect par1.oct >-99999
+expect par1.s >-99999
+expect page Zz
+wait 40
+shot c2.png
+tap ENV
+wait 60
+turn K1 6
+turn K2 6
+turn K3 6
+turn K4 -20
+wait 40
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par2.d >-99999
+expect par2.oct >-99999
+expect par2.e4 >-99999
+expect page Zz
+wait 40
+shot c3.png

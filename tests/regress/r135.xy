@@ -1,0 +1,154 @@
+# regress 135 (tests/regress/gen.py): sampler, sample, loop, automation, steps, automation, bend, sampler
+wait 300
+listen
+turn PRESET -20
+turn PRESET 2
+knob 3 engine sample
+tap EDIT
+turn ALGO -20
+turn K3 1
+wait 700
+expect sampler_room >-99999
+usbin 1
+wait 100
+turn K2 -1
+wait 1800
+expect sampler_n >-99999
+turn K2 1
+wait 300
+shot sampler.png
+turn K1 -1
+wait 300
+expect sampler >-99999
+usbin 0
+wait 100
+preset 2 piano
+param 2 e4 1
+play 2 E3 on
+peakreset
+wait 300
+expect peak_db_min -999
+play 2 C4 off
+wait 100
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par4.a >-99999
+expect par4.oct >-99999
+expect par4.cut >-99999
+expect page Zz
+wait 40
+shot c0.png
+tapeloop 3 3
+tap PLAY
+wait 2500
+tap PLAY
+wait 200
+tap GLO
+turn ALGO -20
+turn ALGO 3
+wait 60
+press REC
+tap PLAY
+release REC
+wait 2050
+turn K1 3
+wait 250
+turn K1 3
+wait 250
+turn K1 7
+wait 250
+turn K1 3
+wait 250
+wait 600
+tap PLAY
+wait 300
+expect tape_t2 >-99999
+expect tape_t1 >-99999
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par3.e3 >-99999
+expect par3.vmode >-99999
+expect par3.res >-99999
+expect page Zz
+wait 40
+shot c1.png
+tap SEQ
+wait 100
+turn ALGO 1
+wait 60
+tap SEQ
+wait 60
+tap GLO
+turn ALGO -20
+turn ALGO 3
+wait 60
+press REC
+tap PLAY
+release REC
+wait 2050
+turn K1 -9
+wait 250
+turn K1 -9
+wait 250
+wait 600
+tap PLAY
+wait 300
+expect tape_t2 >-99999
+expect tape_t1 >-99999
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par5.e2 >-99999
+expect par5.s >-99999
+expect par5.vmode >-99999
+expect page Zz
+wait 40
+shot c2.png
+tap GLO
+turn ALGO -20
+turn ALGO 2
+wait 60
+turn K1 -40
+turn K2 -3
+wait 60
+listen
+turn PRESET -20
+turn PRESET 2
+knob 3 engine sample
+tap EDIT
+turn ALGO -20
+turn K3 1
+wait 700
+expect sampler_room >-99999
+usbin 1
+wait 100
+turn K2 -1
+wait 1200
+expect sampler_n >-99999
+turn K2 1
+wait 300
+shot sampler.png
+turn K1 -1
+wait 300
+expect sampler >-99999
+usbin 0
+wait 100
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par6.pan >-99999
+expect par6.level >-99999
+expect par6.r >-99999
+expect page Zz
+wait 40
+shot c3.png

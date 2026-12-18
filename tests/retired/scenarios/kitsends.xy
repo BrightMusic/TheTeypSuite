@@ -1,0 +1,37 @@
+# (2026-11-16: FX I on KNOB 2, FX II on KNOB 3; KNOB 1 picks the key)
+# a kit's sends are its keys' own (no track sends): FX's Sends page on T1 turns the selected key's (the snare, then
+# the clap picked by its black key), a key picks the key (PRESET does not), the kick stays dry; GLO's Mix has no sends for a kit
+wait 300
+expect trk 1
+tapkey b1
+expect par1.d2.send2 0
+tap FX
+turn SELECT 1
+expect page FX_Sends
+wait 60
+shot kit_sends.png
+spin K2 30
+expect par1.d2.send1 30
+spin K3 20
+expect par1.d2.send2 20
+expect par1.d1.send1 0
+expect par1.d1.send2 0
+tapkey b4
+spin K3 10
+expect par1.d5.send2 34
+expect par1.d2.send2 20
+tapkey b3
+spin K2 5
+expect par1.d4.send1 5
+wait 60
+shot kit_sends_key.png
+# (EDIT on a kit has no Sends page since 2026-11-14: FX's FX Sends has them)
+# from an FX strip on Mix, ARP goes back to the last track picked (ALGO passed T6 on the way)
+turn ALGO 1
+expect trk 2
+tap GLO
+turn SELECT 3
+turn ALGO 5
+expect trk 11
+tap ARP
+expect trk 6

@@ -1,0 +1,35 @@
+# the USB audio input's ten channels (fm1.toml usb_audio_channels = 10): the master on 1 and 2, tracks 1..8 on 3..10.
+# A beat on T1, a melody on T2; recorded as a computer gets them (tests/usbtracks_check.py reads the files)
+wait 200
+tapehits 1 1 x...x...x...x...
+tapehits 1 2 ....x.......x...
+tapenote 2 1 1 C4 100 2
+tapenote 2 1 5 E4 100 2
+tapenote 2 1 9 G4 100 2
+tapenote 2 1 13 D4 100 2
+tapeloop 1 1
+turn ALGO 1
+expect trk 2
+wait 40
+tap PLAY
+expect playing 1
+wait 400
+usbwav usb_both.wav
+wait 2200
+usbwavstop
+# T2 panned hard left (CC 10 on its channel): its own channel keeps its level, the master's right side loses it
+midi B1 0A 00
+wait 300
+usbwav usb_panned.wav
+wait 2200
+usbwavstop
+midi B1 0A 40
+# T1 muted (GLO, its black key, b0): its channel silent, T2's as before
+tap GLO
+turn SELECT 3
+tapkey b0
+wait 400
+expect mute 1
+usbwav usb_muted.wav
+wait 2200
+usbwavstop

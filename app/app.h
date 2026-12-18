@@ -1,0 +1,269 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* Allegro Suite: the project (everything that is saved), the app's entry points and its half of the contract with fm1-base
+ * (base/device/unity.c, base/host/plat_host.c). Included first by fm1-base's unity build and by its simulator. */
+#pragma once
+#include <stdint.h>
+#include "plat.h"
+#include "seq/pattern.h"
+#include "seq/seq.h"
+#include "dsp/synth.h"
+#include "dsp/fx.h"
+
+#define APP_NAME "THE TEYP SUITE"           /* (2026-11-25: was ALLEGRO SUITE) */
+#define APP_BATTERY_RAW                 /* (GLO's header: the battery's percent, plat_battery_raw, 2026-11-21) */
+#if !(defined(PLAT_HOST) && !defined(PLAT_WEB))
+#define ANN_DISABLED                    /* no screen reader on the FM-1 and in the browser (the simulator keeps its
+                                         * message log: the tests read what the screen said) */
+#endif
+#define APP_BLOCK 256u                  /* frames a render (5.8 ms): fm1-base's USB audio input takes 256-frame halves
+                                         * at most (felucca-bsp usb.c); Allegro Suite's own platform had 512-frame halves,
+                                         * each rendered as two 256-frame calls, which is what the simulator always did */
+#define FM1B_UAC_DEEP 1                 /* the USB audio input a half deeper: a song's busy blocks take most of their
+                                         * time, which ran fm1-base's ring dry (holds in a recording; base/device/unity.c) */
+#define APP_CANVAS_PX (240u * 136u)     /* the tallest band, the main one, is 240 x 120; 136: a big card's upper half
+                                        * down to row 160, Debug's BUFFER double (pages.c big_pass_begin, 2026-11-21) */
+#define APP_SYS_TEXT                    /* fm1-base's own screens (crash, update, restore, calibration) in Allegro Suite's faces:
+                                         * gfx_thetapesuite.c app_sys_*; fm1-base's are then not linked (18 KB) */
+
+/* the store, all in the data area: the panel calibration (the platform's, where every fm1-base firmware keeps it),
+ * the user presets at 0xDE000, then NPROJ project slots of PROJ_NOBJ objects each (the settings, then the LZ chunks
+ * of the patterns), two 4 KB sectors an object, from 0x97000 up to 0xC1000. The user sample bank is raw flash
+ * beside them, 216 KB in three windows (dsp/sample.h SMP_REG*, plat_data): 0xC1000..0xDBFFF (108 KB, after the
+ * projects, up to the calibration), fm1-base's PLAT_XDATA1 0xE5000..0xFBFFF (92 KB, above the update's staging)
+ * and PLAT_XDATA0 0x93000..0x96FFF (16 KB, above the app area); app.c checks that no store object lies in them.
+ * Nothing of Allegro Suite's is left free in the data area; above it, 0xE0000..0xE4FFF is the update's staging and
+ * 0xFC000.. Felucca's settings pair (neither Allegro Suite's). LOOM-8 was never released, so this map did not have to
+ * keep its own platform's (four slots); it does, but for the fourth slot: the same numbers at the same places, so
+ * what a development build saved in slots 1 to 3 and the presets carry over (the sample bank moved: upload it
+ * again) */
+#define NPROJ 3                         /* project slots in flash */
+#define PROJ_NOSLOT 0xFFu                /* proj_slot of a new project when every slot is taken: SAVE TO gives it one */
+#define PROJ_NOBJ 7
+enum { OBJ_PANEL, OBJ_PRESETS, OBJ_PROJ0, OBJ_SSET = OBJ_PROJ0 + NPROJ * PROJ_NOBJ, OBJ_BLE, OBJ_NOBJ };   /* (OBJ_SSET:
+                                         * every sample's settings, in the pool, 2026-11-26: project.c sset_*) */
+#define OBJ_PROJ(slot, k) (OBJ_PROJ0 + (slot) * PROJ_NOBJ + (k))
+#define APP_STORE_MAP {0xDC000u, 0xDE000u, \
+    0x97000u, 0x99000u, 0x9B000u, 0x9D000u, 0x9F000u, 0xA1000u, 0xA3000u, \
+    0xA5000u, 0xA7000u, 0xA9000u, 0xAB000u, 0xAD000u, 0xAF000u, 0xB1000u, \
+    0xB3000u, 0xB5000u, 0xB7000u, 0xB9000u, 0xBB000u, 0xBD000u, 0xBF000u, \
+    0x97000u,                          /* OBJ_SSET: pooled, its entry not used */ \
+    0xFC000u}                          /* OBJ_BLE: the radio's address and pairing, in Felucca's settings pair */
+/* the projects' objects pooled (fm1-base storage.c, 2026-10-31): 20 sectors from 0x97000 for the three slots' 21
+ * objects, which until 0.12 had a pair each (42 sectors, to 0xC0FFF: the map above, kept for that), so a project of a
+ * few KB takes two sectors and the slots share the room; three of 15 KB packed always fit (MEMORY FULL past the room:
+ * project.c). The A/B pairs' copies move into the pool at the first boot (st_pool_boot); 0xAB000..0xC0FFF (22
+ * sectors, 88 KB) are then free for the 909 samples' resource region */
+#define APP_STORE_POOL
+#define APP_STORE_POOL_BASE 0x97000u
+#define APP_STORE_POOL_N 20u
+#define APP_STORE_POOL_OLD 42u
+#define APP_STORE_POOL_OBJ0 OBJ_PROJ0
+#define APP_STORE_POOL_OBJN (NPROJ * PROJ_NOBJ + 1)   /* (+ OBJ_SSET) */
+/* up to 0.12 a save wrote every stream object past the packed stream as its format word alone (project.c st_flush:
+ * PROJ_STREAM, 4 bytes): nothing to keep, so not moved into the pool (a stream object holds data after the word) */
+/* the resource region (fm1-base device/res.c; fm1.toml resources): the 909 cymbals' samples (tools/gen_909res.py), in
+ * the sectors the pool freed */
+#define APP_RES_BASE 0xAB000u
+#define APP_RES_SECTORS 22u
+#define APP_STORE_POOL_EMPTY(obj, p, n) \
+    ((n) == 4u && ((obj) - OBJ_PROJ0) % PROJ_NOBJ >= 2u && (p)[0] == 2u && !(p)[1] && !(p)[2] && !(p)[3])
+
+/* backup and restore over USB (fm1-base's backup.c; base/tools/fm1_backup.py, base/web/backup): the user presets
+ * and the three project slots, all or nothing. Not the user sample bank (raw flash, not store objects: its source is
+ * the player's own WAVs, tools/thetapesuite_samples.py); a restore writes only the objects listed here, never its windows */
+#define APP_BACKUP_OBJS {OBJ_PRESETS, \
+    OBJ_PROJ0 + 0, OBJ_PROJ0 + 1, OBJ_PROJ0 + 2, OBJ_PROJ0 + 3, OBJ_PROJ0 + 4, OBJ_PROJ0 + 5, OBJ_PROJ0 + 6, \
+    OBJ_PROJ0 + 7, OBJ_PROJ0 + 8, OBJ_PROJ0 + 9, OBJ_PROJ0 + 10, OBJ_PROJ0 + 11, OBJ_PROJ0 + 12, OBJ_PROJ0 + 13, \
+    OBJ_PROJ0 + 14, OBJ_PROJ0 + 15, OBJ_PROJ0 + 16, OBJ_PROJ0 + 17, OBJ_PROJ0 + 18, OBJ_PROJ0 + 19, OBJ_PROJ0 + 20}
+#define APP_BACKUP_MAGIC 0x42384D4Cu     /* "LM8B" */
+#define APP_BACKUP_VERSION 1u
+#define APP_BACKUP_WHAT "replaces projects, presets"
+#define APP_BACKUP_BUF loom_io_buf      /* project.c's object buffer, lent to a restore (fm1-base's own: 3.8 KB of the pool) */
+extern uint8_t loom_io_buf[];
+int app_backup_playing(void);
+void app_backup_flush(void);
+void app_backup_hold(int on);
+void app_backup_restored(void);
+
+/* the contract: the platform calls these (app.c) */
+void app_init(void);                    /* boot: the user bank, the project, the presets, the engine, the second core */
+void app_render(int32_t *lr, uint32_t n, uint32_t gain_q12);   /* audio interrupt: n stereo frames, 24-bit */
+void app_panic(void);                   /* silence now (before an update rewrites the flash) */
+void app_ui_init(void);
+void app_frame(void);
+void app_input_only(void);
+void app_say(const char *a, const char *b);
+#define APP_SPLASH                      /* the name over a five-line staff */
+void app_splash(void);
+#define APP_REDRAW                      /* the screen mirror lost a part (or a viewer came): every band again */
+#define MRQ 2048u                       /* the mirror's frame ring (fm1-base's 4096: RAM), a rect frame 1.1 KB at most */
+#define MR_SEGW 80u                     /* what the viewer has, by 80-pixel segments of each row (30: 4.8 KB more pool) */
+void app_redraw(void);
+#define APP_SYSEX                       /* the user sample bank over USB-MIDI (samples.c: F0 7D 46 4C) */
+int app_sysex(const uint8_t *p, uint32_t n);
+
+/* the host simulator's part (host.c): Allegro Suite's checks and commands, the screen reader's dump */
+#ifdef PLAT_HOST
+#define APP_HOST_EXPECT
+int app_expect(const char *what, int *got);
+#define APP_HOST_CMD
+int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, const char *d);
+#define APP_HOST_SPEAKDUMP
+void app_speak_dump(void);
+#define APP_HOST_REBOOT
+void app_host_reboot(void);
+#define APP_HOST_FAILS
+int app_host_fails(void);
+#define APP_HOST_MS                     /* the voices' and the estimated load's peaks (host.c "stats") */
+void app_host_ms(void);
+#define APP_HOST_CPU2                   /* the second core simulated in host.c (its work counted apart) */
+#endif
+
+/* Allegro Suite's own platform extras, beyond fm1-base's plat.h (its second core too: fm1.toml cpu2 = true): on the FM-1 in
+ * plat_thetapesuite.c (felucca-bsp's helpers), in the simulator in host.c */
+uint32_t plat_cpu_peak_pct(void);       /* the render's peak load since the last call, % */
+uint32_t plat_cycles(void);             /* a cycle counter for the profiler (ISR) */
+int plat_store_load_prev(uint32_t obj, void *dst, uint32_t max);   /* the copy before the current one (a torn stream) */
+int loom_store_save(uint32_t obj, const void *src, uint32_t len);  /* plat_store_save, the host keeping the copy before */
+int plat_vdc14_mv(void);                /* VDC14 as set at start, mV (the Status page) */
+int plat_sysvdd_mv(void);
+int plat_last_crash(uint32_t v[5]);     /* 1: a crash since power-on (vec, pc, emu, dbg, rets as its red screen) */
+/* the lights: lit buttons and keys; glow: the unlit buttons dim (PLAY's green one); dim_keys dim; red: PLAY red */
+void loom_lights(uint32_t buttons, uint32_t keys, int glow, uint32_t dim_keys, int red);
+
+/* a debug build (not tools/build.py --release): GLO's last page, Debug, with the load, the voices and CORES */
+#define DEBUG_BUILD (APP_VERSION[0] == 'D' && APP_VERSION[1] == 'E' && APP_VERSION[2] == 'V' && \
+                     (!APP_VERSION[3] || APP_VERSION[3] == 'T'))   /* DEV, or the load test's DEVTEST */
+#define PROJ_MAGIC 0x384D4F4Cu          /* "LOM8" (was "XXY1": XY-1's projects start fresh) */
+#define PROJ_FORMAT 26u                 /* (10 to 20 load their sounds and settings; their patterns are left: the tape
+                                         * starts empty. Older ones do not load)
+                                         * 26: the slice engine's number gone, the engines after it one lower
+                                         * (older: project.c eg_old);
+                                         * 25: a track's low cut (TP_LOCUT, ENV's Filter), its last parameter (older:
+                                         * their tracks a byte shorter, no low cut);
+                                         * 24: the tape's patches (seq/tape.h: a note's sound), after its events (older:
+                                         * the stream that much shorter, every note the track's sound);
+                                         * 23: the tuning (settings_t tune[]: GLO's Tuning page), packed after the
+                                         * tracks (older: none, every note as equal temperament has it);
+                                         * 22: the stream holds the tape alone (21's whole pattern store: its tape kept,
+                                         * project.c load_stream);
+                                         * 21: the tape (pats.tape, seq/tape.h) replaced the patterns (one a track left);
+                                         * 20: an FX track's PING WIDTH (TP_FX_WIDTH, its TP_X1; older: 127, full);
+                                         * 19: the random player's octaves up (TP_RUP), the tracks' last parameter;
+                                         *     TP_P4 its octaves down, 0..3 (was one knob: project.c OLD_OCT);
+                                         * 18: the kits' hit settings (pats.hit: a sound's own chance and tricks);
+                                         * 16: knit's osc 2 fine (TP_O2FINE), the tracks' last parameter;
+                                         * 15: a kit key's knobs 5..8 (TP_DRUMX: an eight-knob model's second page), after
+                                         * the keys; the settings object's tracks packed (project.c settings_pack);
+                                         * 14: the filter type off (FT_DYNAMIC) moved past bp12 (TP_FTYPE 4 and 5 swap);
+                                         * 13: the shared LFO (the conductor's LFO slots: glfo_defaults on an older one);
+                                         * 12: a scene's kit sound mutes per kit track (scene_t kmute[NKITM]);
+                                         * 11: 32 scenes, a scene's kit sound mutes (one mask);
+                                         * 10: a kit key's own sends (DP_SEND1/2, the kit's track sends gone), a
+                                         *     parameter's index past a byte (a lane's 16 bits, LANE_TUNE moved);
+                                         * 9: the sound's octave (TP_OCT) moved TP_PLAYER on;
+                                         * 8: the WEAVE track (its patterns, its settings: a track more);
+                                         * 7: a kit step's sounds as bits (pattern.h kit_*: any of the 11);
+                                         * 6: the engine's second page (TP_X1..X4: brocade's sub) moved TP_PLAYER on
+                                         * (and every index after it); 5: the master's pump (master[] 12 -> 16
+                                         * bytes, out of rsv[]); 4: no tape (its track and send), the reverb's modes, the master's tape,
+                                         * and each drum key its envelope and filter (DP_N 9 -> 18); 2: the character
+                                         * stage moved TP_PLAYER on (and every index after it) */
+#define NUSER_PRESETS 16
+#define NAME_LEN 12
+
+typedef struct {
+    uint8_t par[NTP];                   /* dsp/synth.h: the sound, player, mix, brain, channel, the drum kit */
+    char name[NAME_LEN];                /* the preset's name, as loaded or saved */
+    uint8_t rsv[4];
+} trk_t;
+
+/* the settings object: small, stored raw. The patterns (seq/pattern.h patterns_t, in the pool) are
+ * an LZ stream across the slot's other objects */
+typedef struct {
+    uint32_t magic, format;
+    char name[NAME_LEN];                /* (unused since projects lost their names: a project is its slot, "Proj 2";
+                                         * kept, so format 10's projects load) */
+    uint16_t tempo_x10;                 /* 400..3000 */
+    uint8_t swing;                      /* unused since the grooves (a reserved byte; the UI may still write it) */
+    uint8_t groove;                     /* the project's groove type (pattern.h GR_*); each track has its amount */
+    uint8_t metronome;                  /* 0 off, 1 while recording, 2 on */
+    uint8_t lights;                     /* 0 off, 1 keys and glow, 2 keys only */
+    uint8_t clock, send_notes, one_core, usb_full;
+    uint8_t scene;                      /* the scene to start on */
+    uint8_t trk_sel;                    /* the track selected */
+    uint8_t rsv[10];                    /* (format 4 had 14: its last four are master[0..3] now); rsv[0] the count-in,
+                                         * [1] the theme, [2] bits (pages.c): 1 REC's mode, 2 SCENES SWITCH
+                                         * (SCENES_AT_END), 4 AUTOSAVE_OFF, 8 LOOP_FREE, 16 CC_OUT_OFF, 32 SCENES_OUT (64, 128: Bluetooth's, gone);
+                                         * [3] bits: 1 CC_IN_ENDLESS;
+                                         * [4..7] the save count (project.c: the slot saved or loaded last opens at
+                                         * power-on) */
+    uint8_t master[NMS];                /* fx.h MS_*: format 4's twelve end where these sixteen end */
+    trk_t trk[NALLTRK];
+    int8_t tune[12];                    /* GLO's Tuning: cents (-50..+50) for each note name, C first, every octave's */
+    uint8_t tune_on;                    /* 1: the tuning plays (0: equal temperament, the cents kept) */
+    uint8_t tune_rsv[3];
+} settings_t;
+#define TUNE_CENTS 50
+#define BEND_MAX 200                    /* tune_rsv[0]: the octave buttons' bend, cents + 1 (0: the default) */
+static const uint16_t BEND_MS[NBEND_MS] = {0, 20, 50, 100, 200, 350, 500, 750, 1000, 1500, 2000};
+
+/* a tape patch (seq/tape.h: T->patch[trk][p]): byte 0 1, the sound (par[0..NTP_SOUND)), knit's osc 2 fine, the name */
+#define PATCH_SND 1
+#define PATCH_FINE (PATCH_SND + NTP_SOUND)
+#define PATCH_NAME (PATCH_FINE + 1)
+_Static_assert(PATCH_NAME + NAME_LEN <= TAPE_PATCH_LEN, "a tape patch: the sound, its fine tune and its name");
+
+typedef struct {
+    char name[NAME_LEN];
+    uint8_t engine;
+    uint8_t par[NTP_SOUND];
+    uint8_t o2fine;                     /* knit's osc 2 fine (TP_O2FINE, past par[]: presets format 9) */
+} user_preset_t;
+
+extern settings_t proj;                 /* the project's settings (RAM) */
+extern uint8_t proj_par[NALLTRK][NTP];  /* the tracks' par[] as one contiguous array: what the synth and the
+                                         * sequencer read (engine_init gets it); engine_set / engine_set_all
+                                         * keep it in step with proj.trk[].par (the UI writes those) */
+extern patterns_t pats;                 /* its patterns, lanes, scenes, song (pool) */
+extern user_preset_t user_presets[NUSER_PRESETS];
+/* the user kits (a kit track's SELECT list: SAVE KIT, KIT): a kit is its name, the track's sound (par[0..NTP_SOUND):
+ * the kit's envelope, bus filter, sends, LFO, character, volume) and its keys (par[TP_DRUM0..TP_O2FINE)); not the mix, the
+ * players or MIDI OUT. They live in the presets object after the user presets (PRESETS_FORMAT 9), in flash only:
+ * RAM keeps their names */
+#define NUSER_KITS 8                     /* (formats 8..10 held four: presets_load) */
+#define KIT_KEYS (TP_O2FINE - TP_DRUM0)          /* (the keys and their knobs 5..8: not knit's osc 2 fine after them) */
+#define KIT_LEN (NAME_LEN + NTP_SOUND + KIT_KEYS)
+extern char user_kit_name[NUSER_KITS][NAME_LEN];   /* "" = an empty slot */
+int kit_load(int slot, uint8_t *img);  /* img: KIT_LEN bytes; 0 = the slot holds a kit, 1 = one saved before presets
+                                        * format 10 (its keys past the sample model: a development build's, keys_fix) */
+int kit_save(int slot, const uint8_t *img);   /* 0 = saved (the user presets with it, as they are) */
+extern uint8_t proj_slot;               /* the slot loaded */
+
+void project_defaults(void);
+extern uint8_t tools_all;               /* the tape tools ONE (0) / ALL (1): the FM-1's own, kept (2026-12-13) */
+void project_device_get(void);         /* the FM-1's own settings (Setup's, the theme) noted, and put back */
+void project_device_put(void);         /* into proj: a project loaded keeps them */
+void project_random_any(uint32_t seed);     /* (an erased song: tape 1 a random kit, the others a random engine's preset)
+                                                   */
+void project_random_sounds(uint32_t seed);   /* T2-T8: a random preset each of a part (bass, poly, pad, lead, keys, fx, pluck) */
+int project_mem_pct(void);              /* how full the patterns' room in flash is, % (the last save or load) */
+int project_load(int slot);             /* 0 = loaded; else defaults are in place */
+int project_save(int slot);             /* 0 = saved and verified; -1 = full / failed */
+void project_apply(void);               /* every value to the engine (boot, load) */
+void tune_apply(void);                  /* the tuning (proj.tune, tune_on) to the synth */
+int project_exists(int slot);
+int project_last_slot(void);            /* the slot saved or loaded last (0 when none holds a project) */
+int project_touch(int slot);            /* the loaded slot the last: its settings saved again, its count the next */
+int presets_load(void);
+int presets_save(void);
+int project_store_pct(void);              /* (how full every project's store is, percent; -1 no pool) */
+int sset_save(void);                     /* (every sample's settings: OBJ_SSET) */
+
+void ui_init(void);
+void ui_frame(void);
+void ui_input_only(void);
+void ui_redraw(void);
+int ui_dirty(void);
+int ui_asking(void);                             /* a question is up (the host's expect ask) */
+void ui_say(const char *a, const char *b);

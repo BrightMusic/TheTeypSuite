@@ -1,0 +1,210 @@
+# the tape's tools: SEL tapped keeps them on (the white keys), SEL again turns them off; HOME held with them: the four
+# tracks at once (SPLIT, JOIN, LIFT, DROP); JOIN: the piece's right cut first, then its left one, however far (a
+# cut under the head first, 2026-11-16); BLANK BAR (white 7): an empty bar on every track (the last bar's notes asked about); MEMO
+# SET (white 8): the bookmark set here, wherever; MEMO JUMP (white 9): to it; black keys 1-4: a tap mutes, a double tap solos; the lanes' notes span their grey
+wait 300
+expect page Tape
+tapenote 1 1 1 C3 100 4
+tapenote 1 1 9 C5 100 4
+tapenote 2 2 1 E3 100 2
+tapenote 2 2 5 G3 100 2
+tapenote 3 3 1 A2 100 4
+tapenote 4 4 1 1 100 1
+tapenote 4 4 5 3 100 1
+# (2026-11-16: a split only on a lane's paper, its notes' span: each lane a note in bar 1 and bar 12)
+tapenote 2 1 1 E3 100 1
+tapenote 3 1 1 A2 100 1
+tapenote 4 1 1 1 100 1
+tapenote 1 12 1 C3 100 1
+# (2026-12-02: GLUE takes an empty piece away: T1's pieces each with a note, bars 4 and 7)
+tapenote 1 4 1 C3 100 1
+tapenote 1 7 1 C3 100 1
+tapenote 2 12 1 E3 100 1
+tapenote 3 12 1 A2 100 1
+tapenote 4 12 1 1 100 1
+shot tools_roll.png
+# SEL tapped (2026-11-20; SEQ before): on (the help shows the tools), keys are tools now
+tap SEL
+expect tape_tools 1
+wait 50
+shot tools_on.png
+# split T1 at bar 3 and bar 6, head at bar 4
+turn ALGO 2
+expect tape_head 3
+tapkey w1
+expect tape_cut1.3 1
+turn ALGO 3
+tapkey w1
+expect tape_cut1.6 1
+turn ALGO -2
+expect tape_head 4
+# JOIN with no cut under the head: the right one (bar 6) first, then the left one (bar 3)
+tapkey w2
+expect tape_cut1.6 0
+expect tape_cut1.3 1
+tapkey w2
+expect tape_cut1.3 0
+# a cut under the head too: that one (bar 4) first (2026-11-16), then the right one (bar 7)
+tapkey w1
+turn ALGO 3
+tapkey w1
+turn ALGO -3
+expect tape_head 4
+expect tape_cut1.4 1
+expect tape_cut1.7 1
+tapkey w2
+expect tape_cut1.4 0
+expect tape_cut1.7 1
+tapkey w2
+expect tape_cut1.7 0
+# ALL + SPLIT: all four tracks at bar 2 and bar 4; ALL + LIFT the common piece (bars 2-3), ALL + DROP at bar 8
+turn ALGO -2
+expect tape_head 2
+turn K2 1
+tapkey w1
+turn K2 -1
+turn ALGO 2
+turn K2 1
+tapkey w1
+turn K2 -1
+expect tape_cut1.2 1
+expect tape_cut4.4 1
+turn ALGO -1
+turn K2 1
+tapkey w3
+turn K2 -1
+expect tape_clip 20003
+expect tape_bar2.2 0
+expect tape_bar3.3 0
+expect tape_bar1.1 1
+expect tape_bar4.4 1
+turn ALGO 5
+expect tape_head 8
+tapkey w4
+expect tape_bar2.8 1
+expect tape_bar3.9 1
+expect tape_n 16
+# ALL + JOIN: on every track (no cut to the right: the piece's left one, under the head)
+turn ALGO -4
+expect tape_head 4
+turn K2 1
+tapkey w2
+turn K2 -1
+expect tape_cut1.4 0
+expect tape_cut4.4 0
+# (2026-12-02, round 19: the lifted bars 2-3, an empty piece: its cuts gone, the paper runs through it; nothing moves)
+expect tape_cut1.2 0
+# INSERT at bar 1: the tape picked alone a bar later (its cuts too; 2026-11-18: the others stay); nothing in its
+# last bar, so not asked
+turn ALGO -3
+expect tape_head 1
+tapkey w6
+expect ask 0
+expect tape_bar1.2 1
+expect tape_bar1.1 0
+expect tape_bar4.2 0
+expect tape_bar4.4 1
+expect tape_bar2.8 1
+expect tape_cut1.3 0
+# a note in bar 256: asked first; HOME (no) keeps the tape as it is
+tapenote 1 256 1 C3 100 1
+tapkey w6
+expect ask 1
+wait 50
+shot tools_insert_ask.png
+tap HOME
+expect ask 0
+expect tape_bar1.256 1
+expect tape_bar1.2 1
+tapkey w6
+expect ask 1
+tap SEL
+expect ask 0
+expect tape_bar1.256 0
+expect tape_bar1.3 1
+# MEMO: none yet, JUMP goes nowhere; set at bar 5, JUMP back to it from bar 1; set again at bar 3: moved
+tapkey w8
+expect tape_head 1
+turn ALGO 4
+expect tape_head 5
+tapkey w7
+expect tape_memo 5
+turn ALGO -4
+tapkey w8
+expect tape_head 5
+wait 50
+shot tools_memo.png
+turn ALGO -2
+tapkey w7
+expect tape_memo 3
+# the black keys (2026-11-16: in the punch-in FX, not the tools): a tap mutes T2, a tap again unmutes; a double tap
+# on T3 solos it, a tap ends the solo
+tapkey b1
+wait 400
+expect mute 0
+turn K1 1
+expect tape_tools 0
+tapkey b1
+wait 400
+expect mute 2
+wait 50
+shot tools_muted.png
+tapkey b1
+wait 400
+expect mute 0
+tapkey b2
+wait 100
+tapkey b2
+wait 40
+expect mute 1019
+wait 50
+shot tools_solo.png
+tapkey b2
+wait 400
+expect mute 0
+tap SEL
+# (the tools off already: the keys play)
+expect tape_tools 0
+tapkey w0
+expect tape_bar1.3 1
+# (2026-11-20: SEL opens the tools or the punch-in FX as left last, KNOB 1 between them; SEQ is the step sequencer's)
+tap SEL
+turn K1 -1
+tapkey w10
+tap SEL
+expect tape_tools 0
+expect tape_loop 101004
+# another page ends them
+tap SEL
+expect tape_tools 1
+tap GLO
+turn ALGO 2
+expect tape_tools 0
+tap HOME
+# five tracks (tape 6 gone, 2026-12-13): the tape knob stops at T5; a take on it; black key 5 (punch-in FX on) mutes it
+turn PRESET 9
+expect trk 5
+turn ALGO -20
+press REC
+tap PLAY
+release REC
+wait 2000
+key w2 down
+wait 200
+key w2 up
+wait 400
+tap PLAY
+wait 100
+expect tape_t5 1
+expect tape_bar5.1 1
+tap SEL
+turn K1 1
+tapkey b4
+wait 400
+expect mute 16
+wait 50
+shot tools_six.png
+tapkey b4
+wait 400
+expect mute 0
+tap SEL

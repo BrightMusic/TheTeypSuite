@@ -1,0 +1,108 @@
+# regress 002 (tests/regress/gen.py): knobs, adjust, eq, loop, playtape, bend, sampler, playtape
+wait 300
+turn K4 2
+wait 30
+tap EDIT
+turn ALGO 1
+wait 60
+turn K1 -5
+wait 60
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par2.vmode >-99999
+expect par2.level >-99999
+expect par2.cut >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap GLO
+turn ALGO -20
+turn ALGO 4
+wait 60
+turn K1 -10
+turn K3 -10
+wait 40
+tapeloop 3 3
+tap PLAY
+wait 4200
+tap PLAY
+wait 200
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par4.vmode >-99999
+expect par4.s >-99999
+expect par4.oct >-99999
+expect page Zz
+wait 40
+shot c1.png
+tap PLAY
+wait 1500
+peakreset
+wait 300
+expect peak_db_min -999
+tap PLAY
+wait 200
+tap GLO
+turn ALGO -20
+turn ALGO 2
+wait 60
+turn K1 -40
+turn K2 6
+wait 60
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par5.s >-99999
+expect par5.r >-99999
+expect par5.res >-99999
+expect page Zz
+wait 40
+shot c2.png
+listen
+turn PRESET -20
+turn PRESET 2
+knob 3 engine sample
+tap EDIT
+turn ALGO -20
+turn K3 1
+wait 700
+expect sampler_room >-99999
+usbin 1
+wait 100
+turn K2 -1
+wait 1800
+expect sampler_n >-99999
+turn K2 1
+wait 300
+shot sampler.png
+turn K1 -1
+wait 300
+expect sampler >-99999
+usbin 0
+wait 100
+tap PLAY
+wait 800
+peakreset
+wait 300
+expect peak_db_min -999
+tap PLAY
+wait 200
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par1.cut >-99999
+expect par1.r >-99999
+expect par1.pan >-99999
+expect page Zz
+wait 40
+shot c3.png

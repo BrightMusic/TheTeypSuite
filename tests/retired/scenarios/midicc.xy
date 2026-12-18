@@ -1,0 +1,175 @@
+# C3: fixed channels and the CC map in, scenes by MIDI (MIDI OUT gone 2026-11-14: nothing goes out)
+wait 300
+# the map in: a synth (T2 on channel 2)
+projnew
+midi B1 07 40
+midi B1 0A 00
+midi B1 5B 7F
+midi B1 5D 20
+midi B1 4A 10
+midi B1 47 7F
+midi B1 49 05
+midi B1 48 06
+midi B1 4B 07
+midi B1 05 08
+midi B1 01 00
+wait 40
+expect par2.48 64
+expect par2.49 0
+expect par2.22 127
+expect par2.23 32
+expect par2.17 16
+expect par2.18 127
+expect par2.9 5
+expect par2.12 6
+expect par2.10 7
+expect par2.6 8
+expect par2.26 0
+# a kit (T1 on channel 1): the bus's cuts, the kit's attack and length; 75 does nothing there
+midi B0 4A 11
+midi B0 47 12
+midi B0 49 13
+midi B0 48 14
+midi B0 4B 15
+wait 40
+expect par1.20 17
+expect par1.17 18
+expect par1.10 19
+expect par1.12 20
+# TP_A ("lag" on a kit): untouched by 75, still its default
+expect par1.9 0
+# FX I on 9, FX II on 10
+midi B8 07 21
+midi B8 10 22
+midi B8 13 23
+midi B8 4A 24
+midi B8 4B 25
+midi B8 5D 26
+midi B9 11 27
+midi B9 5D 28
+wait 40
+expect par11.48 33
+expect par11.1 34
+expect epar11.1 34
+expect par11.4 35
+expect par11.17 36
+expect par11.19 37
+expect par11.23 38
+expect par12.2 39
+# CC 93 on FX II's channel: nothing (FX II has no feed; only FX I's goes into FX II)
+param 12 23 50
+midi B9 5D 7F
+wait 40
+expect par12.23 50
+# the master on 11: level, EQ, release (the color: gone, 2026-11-16)
+midi BA 07 29
+midi BA 10 2A
+midi BA 1C 2B
+wait 40
+expect mst.level 41
+expect mst.lo 42
+expect mst.release 43
+# channels 12-16 reach the track playing (inst_trk()), not just the one selected: play T3, then select an aux track
+# (spin, not turn: a step at a time through T4 would make T4 last_inst, not T3): FX I on Mix
+projnew
+spin ALGO 2
+expect trk 3
+tap GLO
+turn SELECT 2
+turn SELECT -20
+turn SELECT 3
+spin ALGO 4
+expect trk 11
+# eng_midi_trk follows inst_trk() once a frame (ui_frame)
+wait 20
+midi 9B 3C 64
+wait 20
+expect voices 1
+midi 8B 3C 00
+midi BB 07 50
+wait 40
+expect par3.48 80
+
+# mutes as the Mix page's: T3 by CC 9, the kit's sound 2 by CC 17
+projnew
+midi B2 09 7F
+wait 20
+expect mute 4
+midi B2 09 7F
+wait 20
+expect mute 4
+midi B2 09 00
+wait 20
+expect mute 0
+midi B0 11 7F
+wait 20
+expect kmute1 2
+midi B0 11 00
+wait 20
+expect kmute1 0
+# a kit sound's pan and level (sound 2: par 52 + 20 + 6 = 78, + 7 = 79)
+midi B0 51 00
+midi B0 67 5A
+wait 20
+expect par1.78 0
+expect par1.79 90
+# a kit's send I by an offset: sound 1's (par 70) and sound 2's (par 90) keep their gap
+param 1 70 10
+param 1 90 40
+midi B0 5B 4A
+wait 20
+midi B0 5B 54
+wait 20
+expect par1.70 30
+expect par1.90 60
+
+# a kit's send I clamps at the send's top (127, DP_SEND1's range): coming back down loses what the clamp ate
+midi B0 5B 40
+wait 20
+param 1 70 120
+param 1 90 40
+midi B0 5B 54
+wait 20
+expect par1.70 127
+expect par1.90 60
+midi B0 5B 40
+wait 20
+expect par1.70 107
+expect par1.90 40
+
+# CC 9 on a kit track (T1): its mute, as the Mix page's
+midi B0 09 7F
+wait 20
+expect mute 1
+midi B0 09 00
+wait 20
+expect mute 0
+
+# a kit sound's mutes on the first four kits only: T4 is the fourth kit here, T5 the fifth, ignored
+projnew
+param 2 0 8
+param 3 0 8
+param 4 0 8
+param 5 0 8
+wait 20
+midi B3 11 7F
+wait 20
+expect kmute4 2
+midi B3 11 00
+wait 20
+expect kmute4 0
+midi B4 11 7F
+wait 20
+expect kmute4 0
+expect kmute1 0
+
+# nothing goes out: a knob by hand, a note
+projnew
+turn ALGO 1
+turn K1 3
+play 2 60 on
+wait 20
+play 2 60 off
+wait 20
+expect midi_out 0
+expect ccouts 0

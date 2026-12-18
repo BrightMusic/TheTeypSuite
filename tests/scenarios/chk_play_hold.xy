@@ -1,0 +1,24 @@
+# 2026-11-18: PLAY held half a second (it started the playing on the press) plays from the very start
+wait 300
+tapenote 1 1 1 C3 100 4
+turn ALGO 4
+expect tape_head 5
+press PLAY
+wait 200
+expect tape_six >=64
+expect tape_six <80
+wait 400
+release PLAY
+wait 50
+expect tape_six <16
+tap PLAY
+# while playing: the press stops it, held half a second it plays again from the start
+turn ALGO 4
+tap PLAY
+wait 600
+press PLAY
+wait 650
+release PLAY
+expect playing 1
+expect tape_six <8
+tap PLAY

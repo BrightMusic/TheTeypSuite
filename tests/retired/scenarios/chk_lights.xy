@@ -1,0 +1,26 @@
+# the button lights: the menu open (HOME on HOME alone, never in another menu); SEL only where it does something (HOME: the punch-in FX); the
+# rest dark
+wait 300
+tap HOME
+wait 50
+expect lit_HOME 1
+expect lit_SEL 1
+expect lit_EDIT 0
+expect lit_FX 0
+tap EDIT
+wait 50
+expect lit_EDIT 1
+expect lit_HOME 0
+expect lit_FX 0
+expect lit_GLO 0
+tap SAVE
+wait 50
+expect lit_SAVE 1
+expect lit_SEL 1
+expect lit_EDIT 0
+tap GLO
+turn SELECT 2
+wait 50
+expect lit_GLO 1
+expect lit_HOME 0
+expect lit_SAVE 0

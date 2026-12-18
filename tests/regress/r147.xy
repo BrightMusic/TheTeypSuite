@@ -1,0 +1,69 @@
+# regress 147 (tests/regress/gen.py): tape, sample, bend, head, filter
+#env LOOM_DEMO=3
+wait 300
+tapenote 2 1 2 E4 102 4
+tapenote 2 2 2 D3 64 2
+tapenote 2 2 3 D4 121 4
+tapenote 2 1 15 G4 85 4
+tapenote 2 3 7 C3 60 4
+tapenote 2 3 4 G3 80 1
+tapehits 1 1 o.....x.....o...
+preset 6 piano
+param 6 e4 0
+play 6 C4 on
+peakreset
+wait 300
+expect peak_db_min -999
+play 6 C4 off
+wait 100
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par3.e3 >-99999
+expect par3.cut >-99999
+expect par3.res >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap GLO
+turn ALGO -20
+turn ALGO 2
+wait 60
+turn K1 60
+turn K2 -3
+wait 60
+tap HOME
+wait 60
+turn ALGO -3
+wait 80
+expect tape_head >-99999
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par4.a >-99999
+expect par4.oct >-99999
+expect par4.e4 >-99999
+expect page Zz
+wait 40
+shot c1.png
+tap ENV
+turn ALGO 1
+wait 60
+turn K1 15
+turn K2 -10
+wait 40
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par6.a >-99999
+expect par6.e4 >-99999
+expect par6.pan >-99999
+expect page Zz
+wait 40
+shot c2.png

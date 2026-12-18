@@ -1,0 +1,12 @@
+# 2026-11-18: the playhead turned while playing jumps as its popup goes (1.3 s after the last turn), not at a bar line
+wait 300
+tapenote 1 1 1 C3 100 4
+tap PLAY
+wait 300
+turn ALGO 9
+wait 1200
+expect tape_six <30
+wait 150
+expect tape_six >=144
+expect tape_six <148
+tap PLAY

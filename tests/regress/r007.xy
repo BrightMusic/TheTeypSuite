@@ -1,0 +1,63 @@
+# regress 007 (tests/regress/gen.py): tape, mix, chords, mix
+#env LOOM_DEMO=1
+wait 300
+tapenote 3 1 7 F4 56 8
+tapenote 3 3 2 C3 105 2
+tapenote 3 2 3 D3 57 4
+tapenote 3 4 10 A3 79 1
+tapenote 3 3 11 D3 81 1
+tapenote 3 1 15 D3 108 8
+tapehits 1 3 ....x......xo..o
+tap GLO
+turn ALGO -20
+turn ALGO 3
+wait 60
+turn K1 -20
+turn K2 4
+wait 40
+tapkey b1 100
+wait 60
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par1.e4 >-99999
+expect par1.oct >-99999
+expect par1.vmode >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap ARP
+turn ALGO 1
+wait 60
+turn K1 1
+turn K2 0
+turn K3 1
+turn K4 6
+wait 60
+key w2 down
+wait 200
+peakreset
+wait 120
+expect peak_db_min -999
+key w2 up
+wait 100
+tap GLO
+turn ALGO -20
+turn ALGO 3
+wait 60
+turn K1 -20
+turn K2 4
+wait 40
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par4.e2 >-99999
+expect par4.a >-99999
+expect par4.e3 >-99999
+expect page Zz
+wait 40
+shot c1.png

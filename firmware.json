@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "thetapesuite",
+  "name": "The Teyp Suite",
+  "author": "Charles Vestal",
+  "license": "GPL-3.0-only",
+  "tagline": "a six-track tape for composed music",
+  "description": "Allegro Suite turns the M-VAVE FM-1 into a six-track tape for composed, linear music. Play each part onto one long tape, bar by bar, then lift, drop, split, join and erase passages on bar lines, and shape them in the piano roll. Chords follow a key and mode, players arpeggiate and strum, punch-in effects colour a passage live. Eleven engines, two send effects, a mixer and a master; MIDI over USB and the TRS jack. Based on LOOM-8 by Charles Vestal.",
+  "tags": ["sequencer", "chords", "arranger", "synth", "midi"],
+  "install": "https://charlesvestal.github.io/fm1-loom/install/",
+  "site": "https://charlesvestal.github.io/fm1-loom/",
+  "source": "https://github.com/charlesvestal/fm1-loom",
+  "screenshot": "docs/img/screen-card.png",
+  "hardware": {
+    "models": ["FM-1"],
+    "flash": ["856014", "B36014"],
+    "features": ["usb-audio-in", "usb-audio-out", "usb-midi-host", "second-core", "screen-reader", "screen-mirror", "backup", "resources"]
+  },
+  "credits": "Based on LOOM-8 by Charles Vestal. Built on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (Hügelton Instruments). Supersaw (brocade): after NuSaw (MIT). Cane, voile and gingham: Mutable Instruments Braids by Emilie Gillet (MIT). FM6: Melodee's FM6 by Kerem Kilic (Ellic Studio), portions by Leo Kuroshita, after Dexed by Pascal Gauthier (GPL-3.0) and MSFA (Apache-2.0). Reverb: the plate after 9W9 by athousanddetails (with permission), the PlayStation modes PSXVerb (MIT). The 909 kick, snare and clap: renders of 9W9 by athousanddetails (with permission); the 909 models: 9W9's circuits (GPL-3.0); the hat and the 909 cymbals: ER-99's samples by Matthew Cieplak, through 9W9 (GPL-3.0). The x drums: after MACHINEDRUM by Omodaka9375 (MIT); sophie: Sophie by Matt Estela (MIT); clang: digisophie (MIT). USB MIDI host: Melodee's, by Adrien Tibi and Kerem Kilic (MPL-2.0). Fonts: Barlow, Terminus (SIL OFL 1.1)."
+}

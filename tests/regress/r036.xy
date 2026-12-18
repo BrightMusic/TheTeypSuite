@@ -1,0 +1,80 @@
+# regress 036 (tests/regress/gen.py): track, play, pick, knobs, pick, lfo, sample
+wait 300
+turn PRESET -2
+wait 40
+play 1 C4 on 102
+peakreset
+wait 120
+expect peak_db_min -999
+play 1 C4 off
+wait 200
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par5.a >-99999
+expect par5.e3 >-99999
+expect par5.res >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap EDIT
+wait 40
+turn SELECT 1
+wait 80
+turn K2 9
+wait 30
+turn K1 -6
+wait 30
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par2.e3 >-99999
+expect par2.r >-99999
+expect par2.e4 >-99999
+expect page Zz
+wait 40
+shot c1.png
+tap EDIT
+wait 40
+turn SELECT -1
+wait 80
+tap LFO
+wait 60
+turn K1 2
+turn K2 20
+turn K3 5
+wait 60
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par3.level >-99999
+expect par3.oct >-99999
+expect par3.pan >-99999
+expect page Zz
+wait 40
+shot c2.png
+preset 4 piano
+param 4 e4 0
+play 4 A3 on
+peakreset
+wait 300
+expect peak_db_min -999
+play 4 C4 off
+wait 100
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par3.e4 >-99999
+expect par3.a >-99999
+expect par3.vmode >-99999
+expect page Zz
+wait 40
+shot c3.png

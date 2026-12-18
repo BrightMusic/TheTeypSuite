@@ -1,0 +1,29 @@
+# 2026-11-18: ENV's Filter on a synth: one card; KNOB 1 the low cut (20 Hz at its left end), KNOB 2 the high cut (a
+# low-pass, 20 kHz at its right end: no off at either end); the two never cross; saved with the song
+wait 300
+spin PRESET 1
+wait 40
+tap ENV
+turn ALGO 1
+expect page Filter
+param 2 ftype 0
+param 2 cut 60
+param 2 locut 0
+turn K1 20
+expect par2.locut 20
+spin K1 127
+expect par2.locut <87
+spin K2 127
+expect par2.ftype 0
+expect par2.cut 127
+wait 200
+turn K2 -1
+expect par2.ftype 0
+expect par2.cut 126
+shot filter_card.png
+tap SAVE
+tap SEL
+wait 100
+reboot
+wait 400
+expect par2.locut >20

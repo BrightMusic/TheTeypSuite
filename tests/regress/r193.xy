@@ -1,0 +1,78 @@
+# regress 193 (tests/regress/gen.py): gfx, arp, arp, head, save, filter
+wait 300
+tap GLO
+turn ALGO 20
+turn ALGO -1
+wait 60
+turn K1 2
+turn K2 30
+wait 60
+tap ARP
+wait 60
+turn K1 1
+turn K2 1
+wait 40
+key w4 down
+wait 500
+key w4 up
+wait 100
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par1.res >-99999
+expect par1.d >-99999
+expect par1.e4 >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap ARP
+wait 60
+turn K1 1
+turn K2 1
+wait 40
+key w4 down
+wait 500
+key w4 up
+wait 100
+tap HOME
+wait 60
+turn ALGO 1
+wait 80
+expect tape_head >-99999
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par2.res >-99999
+expect par2.a >-99999
+expect par2.e2 >-99999
+expect page Zz
+wait 40
+shot c1.png
+tap SAVE
+wait 100
+turn K2 1
+wait 60
+shot save.png
+tap HOME
+wait 60
+tap ENV
+turn ALGO 1
+wait 60
+turn K1 -10
+turn K2 15
+wait 40
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par6.vmode >-99999
+expect par6.oct >-99999
+expect par6.e4 >-99999
+expect page Zz
+wait 40
+shot c2.png

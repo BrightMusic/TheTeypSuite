@@ -1,0 +1,72 @@
+# regress 069 (tests/regress/gen.py): steps, loop, head, tools, pick, tape
+wait 300
+tap SEQ
+wait 100
+turn ALGO 1
+wait 60
+tap SEQ
+wait 60
+tapeloop 3 3
+tap PLAY
+wait 4200
+tap PLAY
+wait 200
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par4.e2 >-99999
+expect par4.cut >-99999
+expect par4.e1 >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap HOME
+wait 60
+turn ALGO 4
+wait 80
+expect tape_head >-99999
+tap HOME
+wait 60
+tap SEQ
+wait 100
+key w4 down
+wait 80
+key w0 up
+wait 80
+tap SEQ
+wait 100
+expect tape_n >-99999
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par2.cut >-99999
+expect par2.level >-99999
+expect par2.e1 >-99999
+expect page Zz
+wait 40
+shot c1.png
+tap EDIT
+wait 40
+turn SELECT 2
+wait 80
+tapenote 5 2 5 E4 95 1
+tapenote 5 1 3 D3 91 2
+tapenote 5 4 11 E3 65 8
+tapenote 5 3 12 A3 72 4
+tapenote 5 1 1 C5 118 2
+tapehits 1 1 .x...oxo.o......
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par6.e1 >-99999
+expect par6.level >-99999
+expect par6.pan >-99999
+expect page Zz
+wait 40
+shot c2.png

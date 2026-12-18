@@ -1,0 +1,98 @@
+# regress 074 (tests/regress/gen.py): pick, octave, mix, preset, playtape, pick, sampler
+wait 300
+tap EDIT
+wait 40
+turn SELECT 2
+wait 80
+tap OCT+
+wait 60
+tap OCT+
+wait 300
+expect octave >-99999
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par4.res >-99999
+expect par4.vmode >-99999
+expect par4.e1 >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap GLO
+turn ALGO -20
+turn ALGO 3
+wait 60
+turn K1 -8
+turn K2 4
+wait 40
+preset 5 sync_lead
+wait 30
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par3.s >-99999
+expect par3.vmode >-99999
+expect par3.res >-99999
+expect page Zz
+wait 40
+shot c1.png
+tap PLAY
+wait 1500
+peakreset
+wait 300
+expect peak_db_min -999
+tap PLAY
+wait 200
+tap EDIT
+wait 40
+turn SELECT -1
+wait 80
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par2.res >-99999
+expect par2.d >-99999
+expect par2.vmode >-99999
+expect page Zz
+wait 40
+shot c2.png
+listen
+turn PRESET -20
+turn PRESET 2
+knob 3 engine sample
+tap EDIT
+turn ALGO -20
+turn K3 1
+wait 700
+expect sampler_room >-99999
+usbin 1
+wait 100
+turn K2 -1
+wait 1200
+expect sampler_n >-99999
+turn K2 1
+wait 300
+shot sampler.png
+tap SEL
+wait 400
+expect smp_bytes >-99999
+expect smp_count >-99999
+usbin 0
+wait 100
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par3.res >-99999
+expect par3.d >-99999
+expect par3.e2 >-99999
+expect page Zz
+wait 40
+shot c3.png

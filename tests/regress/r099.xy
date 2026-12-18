@@ -1,0 +1,138 @@
+# regress 099 (tests/regress/gen.py): sample, metro, metro, record, tools, pitch, tape
+wait 300
+preset 2 piano
+param 2 e4 4
+play 2 G4 on
+peakreset
+wait 300
+expect peak_db_min -999
+play 2 C4 off
+wait 100
+tap GLO
+turn ALGO -20
+wait 60
+turn K4 -1
+wait 120
+turn K4 1
+wait 120
+turn K4 1
+wait 120
+turn K4 1
+wait 120
+turn K4 1
+wait 120
+turn K4 -1
+wait 120
+turn K3 1
+wait 60
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par4.e1 >-99999
+expect par4.a >-99999
+expect par4.e4 >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap GLO
+turn ALGO -20
+wait 60
+turn K4 -1
+wait 120
+turn K4 1
+wait 120
+turn K4 -1
+wait 120
+turn K4 1
+wait 120
+turn K4 -1
+wait 120
+turn K3 1
+wait 60
+press REC
+tap PLAY
+release REC
+wait 2100
+key w10 down
+wait 150
+key w10 up
+wait 400
+key w10 down
+wait 150
+key w10 up
+wait 60
+key w5 down
+wait 150
+key w5 up
+wait 400
+key w1 down
+wait 150
+key w1 up
+wait 400
+key w10 down
+wait 150
+key w10 up
+wait 400
+wait 500
+tap PLAY
+wait 300
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par3.level >-99999
+expect par3.e1 >-99999
+expect par3.oct >-99999
+expect page Zz
+wait 40
+shot c1.png
+tap HOME
+wait 60
+tap SEQ
+wait 100
+key w4 down
+wait 80
+key w0 up
+wait 80
+key w1 down
+wait 80
+key w0 up
+wait 80
+tap SEQ
+wait 100
+expect tape_n >-99999
+tap EDIT
+turn ALGO 3
+wait 60
+turn K1 -1
+wait 60
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par4.e1 >-99999
+expect par4.e4 >-99999
+expect par4.oct >-99999
+expect page Zz
+wait 40
+shot c2.png
+tapenote 4 3 16 D3 54 2
+tapenote 4 4 6 A3 52 1
+tapenote 4 1 16 C3 60 8
+tapenote 4 4 1 C3 114 1
+tapehits 1 5 ....o...ox......
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par3.e4 >-99999
+expect par3.e1 >-99999
+expect par3.pan >-99999
+expect page Zz
+wait 40
+shot c3.png

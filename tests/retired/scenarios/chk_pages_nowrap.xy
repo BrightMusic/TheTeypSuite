@@ -1,0 +1,23 @@
+# SELECT on a menu's pages: no way round. EDIT's first page (Sound) turned back stays Sound; its last turned on stays last
+wait 300
+spin ALGO 1
+wait 40
+expect trk 2
+tap EDIT
+expect page Instrument
+turn SELECT -1
+expect page Instrument
+turn SELECT 20
+expect page Sub
+turn SELECT 3
+expect page Sub
+turn SELECT -1
+expect page Pitch
+# GLO: Mix first, Debug last (the simulator is a debug build: the device's last is Setup)
+tap GLO
+turn SELECT 3
+expect page Mix
+expect page Mix
+turn SELECT 20
+expect page Debug
+expect page Debug

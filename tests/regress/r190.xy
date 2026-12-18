@@ -1,0 +1,94 @@
+# regress 190 (tests/regress/gen.py): metro, head, save, steps, knobs, preset, env
+wait 300
+tap GLO
+turn ALGO -20
+wait 60
+turn K4 1
+wait 120
+turn K4 1
+wait 120
+turn K4 -1
+wait 120
+turn K4 -1
+wait 120
+turn K4 -1
+wait 120
+turn K3 -2
+wait 60
+tap HOME
+wait 60
+turn ALGO 4
+wait 80
+expect tape_head >-99999
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par6.level >-99999
+expect par6.cut >-99999
+expect par6.s >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap SAVE
+wait 100
+turn K2 0
+wait 60
+shot save.png
+tap HOME
+wait 60
+tap SEQ
+wait 100
+turn ALGO 1
+wait 60
+tap SEQ
+wait 60
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par3.a >-99999
+expect par3.pan >-99999
+expect par3.r >-99999
+expect page Zz
+wait 40
+shot c1.png
+turn K2 9
+wait 30
+turn K2 2
+wait 30
+turn K2 -1
+wait 30
+preset 3 house_stab
+wait 30
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par2.res >-99999
+expect par2.pan >-99999
+expect par2.r >-99999
+expect page Zz
+wait 40
+shot c2.png
+tap ENV
+wait 60
+turn K1 -5
+turn K2 6
+turn K3 -5
+turn K4 -20
+wait 40
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par6.vmode >-99999
+expect par6.oct >-99999
+expect par6.e3 >-99999
+expect page Zz
+wait 40
+shot c3.png

@@ -1,0 +1,22 @@
+wait 300
+projnew
+wait 100
+turn PRESET 1
+wait 50
+tapeloop 2 2
+tap HOME
+turn ALGO 1
+wait 100
+press REC
+tap PLAY
+release REC
+wait 2000
+key w0 down
+wait 3000
+key w0 up
+wait 500
+tap PLAY
+wait 300
+expect tnotes2 1
+expect tlen0 384
+expect tev0 384053

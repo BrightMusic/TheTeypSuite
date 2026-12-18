@@ -1,0 +1,75 @@
+# regress 181 (tests/regress/gen.py): keys, play, lfo, eq, env, knobs
+wait 300
+key w10 down
+wait 200
+key w10 up
+wait 40
+key w0 down
+wait 120
+key w0 up
+wait 40
+play 6 F4 on 95
+peakreset
+wait 250
+expect peak_db_min -999
+play 6 F4 off
+wait 200
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par6.e2 >-99999
+expect par6.e1 >-99999
+expect par6.res >-99999
+expect page Zz
+wait 40
+shot c0.png
+tap LFO
+wait 60
+turn K1 1
+turn K2 5
+turn K3 5
+wait 60
+tap GLO
+turn ALGO -20
+turn ALGO 4
+wait 60
+turn K1 10
+turn K3 10
+wait 40
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par2.vmode >-99999
+expect par2.e4 >-99999
+expect par2.level >-99999
+expect page Zz
+wait 40
+shot c1.png
+tap ENV
+wait 60
+turn K1 25
+turn K2 6
+turn K3 -20
+turn K4 -5
+wait 40
+turn K1 -6
+wait 30
+turn K2 5
+wait 30
+turn K3 -3
+wait 30
+expect trk >-99999
+expect tape_n >-99999
+expect tape_head >-99999
+expect octave >-99999
+expect sampler >-99999
+expect par6.e1 >-99999
+expect par6.e4 >-99999
+expect par6.a >-99999
+expect page Zz
+wait 40
+shot c2.png

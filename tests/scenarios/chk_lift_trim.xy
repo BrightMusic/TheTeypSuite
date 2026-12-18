@@ -1,0 +1,23 @@
+# 2026-11-19: a tape whose notes start at bar 5, no cuts: LIFT at bar 5 takes its paper only (no empty bars before it),
+# DROP right there puts it back where it was; the loop's IN and OUT (KNOB 3, 4) turn with the tools off too
+wait 300
+tapenote 1 5 1 C3 100 4
+tapenote 1 6 1 C3 100 4
+tap SEL
+turn ALGO 4
+expect tape_head 5
+tapkey w3
+expect tape_t1 0
+tapkey w4
+expect tape_bar1.5 1
+expect tape_bar1.6 1
+expect tape_bar1.9 0
+expect tape_t1 2
+tap SEL
+tapeloop 2 3
+turn K4 2
+expect tape_loop 102004
+# (2026-11-21: OUT stops at the playhead's bar line; a fresh turn after 0.2 s takes it on)
+wait 300
+turn K4 1
+expect tape_loop 102005
