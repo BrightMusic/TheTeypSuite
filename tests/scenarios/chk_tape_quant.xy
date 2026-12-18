@@ -17,7 +17,7 @@ wait 500
 tap EDIT
 turn ALGO 10
 turn ALGO -1
-expect page Quant
+expect page Quantization
 turn K1 1
 tap HOME
 expect quant2 1

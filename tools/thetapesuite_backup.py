@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Allegro Suite's version control by backup folders (no git needed).
+"""The Teyp Suite's version control by backup folders (no git needed).
 
 Each version is a full copy of the sources (without app/build) plus the built firmware, in
   ../backups/<YYYY-MM-DD_HHMMSS>_<label>/
@@ -81,7 +81,7 @@ def save(label):
     new = not os.path.exists(LOG)
     with open(LOG, "a", encoding="utf-8") as f:
         if new:
-            f.write("# Allegro Suite – Versionen\n\n| Version | Dateien | Firmware | Prüfsumme |\n|---|---|---|---|\n")
+            f.write("# The Teyp Suite – Versionen\n\n| Version | Dateien | Firmware | Prüfsumme |\n|---|---|---|---|\n")
         f.write("| %s | %d | %s | %s |\n" % (name, len(src_files), ", ".join(fw) or "–", h.hexdigest()[:10]))
     print("gesichert:", dst, "(%d Dateien)" % len(src_files))
 

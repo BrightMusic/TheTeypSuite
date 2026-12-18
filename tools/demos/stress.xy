@@ -1,4 +1,4 @@
-# Allegro Suite load test: the worst case a song can ask for, not music. Every track busy at once on the dearest presets
+# The Teyp Suite load test: the worst case a song can ask for, not music. Every track busy at once on the dearest presets
 # (tools/preset_prof.py's sweep: knit's unisons, rayon's pads, bellows' rotor, voile, a slice on every sixteenth),
 # chords overlapping so the sixteen voices stay full and the guard has to choose, both effects sent hard (the delay,
 # the lush reverb) and the master pumping. What it checks: on the FM-1, no dropouts and no crash while the guard

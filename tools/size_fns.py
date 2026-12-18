@@ -54,7 +54,7 @@ COLD = {
     "seq/pattern.c": [],
     "seq/tape.c": [],
     "seq/seq.c": ["key_in", "seq_init", "bar_end", "do_start", "emit_drum", "restart", "track_reset", "deg_to_note",
-                  "arp_stop", "keys_all_off"],   # (the LOOM-8 steps' recording and playing: gone, 2026-11-13)
+                  "arp_stop", "keys_all_off"],   # (the the original firmware steps' recording and playing: gone, 2026-11-13)
 }
 # the two FX slots' and the master's per-sample code, closed under calls (~18 KB; the 24 KB RAMTEXT region holds
 # .ram_text's ~3 KB and the second core's loop besides)

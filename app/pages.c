@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* Allegro Suite's pages: the state the input layer (ui.c) and the screen share, and the drawing. Part of the unity
+/* The Teyp Suite's pages: the state the input layer (ui.c) and the screen share, and the drawing. Part of the unity
  * build, after project.c and before ui.c; the host simulator includes it too. Polly's framework: a header
  * (the page, the tempo, REC, unsaved; messages and questions in an alert box), the main band (the page's
  * picture), the tag (where you are: track > pattern > scene, the page dots), the four knobs' strip (with
@@ -23,23 +23,23 @@ typedef struct {
 /* the themes (Setup: THEME; the project keeps it in rsv[1]: theme_ix); b/w is the default */
 static const theme_t THEMES[] = {
     /* (b/w gone, 2026-12-02) */
-    /* allegro: walnut, ivory, gold, burgundy (the tape on paper: SKEUO, draw_tape); the default since 2026-11-13 */
-    {"allegro", RGB(38, 24, 15), RGB(24, 15, 9), RGB(70, 48, 30), RGB(92, 64, 40), RGB(112, 90, 66),
+    /* teyp: walnut, ivory, gold, burgundy (the tape on paper: SKEUO, draw_tape); the default since 2026-11-13 */
+    {"teyp", RGB(38, 24, 15), RGB(24, 15, 9), RGB(70, 48, 30), RGB(92, 64, 40), RGB(112, 90, 66),
      RGB(191, 175, 142), RGB(237, 227, 207), RGB(201, 162, 74), RGB(190, 52, 58), RGB(232, 214, 170),
      TAPE_INKS, 6, 9},   /* (the paper's inks everywhere, the main band the reference: 2026-11-27) */   /* (2026-11-27: green, sky blue, lime, yellow,
                                                       * pink, slate: not the knobs' karmin, petrol, orange, violet) */
 };
 #define NTHEMES (sizeof THEMES / sizeof THEMES[0])
-#define THEME_BW 0   /* (allegro alone, 2026-12-02) */                                  /* (tape deck, blueprint: gone, 2026-11-15; a
+#define THEME_BW 0   /* (teyp alone, 2026-12-02) */                                  /* (tape deck, blueprint: gone, 2026-11-15; a
                                                       * project's old index read modulo the two) */
-#define THEME_ALLEGRO 0
-static uint8_t skeuo_on;                             /* the allegro look on (ink_follow: its theme picked) */
-#define SKEUO (skeuo_on != 0)                        /* the allegro look: wood grain, brass, the main band on paper */
-/* allegro's main band: ivory paper, dark ink, the voices' inks deepened (draw_page swaps it in) */
+#define THEME_TEYP 0
+static uint8_t skeuo_on;                             /* the teyp look on (ink_follow: its theme picked) */
+#define SKEUO (skeuo_on != 0)                        /* the teyp look: wood grain, brass, the main band on paper */
+/* teyp's main band: ivory paper, dark ink, the voices' inks deepened (draw_page swaps it in) */
 static const theme_t PAPER_TH = {"paper", RGB(230, 219, 195), RGB(220, 206, 178), RGB(206, 190, 160), RGB(196, 180, 150),
     RGB(170, 152, 124), RGB(107, 90, 68), RGB(42, 31, 21), RGB(122, 31, 43), RGB(170, 30, 40), RGB(90, 70, 50),
     TAPE_INKS, 6, 9};   /* (the inks: the voices' own, a sixth darker on paper) */
-/* allegro: the voices' names, Roman (I .. VI), set slanted (the canvas sheared over the text: no italic face) */
+/* teyp: the voices' names, Roman (I .. VI), set slanted (the canvas sheared over the text: no italic face) */
 static const char *const ROMAN_TRK[6] = {"I", "II", "III", "IV", "V", "VI"};
 #define TRK_LABEL(t) (SKEUO && (t) >= 0 && (t) < 6 ? ROMAN_TRK[t] : TRACK_NAME[t])
 static uint16_t c565_mix(uint16_t a, uint16_t b, uint32_t t);
@@ -73,7 +73,7 @@ static void shade(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c, uint32
                 !((r == y || r == y + h - 1) && (q == x || q == x + w - 1)))   /* (its corners left: round) */
                 cv_px[(uint32_t)r * cv_w + (uint32_t)q] = swap16(c565_mix(swap16(cv_px[(uint32_t)r * cv_w + (uint32_t)q]), c, a));
 }
-/* allegro: the letters slanted, alone: only their pixels move (what they were drawn on stays where it is: a pill's
+/* teyp: the letters slanted, alone: only their pixels move (what they were drawn on stays where it is: a pill's
  * round ends kept, 2026-11-16; slant() pushed the whole box, its ends too) */
 static void text_slant(int32_t x, int32_t y, const felucca_font_t *f, const char *t, uint16_t c)
 {
@@ -120,7 +120,7 @@ static void text_slant(int32_t x, int32_t y, const felucca_font_t *f, const char
 #define TAPE_HI RGB(196, 236, 176)                    /* (the tape picked, or all in ALL: a soft green, 2026-12-13) */
 #define PAPER_LINE RGB(200, 186, 156)
 #define PAPER_INK RGB(70, 52, 36)
-#define TAPE_BED RGB(58, 40, 26)                      /* allegro: the dark bed under the tapes */
+#define TAPE_BED RGB(58, 40, 26)                      /* teyp: the dark bed under the tapes */
 #define THEME_SET 0x80u                               /* rsv[1]: a theme picked since 0.11 (before: 0 the default, then the
                                                        * tape deck, now b/w; 1 and 2 as they were) */
 #define LARGE_TYPE 0x40u                              /* rsv[1] with THEME_SET: large type (Setup > SEL > LARGE TYPE) */
@@ -128,7 +128,7 @@ static int theme_ix(void)
 {
     uint32_t v = proj.rsv[1];
     (void)v;
-    return THEME_ALLEGRO;                            /* (the one theme left, 2026-12-02) */
+    return THEME_TEYP;                            /* (the one theme left, 2026-12-02) */
 }
 static void theme_step(int d)
 {
@@ -142,7 +142,7 @@ static void large_type_set(int on)
 }
 static const theme_t *theme = &THEMES[THEME_BW];
 #define THEME_OF_PROJ() (&THEMES[theme_ix()])
-#define AUTOSAVE_OFF 4u                              /* proj.rsv[2]: Allegro Suite saves only when SAVE is pressed */
+#define AUTOSAVE_OFF 4u                              /* proj.rsv[2]: The Teyp Suite saves only when SAVE is pressed */
 #define LOOP_FREE 8u                                  /* proj.rsv[2]: a loop throw let go drifts (seq.loop_free) */
 #define SCENES_AT_END 2u                              /* proj.rsv[2]: a scene's key waits for T1's pattern's end (bit 0: REC's mode) */
 #define CC_OUT_OFF 16u                                /* proj.rsv[2]: no MIDI CCs out (midicc.c; on by default) */
@@ -270,7 +270,7 @@ static const char *const PAGE_NAME[NPAGES] = {"Tape", "Adjust", "Polyphony", "Pi
                                               "FX II", "LFO", "LFO 2", "Arpeggiator", "Players 2", "Hold", "Mix",
                                               "Master EQ", "Master out", "Master LFO", "Tuning", "Tempo",
                                               "Pitch Bend", "Setup", "Signal Flow", "System", "Projects", "Preset", "Chords", "Background Noise", "Scale",
-                                              "Sequencer", "Combination", "Sample Recorder", "Metronome", "Quant",
+                                              "Sequencer", "Combination", "Sample Recorder", "Metronome", "Quantization",
                                               "Scene Remix", "Debug"};
 static char *s_cat(char *b, const char *s);
 static char *num_s(uint32_t v, char *b);
@@ -855,7 +855,7 @@ static struct {
     uint32_t t;
     union {
         struct { tpat_t pat; lane_t lane[UNDO_LANES]; } p;
-        trk_t s[NTRK_RUN - 1];          /* (T2-T6 at once: the tracks that run, pattern.h TAPEY_LEGACY) */
+        trk_t s[NTRK_RUN - 1];          /* (T2-T6 at once: the tracks that run, pattern.h TEYP_LEGACY) */
         uint8_t master[NMS];
         struct { song_t song; scene_t scene[NSCENE]; } a;
     } u;
@@ -1148,7 +1148,10 @@ static int env_card(int p)                           /* ENV's Envelope on a synt
     return p == P_ENV && t < NTRK;                   /* (a kit's too: its key's, 2026-11-21) */
 }
 static int adjust_card(int p);
+static int ukit_card(int p);
 static void draw_adjust(void);
+static int adj_slot(int trk, int i);
+static const felucca_font_t *fit_big(const char *t, int32_t w);
 static int play_card(int p)                          /* EDIT's Polyphony on a synth (2026-11-19): one card */
 {
     int t = sel_trk();
@@ -1915,7 +1918,7 @@ static void draw_header(void)
                                                      /* (EDIT's pages: the track by ALGORITHM, in the footer) */
         const char *tn = TRK_LABEL(pt);
         int32_t tw = st ? 9 + tpill_ws(&FONT_12, ph, tn) + 6 : 0;   /* (the meter, the track's pill,
-                                                      * the gap; allegro: room for the slant) */
+                                                      * the gap; teyp: room for the slant) */
         if (st && !home) {                       /* the track at the far right: its meter's well and level, its pill */
             int32_t pw = tw - 9 - 6;
             r -= pw;
@@ -2730,10 +2733,10 @@ static void page_knobs(knob_t *k)
             sv[0][0] = sv[1][0] = 0;
             num_i(r / 12 - 1, s_cat(sv[0], NOTE_NAME[r % 12]));
             num_i(pt / 12 - 1, s_cat(sv[1], NOTE_NAME[pt % 12]));
-            kv(&k[2], "RECORDED", sv[0], r, 127);
-            kv(&k[3], "PITCH TO", sv[1], pt, 127);
+            kv(&k[1], "RECORDED", sv[0], r, 127);   /* (KNOB 2, 3 since the card, 2026-12-18) */
+            kv(&k[2], "PITCH TO", sv[1], pt, 127);
             if (!sm)
-                k[2].off = k[3].off = 1;
+                k[1].off = k[2].off = 1;
         }
         return;
     }
@@ -2876,6 +2879,7 @@ static void page_knobs(knob_t *k)
 #if FM1B_USB_HOST
         kv(&k[2], "USB PORT", plat_usb_host_state() ? "MIDI" : "computer", plat_usb_host_state() ? 1 : 0, 1);
 #endif
+        kname(&k[3], "MIDI OUT", ONOFF, midi_out_on != 0, 2);   /* (2026-12-18) */
         break;
     }
     case P_DEBUG:                                    /* (DEBUG: KNOB 1 clears the counts, 2026-12-18) */
@@ -2999,7 +3003,7 @@ static void page_knobs(knob_t *k)
             break;
         if (trk < NTRK && (snd_edited >> trk & 1u))  /* the heart (KNOB 3): filled, the sound a favorite (only
                                                       * edited, 2026-11-27) */
-            kv(&k[2], "FAVORITE", "", heart_fill, HEART_N);
+            kv(&k[1], "FAVORITE", "", heart_fill, HEART_N);   /* (KNOB 2: it was free, 2026-12-18) */
         if (is_drum(trk)) {                          /* a kit: RANDOM (KNOB 4) the key played last */
             kv(&k[3], "RANDOM", "turn", 0, 0);
             k[3].pic = KP_DICE;
@@ -3008,17 +3012,21 @@ static void page_knobs(knob_t *k)
         for (int i = 0; i < 8; i++)
             if (SYN_ENG[i] == eg)
                 at = i;
-        kv(&k[0], "ENGINE", tc(EG_NAME[eg]), at, 7);
+        (void)at;                                    /* (the engine no longer turned here: the model on KNOB 1, the
+                                                      * user 2026-12-18) */
         if (mp >= 0) {
-            ktp(&k[1], trk, mp);
-            k[1].name = eg == EG_JACQUARD ? "TABLE" : eg == EG_FM6 ? "ALGO" : "MODEL";
+            ktp(&k[0], trk, mp);
+            k[0].name = eg == EG_JACQUARD ? "TABLE" : eg == EG_FM6 ? "ALGO" : "MODEL";
         }
         break;
     }
     default:                                         /* the sound pages: every knob through tp_info_par */
         if (!is_aux(trk))
-            for (int i = 0; i < 4; i++)
-                ktp(&k[i], trk, tp_page_param(p, i, trk));
+            for (int i = 0; i < 4; i++) {
+                const int sk = adjust_card(p) ? adj_slot(trk, i) : i;   /* (Adjust: closed up, 2026-12-18) */
+                if (sk >= 0)
+                    ktp(&k[i], trk, tp_page_param(p, sk, trk));
+            }
         break;
     }
 }
@@ -3262,7 +3270,7 @@ static void knob_large(int32_t cx, const knob_t *k, int hot, uint16_t vc)
     }
 }
 /* a row of knobs into the knob band's canvas (dim: the row the knobs do not turn now, two rows) */
-/* allegro: a brass knob (its rim dark, the face lit from the upper left), a pointer from 7:30 (0) to 4:30 (full) */
+/* teyp: a brass knob (its rim dark, the face lit from the upper left), a pointer from 7:30 (0) to 4:30 (full) */
 #define BRASS_D RGB(110, 84, 32)
 #define BRASS_M RGB(184, 145, 62)
 #define BRASS_L RGB(241, 216, 148)
@@ -3340,7 +3348,7 @@ static void brass_knob(float cx, float cy, float r, int32_t num, int32_t max, in
 static void knob_row(const knob_t *k, int now_touch, int dim)
 {
     uint32_t i;
-    if (SKEUO && !LARGE) {                           /* (allegro: the panel dark, a brown edge; two rows: the row PRESETS
+    if (SKEUO && !LARGE) {                           /* (teyp: the panel dark, a brown edge; two rows: the row PRESETS
                                                       * turns now edged in gold, the other one faded) */
         cv_round(4, 0, 232, KNB_H - 2, 6, TWO_ROWS && !dim ? K_NOW_M : PANEL_EDGE);
         cv_round(5, 1, 230, KNB_H - 4, 5, dim ? c565_mix(K_PANEL, K_BG, 170) : K_PANEL);
@@ -3352,13 +3360,13 @@ static void knob_row(const knob_t *k, int now_touch, int dim)
                                                       * now: its panel a little darker) */
     for (i = 0; i < 4; i++) {
         int32_t x = (int32_t)i * 60, cx = LARGE ? 33 + (int32_t)i * 58 : SKEUO ? 31 + (int32_t)i * 59 : x + 30, nw;
-                                                     /* (large: 58 apart in the panel; allegro: its fields' middles) */
+                                                     /* (large: 58 apart in the panel; teyp: its fields' middles) */
         int hot = !dim && now_touch && ui.touched == (int)i;
-        uint16_t vc = k[i].off ? K_FAINT : hot ? K_SEL : SKEUO && dim ? K_DIM : K_TEXT;   /* (allegro: the row not
+        uint16_t vc = k[i].off ? K_FAINT : hot ? K_SEL : SKEUO && dim ? K_DIM : K_TEXT;   /* (teyp: the row not
                                                       * turned now faded; greyed: its switch off) */
         brass_fade = k[i].off;
         knob_tint = k[i].off ? c565_mix(K_PANEL, KNOB_C[i], 110) : KNOB_C[i];
-        if (i && !LARGE && !SKEUO)                   /* (large type: the gaps alone; allegro: none) */
+        if (i && !LARGE && !SKEUO)                   /* (large type: the gaps alone; teyp: none) */
             cv_rect(x, 10, 1, KNB_H - 22, K_LINE);
         if (!k[i].name)
             continue;
@@ -3377,7 +3385,7 @@ static void knob_row(const knob_t *k, int now_touch, int dim)
             knob_pic(cx, 31, 1.0f, &k[i], hot);
             continue;
         }
-        if (SKEUO && k[i].max <= 0) {                /* allegro: every field a knob (GO, YES, NO, a value alone: at rest,
+        if (SKEUO && k[i].max <= 0) {                /* teyp: every field a knob (GO, YES, NO, a value alone: at rest,
                                                       * pointing up), its value under it */
             const felucca_font_t *vf = text_w(&FONT_15, k[i].val) <= 48 ? &FONT_15 : &FONT_12;
             brass_knob((float)cx, 21.0f, 9.0f, 1, 2, hot, -1);
@@ -3389,7 +3397,7 @@ static void knob_row(const knob_t *k, int now_touch, int dim)
             if (text_w(&FONT_12, k[i].val) > 50)
                 loom_track = 0;
         }
-        if (SKEUO && k[i].max > 0 && (text_w(&FONT_12, k[i].val) <= 48 || loom_track)) {   /* allegro: the brass knob,
+        if (SKEUO && k[i].max > 0 && (text_w(&FONT_12, k[i].val) <= 48 || loom_track)) {   /* teyp: the brass knob,
                                                       * its value under it */
             const felucca_font_t *vf = !loom_track && text_w(&FONT_15, k[i].val) <= 48 ? &FONT_15 : &FONT_12;
             brass_knob((float)cx, 21.0f, 9.0f, k[i].num, k[i].max, hot, k[i].live);
@@ -3924,7 +3932,7 @@ static void page_footer(char *t)
         else if (ui.page >= P_PLAYERS && ui.page <= P_PLAYERS3 && pl_type(trk) == PL_ARP)
             s_cat(t, "KEYS hold notes: they arpeggiate");
         else if (ui.page >= P_PLAYERS && ui.page <= P_PLAYERS3 && pl_type(trk) == PL_RAND)
-            s_cat(t, TAPEY_LEGACY ? "POOL on Steps: hold a step, SEQ|steps on or off" : "KEYS held: random notes");
+            s_cat(t, TEYP_LEGACY ? "POOL on Steps: hold a step, SEQ|steps on or off" : "KEYS held: random notes");
         else if (is_drum(trk) && ui.page == P_FILTER)
             s_cat(t, "PRESET type|KEYS pick a key");
         else if (is_drum(trk) && (ui.page == P_ENV2 || ui.page == P_KITF))
@@ -4217,7 +4225,7 @@ static void draw_footer_as(void)
             const int j = i == 1 ? 2 : i == 2 ? 3 : i == 3 ? 1 : i;   /* (the role the knob here has: 1 SELECT's, 2
                                                       * PRESETS', 3 ALGORITHM's; ui.c ui_enc) */
             const int32_t rx = (i & 1) ? jx : px0;    /* (where its job goes) */
-            if (SKEUO) {                             /* (allegro: small brass knobs) */
+            if (SKEUO) {                             /* (teyp: small brass knobs) */
                 brass(cx, cy, 5.5f);
                 cv_linef(cx, cy, cx + 3.0f, cy - 3.0f, BRASS_P, 1.4f);
             } else {
@@ -4254,7 +4262,7 @@ static void draw_footer_as(void)
             if (j == 2 && TWO_ROWS) {   /* PRESETS, two rows of knobs: a line each, the row it turns
                                                       * now white */
                 int32_t x = rx, y = (int32_t)cy;     /* (two small panels, as the rows are) */
-                uint16_t on = SKEUO ? BRASS_M : K_TEXT;   /* (allegro: the row turned now in bronze) */
+                uint16_t on = SKEUO ? BRASS_M : K_TEXT;   /* (teyp: the row turned now in bronze) */
                 cv_round(x, y - 6, 24, 5, 2, ACT_ROW == 0 ? on : K_LINE);
                 cv_round(x, y + 1, 24, 5, 2, ACT_ROW == 1 ? on : K_LINE);
                 continue;
@@ -4482,7 +4490,7 @@ static void list_sound(int trk)
             num_s((uint32_t)sc + 1u, s_cat(from_t, "from T"));
             list_add(ACTION_NAME[A_PASTE_SOUND], from_t, LK_ACTION, A_PASTE_SOUND);
         }
-        if (TAPEY_LEGACY) {                          /* (the conductor: pattern.h TAPEY_LEGACY) */
+        if (TEYP_LEGACY) {                          /* (the conductor: pattern.h TEYP_LEGACY) */
             s_cat(fol_t, FOLLOW_NAME[proj.trk[trk].par[TP_BRAIN] % NBM]);
             list_add(ACTION_NAME[A_FOLLOW], fol_t, LK_PICK, A_FOLLOW);
         }
@@ -4510,7 +4518,7 @@ static void list_setup(int g)
 #endif
     list_head("The Teyp Suite");
     list_page_knobs(P_SETUP, 9u);                    /* LIGHTS, THEME */
-    if (TAPEY_LEGACY)
+    if (TEYP_LEGACY)
         list_add(ACTION_NAME[A_LOOP_FREE], proj.rsv[2] & LOOP_FREE ? "drift" : "in time", LK_PICK, A_LOOP_FREE);
     {
         static char bt_t[8];
@@ -4717,9 +4725,9 @@ static int begin_main(uint32_t h)
         return 0;
     ui.sig[1] = h;
     ui.sig[5] = 0;                                   /* (the step record strip over it: drawn again) */
-    if (SKEUO && theme == &PAPER_TH) {               /* allegro: the paper a card on the walnut, its corners round, a
+    if (SKEUO && theme == &PAPER_TH) {               /* teyp: the paper a card on the walnut, its corners round, a
                                                       * thin brown edge (every page's main band) */
-        cv_begin(240, MAIN_H > 120 ? 120 : MAIN_H, THEMES[THEME_ALLEGRO].bg);   /* (taller than the canvas: the
+        cv_begin(240, MAIN_H > 120 ? 120 : MAIN_H, THEMES[THEME_TEYP].bg);   /* (taller than the canvas: the
                                                       * top 120 here, the rest the page's own, draw_tape's strip) */
         int32_t ch = main_card_h && !main_open_foot ? main_card_h : MAIN_H;
         cv_round(1, 0, 238, ch + (main_open_foot ? 14 : 0), 7, PANEL_EDGE);   /* (the tutorial: its card goes on
@@ -4737,7 +4745,7 @@ static int begin_main(uint32_t h)
  * note's pitch its height in the lane, its length its length), SPLIT's cuts as marks at their bar lines, the loop as
  * a lighter span, the playhead a line (red while recording); above, the bars' numbers; below, the clipboard and how
  * full the tape is */
-#define TP_X0 (SKEUO ? 41 : 19)   /* (the pills' room in the tools too, 2026-12-13) */   /* (the pills half as large again, 2026-12-13) */                  /* (allegro: room for the Roman numbers before the cursor; their
+#define TP_X0 (SKEUO ? 41 : 19)   /* (the pills' room in the tools too, 2026-12-13) */   /* (the pills half as large again, 2026-12-13) */                  /* (teyp: room for the Roman numbers before the cursor; their
                                                       * face a size up, the roll narrower, 2026-11-18) */
 #define TP_W (233 - TP_X0)                           /* (a little paper right of it too, 2026-11-16) */
 #define TP_LBL (SKEUO ? TP_X0 / 2 : 9)                      /* the numbers' middle */
@@ -5307,7 +5315,7 @@ static void tape_strip(void)
         }
         sig = g, fr = ui.frame;
     }
-    cv_begin(240, (uint32_t)h, SKEUO ? THEMES[THEME_ALLEGRO].bg : K_BG);
+    cv_begin(240, (uint32_t)h, SKEUO ? THEMES[THEME_TEYP].bg : K_BG);
     cv_oy = -120;
     cv_y0 = 0;
     cv_y1 = h;
@@ -5464,7 +5472,7 @@ static void draw_tape(void)
     for (int pass = 0; pass < (tall ? 2 : 1); pass++) {   /* (tall: the big card's two halves) */
     if (tall)
         big_pass_begin(pass);
-    /* the lanes, the loop over them (allegro: six paper tapes on a dark bed, a little apart) */
+    /* the lanes, the loop over them (teyp: six paper tapes on a dark bed, a little apart) */
     tape_spans(T, T0, span, pos);
     if (SKEUO)
         cv_round(TP_X0 - 1, TP_Y0 - 2, TP_W + 2, TAPE_N * TP_LP + 2, 3, TAPE_BED);
@@ -5489,7 +5497,7 @@ static void draw_tape(void)
         for (int j = 0; j < tseg_n[k]; j++)   /* (the others' paper a little darker, 2026-11-26) */
             tape_paper(tseg_a[k][j], y0, tseg_b[k][j] - tseg_a[k][j], tseg_sq[k][j],
                        hi ? c565_mix(SKEUO ? PAPER : K_PANEL, TAPE_HI, 120) : SKEUO ? PAPER_OFF : K_PANEL);
-        if (SKEUO)                                   /* (allegro: the voices' Roman numbers) */
+        if (SKEUO)                                   /* (teyp: the voices' Roman numbers) */
             s_cat(t, ROMAN[k]);
         else
             num_s((uint32_t)k + 1u, t);
@@ -5501,7 +5509,7 @@ static void draw_tape(void)
             const char *lt = t;
             int32_t tw = text_w(lf, lt), pw = tpill_w(lf, lph), x;   /* (pump by's pill, every tape's as wide) */
             x = TP_LBL - pw / 2;
-            const int32_t xl = SKEUO ? 4 : 1, xr = TP_X0 - 1;   /* (allegro: inside the paper, 2026-11-16) */
+            const int32_t xl = SKEUO ? 4 : 1, xr = TP_X0 - 1;   /* (teyp: inside the paper, 2026-11-16) */
             if (pw > xr - xl)
                 pw = xr - xl;
             x = x < xl ? xl : x + pw > xr ? xr - pw : x;
@@ -5513,7 +5521,7 @@ static void draw_tape(void)
                 text_c(TP_LBL, cap_y(ly - lpo, lph, lf), lf, lt, K_BG);
             scx = (float)x + (float)pw * 0.5f + (SKEUO ? 0.5f : 0.0f);
         } else {
-            if (SKEUO)                               /* (allegro: the numbers slanted, the letters alone) */
+            if (SKEUO)                               /* (teyp: the numbers slanted, the letters alone) */
                 text_slant(TP_LBL - (int32_t)slw / 2 - PILL_LEAN(lf), cap_y(ly - lpo, lph, lf), lf, t,
                            muted ? K_FAINT : K_DIM);
             else
@@ -5678,7 +5686,7 @@ static void draw_tape(void)
         for (uint32_t b = start + 1u; b <= start + Z + 1u && b < TAPE_BARS; b++)
             if (b * TAPE_TPB > T0 && b * TAPE_TPB < T0 + span && tape_cut_has(T, k, (int)b)) {
                 int32_t x = tape_x(b * TAPE_TPB, T0, span), y0 = TP_Y0 + k * TP_LP;
-                if (SKEUO) {                         /* (allegro: the tape cut through: a gap to the bed as wide as
+                if (SKEUO) {                         /* (teyp: the tape cut through: a gap to the bed as wide as
                                                       * the bed's edge at the tapes' ends, 1 px, both ends round) */
                     cv_rect(x - 2, y0, 4, TP_LH, TAPE_BED);   /* (4 px: the playhead does not hide it, 2026-11-18) */
                     for (int c = 0; c < 2; c++) {        /* (each end's corners: two pixels round) */
@@ -5707,7 +5715,7 @@ static void draw_tape(void)
         for (int32_t gy = 12 + TP_TOP; gy < lend; gy += 4)
             cv_rect(gx, gy, 4, gy + 2 < lend ? 2 : lend - gy, SKEUO ? RGB(236, 226, 206) : K_TEXT);   /* (the playhead's cream, 2026-11-26) */
     }
-    {                                                /* (allegro: the playhead burgundy, red recording) */
+    {                                                /* (teyp: the playhead burgundy, red recording) */
         uint16_t pc = RGB(236, 226, 206);         /* (a soft cream, recording too: no knob's colour, 2026-11-16) */
         (void)rec;
         int32_t hx = px < TP_X0 ? TP_X0 : px;       /* (at bar 1: at the very left, 2026-11-16) */
@@ -6516,9 +6524,9 @@ static void draw_play_card(int trk)
                     cv_round(x + 8, 60 - n * 17, 48, 8, 3, c);
             else if (i == VM_MONO)                   /* (2026-12-18, the user: two notes, larger: a low one, a high
                                                       * one, each struck: its line at its start) */
-                for (int n = 0; n < 2; n++) {
-                    const int32_t a = x + 6 + n * 27, y = 60 - n * 38;
-                    cv_round(a, y, 25, 12, 5, c);
+                for (int n = 0; n < 3; n++) {       /* (three again, rising, each struck, 2026-12-18) */
+                    const int32_t a = x + 5 + n * 18, y = 60 - n * 19;
+                    cv_round(a, y, 18, 12, 5, c);
                     cv_rect(a, y - 5, 3, 22, c);
                 }
             else {                                   /* legato (2026-12-18, the user): low, high, low again; the first
@@ -6899,6 +6907,219 @@ static void draw_ukit_env_card(int trk)
 }
 
 static void cv_poly(const float *p, int n, uint16_t c);
+static void bent_key(int32_t x, int32_t y, int32_t w, int32_t h, float bend, uint16_t c);
+/* a sample kit's Kit and Sample Parameters as cards (2026-12-18, the user): all the FM-1's keys on top, the white ones
+ * filled as Tuning's, the black ones narrow bars (they hold no sample); the key picked framed thick in black, filled in
+ * KNOB 1's colour and far wider, its neighbours squeezed, so its sample's name reads. Kit: under the keys RECORDED and
+ * PITCH TO, each a staff with its note; Sample Parameters: the sample's waveform with its start and end, the mode a
+ * picture, the level a loudspeaker */
+static int ukit_card(int p)
+{
+    const int t = sel_trk();
+    return (p == P_SUB || p == P_ENGINE) && t < NTRK && !is_aux(t) && ukit_of(t) >= 0;
+}
+static void ukit_keys(int trk, int32_t ky, int32_t kh)
+{
+    const uint8_t *K = smp_ukit[ukit_of(trk) % SMP_NUKIT];
+    const int sel = ui.ukey % SMP_KITW;
+    static const uint8_t BLK[7] = {1, 1, 1, 0, 1, 1, 0};   /* (from F: a black key after F, G, A, C, D) */
+    float wt[SMP_KITW], sum = 0.0f, xs[SMP_KITW + 1];
+    const int32_t bh = kh * 9 / 20;
+    for (int i = 0; i < SMP_KITW; i++) {
+        const int d = i > sel ? i - sel : sel - i;
+        wt[i] = d == 0 ? 5.0f : d == 1 ? 1.4f : 1.0f;
+        sum += wt[i];
+    }
+    xs[0] = 6.0f;
+    for (int i = 0; i < SMP_KITW; i++)
+        xs[i + 1] = xs[i] + wt[i] * 228.0f / sum;
+    for (int i = 0; i < SMP_KITW; i++) {             /* the white keys */
+        const int32_t x = (int32_t)(xs[i] + 0.5f), w = (int32_t)(xs[i + 1] + 0.5f) - x;
+        const int s = K[i];
+        if (i == sel) {
+            cv_round(x, ky, w, kh, 5, K_TEXT);       /* (framed thick, filled in KNOB 1's colour) */
+            cv_round(x + 3, ky + 3, w - 6, kh - 6, 3, KNOB_C[0]);
+            if (s >= 1 && s <= smp_slots()) {
+                const char *nm = smp_name(s - 1);
+                const felucca_font_t *f = fit_big(nm, w - 10);
+                if (f == &FONT_31)
+                    f = &FONT_23;
+                if (f->h >= FONT_15.h)
+                    text_c(x + w / 2, ky + bh + (kh - bh - f->h) / 2, f, nm, K_BG);
+                else
+                    text_up(x + w / 2 - 1, ky + kh - 6, &FONT_15, nm, kh - bh - 10, K_BG);
+            }
+            continue;
+        }
+        bent_key(x, ky, w, kh, 0.0f, K_BG);
+        bent_key(x + 1, ky, w - 2, kh, 0.0f, s ? K_PANEL : c565_mix(K_BG, K_PANEL, 110));
+        if (s >= 1 && s <= smp_slots() && w - 2 >= 8)
+            text_up(x + w / 2 - 1, ky + kh - 4, &FONT_12, smp_name(s - 1), kh - bh - 8, K_TEXT);
+    }
+    for (int i = 0; i + 1 < SMP_KITW; i++)           /* the black keys: narrow bars at the seams */
+        if (BLK[i % 7]) {
+            const int32_t x = (int32_t)(xs[i + 1] + 0.5f) - 3;
+            cv_round(x - 1, ky, 8, bh + 1, 2, K_BG);
+            cv_round(x, ky, 6, bh, 2, SKEUO ? RGB(84, 64, 46) : K_LINE);
+        }
+}
+static void ukit_staff(float cx, float cy, int note, uint16_t c)   /* five lines, the note on them (by its name: an
+                                                      * octave on, it starts again at the bottom) */
+{
+    static const uint8_t DEG[12] = {0, 0, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6};
+    static const int8_t ACC[12] = {0, 1, 0, -1, 0, 0, 1, 0, -1, 0, -1, 0};
+    const float sp = 7.0f, w = 76.0f, yb = cy + 2.0f * sp;
+    const int n = note % 12, dg = DEG[n];
+    const float y = yb - (float)(dg + 1) * sp * 0.5f, x = cx + 6.0f;
+    for (int l = 0; l < 5; l++)
+        cv_linef(cx - w / 2, yb - (float)l * sp, cx + w / 2, yb - (float)l * sp, c565_mix(K_BG, K_DIM, 170), 1.2f);
+    for (int i = 0; i <= 20; i++) {                  /* the head: a slanted oval, filled */
+        const float a = (float)i / 20.0f;
+        cv_linef(x - 5.0f * fm_sin_turns(0.25f + a * 0.5f) - 1.2f * fm_sin_turns(a * 0.5f), y - 3.4f * fm_sin_turns(a * 0.5f) + 1.5f * fm_sin_turns(0.25f + a * 0.5f),
+                 x + 5.0f * fm_sin_turns(0.25f + a * 0.5f) + 1.2f * fm_sin_turns(a * 0.5f), y + 3.4f * fm_sin_turns(a * 0.5f) - 1.5f * fm_sin_turns(0.25f + a * 0.5f), c, 1.6f);
+    }
+    cv_linef(x + 4.8f, y - 1.0f, x + 4.8f, y - 23.0f, c, 1.8f);
+    if (ACC[n] > 0) {                                /* a sharp */
+        const float ax = x - 14.0f;
+        cv_linef(ax - 1.6f, y - 7.0f, ax - 1.6f, y + 7.0f, c, 1.3f);
+        cv_linef(ax + 1.6f, y - 8.0f, ax + 1.6f, y + 6.0f, c, 1.3f);
+        cv_linef(ax - 4.0f, y - 1.5f, ax + 4.0f, y - 3.5f, c, 2.0f);
+        cv_linef(ax - 4.0f, y + 3.5f, ax + 4.0f, y + 1.5f, c, 2.0f);
+    } else if (ACC[n] < 0) {                         /* a flat */
+        const float ax = x - 13.0f;
+        cv_linef(ax - 2.5f, y - 11.0f, ax - 2.5f, y + 4.0f, c, 1.5f);
+        for (int i = 0; i <= 10; i++) {
+            const float a = (float)i / 10.0f;
+            cv_dotf(ax - 2.5f + 4.5f * fm_sin_turns(a * 0.5f), y + 0.5f + 3.5f * (a - 0.5f) * 2.0f * (1.0f - a) + 3.5f * a - 1.5f, 0.9f, c);
+        }
+    }
+}
+static void ukit_mode_pic(float cx, float cy, int m, uint16_t c)   /* one-shot, loop, reverse, ping-pong, steady */
+{
+    const float w = 50.0f, x0 = cx - w / 2, x1 = cx + w / 2;
+    if (m == SM_LOOP) {                              /* a circle, its arrow round it */
+        const float r = 14.0f;
+        float px = cx + r, py = cy;
+        for (int i = 1; i <= 30; i++) {
+            const float a = 0.8f * (float)i / 30.0f, x = cx + r * fm_sin_turns(0.25f + a), y = cy - r * fm_sin_turns(a);
+            cv_linef(px, py, x, y, c, 3.0f);
+            px = x, py = y;
+        }
+        {
+            const float hx = cx + r * fm_sin_turns(0.25f + 0.8f), hy = cy - r * fm_sin_turns(0.8f);
+            const float hd[6] = {hx + 7.0f, hy + 1.0f, hx - 3.0f, hy - 6.0f, hx - 2.0f, hy + 6.0f};
+            cv_poly(hd, 3, c);
+        }
+        return;
+    }
+    cv_linef(x0 + 4.0f, cy, x1 - 4.0f, cy, c, 3.0f);
+    if (m == SM_ONESHOT || m == SM_STEADY || m == SM_PINGPONG) {   /* the head right */
+        const float hd[6] = {x1 + 2.0f, cy, x1 - 10.0f, cy - 7.0f, x1 - 10.0f, cy + 7.0f};
+        cv_poly(hd, 3, c);
+    }
+    if (m == SM_REVERSE || m == SM_PINGPONG) {       /* the head left */
+        const float hd[6] = {x0 - 2.0f, cy, x0 + 10.0f, cy - 7.0f, x0 + 10.0f, cy + 7.0f};
+        cv_poly(hd, 3, c);
+    }
+    if (m == SM_ONESHOT)                             /* once: a stop at the end */
+        cv_linef(x1 + 4.0f, cy - 9.0f, x1 + 4.0f, cy + 9.0f, c, 3.0f);
+    if (m == SM_STEADY)                              /* the same speed: even ticks */
+        for (int i = 0; i < 4; i++)
+            cv_linef(x0 + 6.0f + (float)i * 10.0f, cy + 6.0f, x0 + 6.0f + (float)i * 10.0f, cy + 11.0f, c, 2.0f);
+}
+static void ukit_speaker(float cx, float cy, float lv, uint16_t c)   /* a loudspeaker, its waves as loud as the level */
+{
+    const float body[8] = {cx - 22.0f, cy - 6.0f, cx - 14.0f, cy - 6.0f, cx - 14.0f, cy + 6.0f, cx - 22.0f, cy + 6.0f};
+    const float cone[8] = {cx - 14.0f, cy - 6.0f, cx - 3.0f, cy - 15.0f, cx - 3.0f, cy + 15.0f, cx - 14.0f, cy + 6.0f};
+    const int n = lv <= 0.01f ? 0 : 1 + (int)(lv * 2.99f);
+    cv_poly(body, 4, c);
+    cv_poly(cone, 4, c);
+    for (int k = 0; k < 3; k++) {
+        const float r = 7.0f + (float)k * 7.0f;
+        const uint16_t wc = k < n ? c : c565_mix(K_BG, c, 70);
+        float px = 0.0f, py = 0.0f;
+        for (int i = 0; i <= 12; i++) {
+            const float a = -0.11f + 0.22f * (float)i / 12.0f, x = cx + r * fm_sin_turns(0.25f + a), y = cy + r * fm_sin_turns(a);
+            if (i)
+                cv_linef(px, py, x, y, wc, 2.6f);
+            px = x, py = y;
+        }
+    }
+    if (!n) {                                        /* silent: struck through */
+        cv_linef(cx + 2.0f, cy - 8.0f, cx + 16.0f, cy + 8.0f, c, 2.6f);
+        cv_linef(cx + 2.0f, cy + 8.0f, cx + 16.0f, cy - 8.0f, c, 2.6f);
+    }
+}
+static void draw_ukit_card(int trk)
+{
+    const int kit = ui.page == P_SUB, w = ui.ukey % SMP_KITW, s = smp_ukit[ukit_of(trk) % SMP_NUKIT][w];
+    const smp_t *sm = s >= 1 && s <= smp_slots() ? smp_get(s - 1) : 0;
+    const uint8_t *us = s >= 1 && s <= SMP_NSET ? smp_uset[s - 1] : 0;
+    const int r = us && us[US_ROOT] ? us[US_ROOT] : sm ? sm->root : 60, pt = us && us[US_PT] ? us[US_PT] : r;
+    const int st = us && us[US_ROOT] ? us[US_START] : 0, ln = us && us[US_ROOT] ? us[US_LEN] : 127;
+    const int md = us && us[US_ROOT] ? us[US_MODE] % NSM : 0, lv = us ? 127 - us[US_LV] : 127;
+    uint32_t h = hash_u(hash_u(2166136261u, 0x0C4Du), (uint32_t)kit | (uint32_t)w << 4 | (uint32_t)s << 8);
+    h = hash_u(h, (uint32_t)r | (uint32_t)pt << 8 | (uint32_t)st << 16 | (uint32_t)ln << 24);
+    h = hash_u(h, (uint32_t)md | (uint32_t)lv << 8 | (uint32_t)MAIN_H << 16);
+    h = keys_row_hash(trk, h);
+    if (sm)
+        h = hash_u(h, (uint32_t)smp_user_count() << 16 ^ smp_user_bytes());
+    if (!big_begin(h))
+        return;
+    for (int pass = 0; pass < 2; pass++) {
+        big_pass_begin(pass);
+        ukit_keys(trk, 8, kit ? 92 : 64);
+        if (kit && sm) {                             /* RECORDED (KNOB 2), PITCH TO (KNOB 3): a staff each, the note */
+            static const char *const LB[2] = {"RECORDED: ", "PITCH TO: "};
+            char t[2][24];
+            const felucca_font_t *f = &FONT_23;
+            for (int i = 0; i < 2; i++) {            /* (one face for both, the largest they fit in) */
+                const felucca_font_t *g;
+                note_name(i ? pt : r, s_cat(t[i], LB[i]));
+                g = fit_big(t[i], 104);
+                if (g->h < f->h)
+                    f = g;
+            }
+            for (int i = 0; i < 2; i++) {
+                const float cx = 63.0f + (float)i * 114.0f;
+                ukit_staff(cx, 128.0f, i ? pt : r, KNOB_C[1 + i]);
+                text_c((int32_t)cx, cap_y(152, 24, f), f, t[i], KNOB_C[1 + i]);
+            }
+        } else if (!kit && sm) {                     /* the waveform, START (KNOB 1) and END (KNOB 2) on it; the mode,
+                                                      * the level under it */
+            const int32_t x0 = 20, ww = 200, wy = 80, wh = 46, cy = wy + wh / 2;
+            const float n = (float)sm->n, s0 = (float)st * (1.0f / 127.0f) * (st >= 126 ? 0.99f : 1.0f) * n;
+            float s1 = s0 + (n - s0) * (float)ln * (1.0f / 127.0f);
+            int32_t xa, xb;
+            if (s1 < s0 + 32.0f)
+                s1 = s0 + 32.0f;
+            xa = (int32_t)(s0 * (float)ww / n);
+            xb = (int32_t)(s1 * (float)ww / n);
+            smp_columns(s - 1, sm, ww);
+            cv_rect(x0, cy, ww, 1, K_LINE);
+            for (int32_t x = 0; x < ww; x++) {
+                int32_t yl = cy - smp_col_hi[x] * (wh / 2 - 1) / 127, yh = cy - smp_col_lo[x] * (wh / 2 - 1) / 127;
+                cv_rect(x0 + x, yl, 1, yh - yl + 1, x >= xa && x < xb ? K_TEXT : K_FAINT);
+            }
+            for (int e = 0; e < 2; e++) {            /* as the Sample Recorder's: a line and a ring on it */
+                const float x = (float)(x0 + (e ? xb : xa)) + 0.5f;
+                cv_linef(x, (float)(wy - 2), x, (float)(wy + wh + 2), KNOB_C[e], 2.0f);
+                cv_dotf(x, (float)(wy - 7), 5.5f, KNOB_C[e]);
+                cv_dotf(x, (float)(wy - 7), 2.6f, K_BG);
+            }
+            {
+                static const char *const MN[NSM] = {"one-shot", "loop", "reverse", "ping-pong", "steady"};
+                ukit_mode_pic(78.0f, 140.0f, md, KNOB_C[2]);
+                text_c(78, cap_y(152, 24, &FONT_23), &FONT_23, MN[md], KNOB_C[2]);
+                ukit_speaker(176.0f, 152.0f, (float)lv / 127.0f, KNOB_C[3]);
+            }
+        } else if (!sm) {
+            text_c(120, kit ? 130 : 110, &FONT_23, "empty", K_DIM);
+        }
+        big_pass_end();
+    }
+}
+static void cv_poly(const float *p, int n, uint16_t c);
 /* EDIT's Instrument (2026-11-27): two rolling lists, CATEGORY (KNOB 1's colour) left, its sounds (KNOB 2's) right, the
  * one picked framed, all in M, the others faint; a drum kit: four rows, its keys under them */
 static void inst_col(int32_t x, int32_t w, int32_t y0, int rows, int n, int sel, int cat, uint16_t c, const char *lab)
@@ -7060,7 +7281,7 @@ static void draw_refine_kit(int trk)
         keys_row_h(trk, ky, kh);
         if (ed || pu > 0.0f)
             pic_heart(84.0f, 154.0f, 13.0f * (pu > 0.0f ? pu : 1.0f), pu > 0.0f ? 1.0f : (float)heart_fill / (float)HEART_N,
-                      KNOB_C[2]);
+                      KNOB_C[1]);
         if (dp > 0.0f)                               /* the die (RANDOM, KNOB 4): faint, filled from below as turned;
                                                       * full: rolled, it pulses (2026-12-15) */
             kp_dice(120.0f, 154.0f, 1.3f * dp, KNOB_C[3]);
@@ -7095,7 +7316,8 @@ static void draw_refine(void)
     uint32_t h = hash_u(hash_u(2166136261u, 0x2EF2u), (uint32_t)eg | (uint32_t)ed << 8 | (uint32_t)trk << 12 |
                                                      (uint32_t)heart_fill << 16 | (uint32_t)fav << 24);
     h = hash_u(h, (uint32_t)(pu * 100.0f));
-    h = hash_s(hash_s(hash_u(h, (uint32_t)MAIN_H), nm), mp >= 0 ? k[1].val : "");
+    h = hash_s(hash_s(hash_u(h, (uint32_t)MAIN_H), nm), mp >= 0 ? k[0].val : "");   /* (the model: KNOB 1's since
+                                                      * 2026-12-18; k[1] left it stale) */
     if (!big_begin(h))
         return;
     for (int pass = 0; pass < 2; pass++) {
@@ -7141,7 +7363,7 @@ static void draw_refine(void)
                     text_c(lx + lw / 2, cap_y(y, eh, &FONT_23), &FONT_23, ed ? "edited" : "favorite", K_DIM);
                 if (ed || pu > 0.0f)                 /* the heart under it, centred (FAVORITE, KNOB 3) */
                     pic_heart((float)(lx + lw / 2), (float)(y + eh + MAIN_H - 4) * 0.5f - 1.4f, 14.0f * (pu > 0.0f ? pu : 1.0f),
-                              pu > 0.0f ? 1.0f : (float)heart_fill / (float)HEART_N, KNOB_C[2]);
+                              pu > 0.0f ? 1.0f : (float)heart_fill / (float)HEART_N, KNOB_C[1]);
             }
         }
         {                                            /* the brace "{": its tip at the name, its arms the panel's height */
@@ -7168,23 +7390,39 @@ static void draw_refine(void)
                 px0 = x, py0 = y;
             }
         }
-        {                                            /* the engine, framed in KNOB 1's colour */
+        {                                            /* the engine, framed: no knob's colour, it is the preset's
+                                                      * (2026-12-18: not turned here any more) */
             const char *en = tc(EG_NAME[eg]);
             const felucca_font_t *f = text_w(&FONT_23, en) <= bw - 10 ? &FONT_23 : &FONT_20;   /* (a step smaller,
                                                       * 2026-11-27) */
-            cv_frame(bx, 11, bw, bh, 6, KNOB_C[0], K_BG);
-            text_c(bx + bw / 2, cap_y(11, bh, f), f, en, KNOB_C[0]);
-            text_c(bx + bw / 2, 55, &FONT_23, "ENGINE", KNOB_C[0]);
+            cv_frame(bx, 9, bw, bh - 10, 6, K_DIM, K_BG);   /* (the column's gaps even, measured 2026-12-18) */   /* (6 px lower than the model's: room for "+ fixed
+                                                      * params +" one over another, 2026-12-18) */
+            text_c(bx + bw / 2, cap_y(9, bh - 10, f), f, en, K_TEXT);
+            text_c(bx + bw / 2, 43, &FONT_23, "ENGINE", K_DIM);
         }
-        text_c(bx + bw / 2, cap_y(cy - 13, 24, &FONT_31), &FONT_31, "+", K_DIM);   /* (measured level with the brace's tip) */
-        if (mp >= 0) {                               /* the model, framed in KNOB 2's colour */
-            const felucca_font_t *f = text_w(&FONT_23, k[1].val) <= bw - 10 ? &FONT_23 : &FONT_20;
-            cv_frame(bx, 109, bw, bh, 6, KNOB_C[1], K_BG);
-            text_fit(bx + bw / 2 - (text_w(f, k[1].val) < bw - 10 ? text_w(f, k[1].val) : bw - 10) / 2,
-                     cap_y(109, bh, f), f, k[1].val, bw - 10, KNOB_C[1]);
-            text_c(bx + bw / 2, 153, &FONT_23, k[1].name, KNOB_C[1]);
+        {                                            /* "+ / fixed params / +" one over another (the user 2026-12-18):
+                                                      * there is more to a preset than its engine and model, set and
+                                                      * not turned */
+            static const char *const FP = "fixed params";
+            const felucca_font_t *f = fit_big(FP, pw - 4);   /* (the panel's whole width) */
+            const float mx = (float)(bx + bw / 2);
+            if (f->h > FONT_23.h)
+                f = &FONT_23;
+            for (int q = 0; q < 2; q++) {
+                const float y = q ? 111.0f : 72.0f;
+                cv_linef(mx - 5.5f, y, mx + 5.5f, y, K_DIM, 2.6f);
+                cv_linef(mx, y - 5.5f, mx, y + 5.5f, K_DIM, 2.6f);
+            }
+            text_c(bx + bw / 2, cap_y(77, 24, f), f, FP, K_DIM);
+        }
+        if (mp >= 0) {                               /* the model, framed in KNOB 1's colour (2026-12-18) */
+            const felucca_font_t *f = text_w(&FONT_23, k[0].val) <= bw - 10 ? &FONT_23 : &FONT_20;
+            cv_frame(bx, 122, bw, bh - 10, 6, KNOB_C[0], K_BG);
+            text_fit(bx + bw / 2 - (text_w(f, k[0].val) < bw - 10 ? text_w(f, k[0].val) : bw - 10) / 2,
+                     cap_y(122, bh - 10, f), f, k[0].val, bw - 10, KNOB_C[0]);
+            text_c(bx + bw / 2, 156, &FONT_23, k[0].name, KNOB_C[0]);
         } else                                       /* none: grey, the next page's way */
-            text_c(bx + bw / 2, cap_y(109, bh, &FONT_23), &FONT_23, "next page", K_DIM);
+            text_c(bx + bw / 2, cap_y(122, bh - 10, &FONT_23), &FONT_23, "next page", K_DIM);
         big_pass_end();
     }
 }
@@ -7922,7 +8160,7 @@ static void draw_players(void)
                 snd |= pr->arp_note == n;
                 for (int i = 0; i < pr->nchord && i < SN * 2; i++)
                     ch |= pr->chord[i] == n;
-                uint16_t c = snd ? K_TEXT : down ? ink : blk ? (SKEUO ? RGB(84, 64, 46) : K_BG) : K_PANEL2;   /* (allegro: on paper the black keys dark) */
+                uint16_t c = snd ? K_TEXT : down ? ink : blk ? (SKEUO ? RGB(84, 64, 46) : K_BG) : K_PANEL2;   /* (teyp: on paper the black keys dark) */
                 if (blk) {
                     cv_round(wx[k], y0, 9, bh, 2, c);
                     if (!snd && !down)
@@ -8212,16 +8450,17 @@ static void bub_curve(float x0, float y0, float mx, float my2, float tx, float t
  * A synth's Adjust only: not a kit's, a sample's or MIDI's) */
 enum { AP_NONE, AP_WAVE, AP_DETUNE, AP_VOICES, AP_WIDTH, AP_SPECT, AP_RATIO, AP_EDGE, AP_TINE, AP_SCAN, AP_BEND,
        AP_RIPPLE, AP_STOPS, AP_PEDAL, AP_ROTOR, AP_SPEED, AP_DECAY, AP_TONE, AP_DAMP, AP_PLUCK, AP_BOWPOS, AP_PRESS,
-       AP_NOISE, AP_CLEAN, AP_BLOW, AP_PARTS, AP_FORM, AP_SHARP, AP_MOUTH, AP_VIB, AP_INSTR, AP_BURST };
+       AP_NOISE, AP_CLEAN, AP_BLOW, AP_PARTS, AP_FORM, AP_SHARP, AP_MOUTH, AP_VIB, AP_INSTR, AP_BURST, AP_SUN };
+static void pic_sun(float cx, float cy, int lv, uint16_t c);
 typedef struct { uint8_t pic; const char *nm; } adj_t;
 static const adj_t ADJ_ENG[NENGINE][4] = {
     {{AP_WAVE, "Wave"}, {AP_DETUNE, "Detune"}, {AP_VOICES, "Voices"}, {AP_WIDTH, "Width"}},      /* knit */
-    {{AP_SPECT, "Bright"}, {AP_RATIO, "Ratio"}, {AP_EDGE, "Edge"}, {AP_TINE, "Tine"}},          /* rayon */
+    {{AP_SUN, "Bright"}, {AP_RATIO, "Ratio"}, {AP_EDGE, "Edge"}, {AP_TINE, "Tine"}},            /* rayon */
     {{0, 0}, {AP_SCAN, "Scan"}, {AP_BEND, "Bend"}, {AP_RIPPLE, "Ripple"}},                       /* jacquard */
     {{AP_STOPS, "Stops"}, {AP_PEDAL, "Pedal"}, {AP_ROTOR, "Rotor"}, {AP_SPEED, "Speed"}},        /* bellows */
     {{0, 0}}, {{0, 0}}, {{0, 0}}, {{0, 0}}, {{0, 0}},                                          /* cane, voile: below */
     {{AP_INSTR, "Instrument"}, {AP_TONE, "Tone"}, {AP_DECAY, "Decay"}, {AP_VIB, "Vibrato"}},     /* oriental */
-    {{0, 0}, {AP_SPECT, "Bright"}, {0, 0}, {0, 0}}};                                             /* fm6 */
+    {{0, 0}, {AP_SUN, "Bright"}, {0, 0}, {0, 0}}};                                               /* fm6 */
 static const adj_t ADJ_CANE[NCANE][3] = {                /* (braids.h: timbre, color, damp by the model) */
     {{AP_DECAY, "Decay"}, {AP_PLUCK, "Pluck"}, {AP_DAMP, "Damp"}},                               /* pluck */
     {{AP_PRESS, "Pressure"}, {AP_BOWPOS, "Position"}, {AP_DAMP, "Damp"}},                        /* bow */
@@ -8249,6 +8488,12 @@ static adj_t adj_of(int trk, int k, const uint8_t *p)    /* knob k's picture and
     const adj_t none = {0, 0};
     if (par < 0 || (eg == EG_FM6 && fm6_hidden(par)))
         return none;
+    if (eg == EG_JACQUARD && k == 1) {           /* (its scan by the table: what moving through it does, 2026-12-18) */
+        static const adj_t JQ[9] = {{AP_SCAN, "Shape"}, {AP_FORM, "Nasal"}, {AP_NOISE, "Grit"}, {AP_MOUTH, "Vowel"},
+                                    {AP_SCAN, "Spiral"}, {AP_EDGE, "Fold"}, {AP_SPECT, "Octaves"}, {AP_PARTS, "Glass"},
+                                    {AP_SCAN, "Chirp"}};
+        return JQ[p[TP_E1] % 9];
+    }
     if (eg == EG_CANE || eg == EG_VOILE) {
         const int n = eg == EG_CANE ? NCANE : NVOILE, m = p[TP_E1] % n;
         if (k < 1)
@@ -8353,6 +8598,10 @@ static void ap_draw(int pic, float cx, float cy, float w, float h, float v, int 
     case AP_BURST:
         cv_linef(x0, cy, x1, cy, fa, 1.0f);
         ap_curve(x0, cy, w, h * 0.38f, pic, v, c, lw);
+        break;
+    case AP_SUN:                                         /* brightness: a sun, its rays lit as far as the value (as
+                                                          * System's BRIGHT) */
+        pic_sun(cx, cy, 1 + (int)(v * 9.0f + 0.5f), c);
         break;
     case AP_VIB:                                         /* a note, its pitch wavering as far as the value */
         ap_ellipse(x0 + 7.0f, cy, 7.0f, 5.0f, c, 0.0f, 1);
@@ -8598,17 +8847,36 @@ static void ap_draw(int pic, float cx, float cy, float w, float h, float v, int 
     default: break;
     }
 }
+/* each picture's ink bottom under its middle, the most over all values (measured with the host's apmeasure,
+ * 2026-12-18; h 60, h 76): the pictures stand on one line, each name the same gap under its picture */
+static const int8_t AP_BOT[AP_SUN + 1][2] = {{0, 0}, {25, 31}, {22, 26}, {25, 31}, {29, 37}, {30, 38}, {24, 30}, {26, 32}, {30, 38}, {25, 25}, {26, 31}, {25, 31}, {26, 34}, {26, 34}, {18, 20}, {21, 26}, {20, 25}, {30, 38}, {30, 38}, {14, 14}, {24, 24}, {24, 24}, {25, 30}, {25, 30}, {17, 17}, {30, 38}, {30, 38}, {30, 38}, {22, 26}, {24, 30}, {29, 34}, {25, 31}, {26, 26}};
+static int adj_slot(int trk, int i)                      /* Adjust's knob i: the engine's knob it turns (the knobs close
+                                                          * up, the first parameter always on KNOB 1, 2026-12-18; none -1) */
+{
+    const uint8_t *p = proj.trk[trk].par;
+    for (int k = 0; k < 4; k++)
+        if (adj_of(trk, k, p).pic && i-- == 0)
+            return k;
+    return -1;
+}
+static int32_t big_off, big_hh;                  /* (tentative: defined with the big card below) */
+static int big_rows(float y0, float y1)                  /* (a big card's pass: these rows in it) */
+{
+    return y1 >= (float)big_off && y0 < (float)(big_off + big_hh);
+}
 static void draw_adjust(void)
 {
     const int trk = sel_trk();
     const uint8_t *p = par_now(trk);
     const char *nm = tc(snd_name(trk));
+    const int ed = trk < NTRK && (snd_edited >> trk & 1u);
     adj_t a[4];
-    int nv = 0;
-    uint32_t h = hash_u(2166136261u, 0xAD1u ^ (uint32_t)trk << 8 ^ (uint32_t)p[TP_ENGINE] << 12);
+    int sl[4], nv = 0;
+    uint32_t h = hash_u(2166136261u, 0xAD1u ^ (uint32_t)trk << 8 ^ (uint32_t)p[TP_ENGINE] << 12 ^ (uint32_t)ed << 20);
     for (int k = 0; k < 4; k++) {
-        a[k] = adj_of(trk, k, p);
-        nv += a[k].pic != 0;
+        const adj_t q = adj_of(trk, k, p);
+        if (q.pic)
+            a[nv] = q, sl[nv++] = k;
         h = hash_u(h, p[TP_E1 + k]);
     }
     h = hash_s(h, nm);
@@ -8617,33 +8885,55 @@ static void draw_adjust(void)
         return;
     for (int pass = 0; pass < 2; pass++) {
         big_pass_begin(pass);
-        {
-            const felucca_font_t *f = fit_big(nm, 224);
-            text_c(120, f == &FONT_31 ? 8 : 12, f, nm, K_TEXT);
+        {                                            /* the name; "edited" beside it as on Combination (2026-12-18) */
+            const int32_t ew = ed ? text_w(&FONT_23, "edited") + 8 : 0;
+            const felucca_font_t *f = fit_big(nm, 224 - ew);
+            const int32_t w = text_w(f, nm), x = 120 - (w + ew) / 2, y = f == &FONT_31 ? 8 : 12;
+            cv_text(x, y, f, nm, K_TEXT);
+            if (ed)
+                cv_text(x + w + 8, cap_y(y, f->h, &FONT_23) + (f == &FONT_31 ? 2 : 0), &FONT_23, "edited", K_DIM);
         }
-        if (nv) {
-            const float cw = 232.0f / (float)nv, pw = cw - 10.0f > 96.0f ? 96.0f : cw - 10.0f;
-            const felucca_font_t *lf = &FONT_23;
-            for (int k = 0; k < 4; k++)                  /* (one face for the names: the longest's, 23 at most) */
-                if (a[k].nm && a[k].pic != AP_INSTR) {
-                    const felucca_font_t *g = fit_big(a[k].nm, (int32_t)cw - 6);
-                    if (g->h < lf->h)
-                        lf = g;
-                }
-            for (int k = 0, i = 0; k < 4; k++) {
-                if (!a[k].pic)
-                    continue;
+        if (nv) {                                    /* (the names as large as they go, one face for all: in a row,
+                                                      * or staggered in two rows with the pictures smaller, when that
+                                                      * lets them be larger; each name the same distance under its
+                                                      * picture, 2026-12-18) */
+            const float cw = 232.0f / (float)nv, pw1 = cw - 10.0f > 96.0f ? 96.0f : cw - 10.0f,
+                        pw2 = cw * 0.62f > 96.0f ? 96.0f : cw * 0.62f;
+            const felucca_font_t *f1 = nv <= 2 ? &FONT_31 : &FONT_23, *f2 = f1;
+            const char *lab[4];
+            int stag;
+            for (int i = 0; i < nv; i++) {
+                const int par = tp_page_param(P_ENGINE, sl[i], trk);
+                const tp_info_t *in = tp_info_par(par, p);
+                lab[i] = a[i].pic == AP_INSTR && in && in->names ? tc(in->names[p[par] % 3]) : a[i].nm;
                 {
-                    const int par = tp_page_param(P_ENGINE, k, trk);
-                    const tp_info_t *in = tp_info_par(par, p);
-                    const int lo = in ? in->lo : 0, hi = in ? in->hi : 127, raw = p[par];
-                    const float v = hi > lo ? (float)((raw < lo ? lo : raw > hi ? hi : raw) - lo) / (float)(hi - lo) : 0.0f;
-                    const float cx = 4.0f + cw * ((float)i + 0.5f);
-                    ap_draw(a[k].pic, cx, 94.0f, pw, 76.0f, v, raw, KNOB_C[k]);
-                    text_c((int32_t)cx, cap_y(144, 18, lf), lf, a[k].pic == AP_INSTR && in && in->names ? tc(in->names[raw % 3]) :
-                           a[k].nm, KNOB_C[k]);
+                    const felucca_font_t *g = fit_big(lab[i], (int32_t)cw - 4),
+                                         *g2 = fit_big(lab[i], (int32_t)(2.0f * cw - pw2) - 6);   /* (clear of the
+                                                      * neighbours' pictures) */
+                    if (g->h < f1->h) f1 = g;
+                    if (g2->h < f2->h) f2 = g2;
                 }
-                i++;
+            }
+            stag = nv > 1 && f2->h > f1->h;
+            for (int i = 0; i < nv; i++) {
+                const int par = tp_page_param(P_ENGINE, sl[i], trk);
+                const tp_info_t *in = tp_info_par(par, p);
+                const int lo = in ? in->lo : 0, hi = in ? in->hi : 127, raw = p[par];
+                const float v = hi > lo ? (float)((raw < lo ? lo : raw > hi ? hi : raw) - lo) / (float)(hi - lo) : 0.0f;
+                const float cx = 4.0f + cw * ((float)i + 0.5f);
+                const felucca_font_t *lf = stag ? f2 : f1;
+                const float ph = stag ? 60.0f : 76.0f, base = stag ? (i % 2 ? 130.0f : 106.0f) : 130.0f,
+                            cy = base - (float)AP_BOT[a[i].pic][stag ? 0 : 1];   /* (its ink's bottom on the line) */
+                const int32_t ly = (int32_t)base + 6;    /* (the same gap under every picture) */
+                if (big_rows(cy - ph * 0.5f - 8.0f, cy + ph * 0.5f + 8.0f))   /* (the pictures only in the pass they
+                                                      * lie in: Glass Keys' curves drawn twice were slow, 2026-12-18) */
+                    ap_draw(a[i].pic, cx, cy, stag ? pw2 : pw1, ph, v, raw, KNOB_C[i]);
+                {
+                    int32_t lx = (int32_t)cx, lw = text_w(lf, lab[i]);
+                    if (lx - lw / 2 < 6) lx = 6 + lw / 2;          /* (a wide name kept on the card) */
+                    if (lx + lw / 2 > 234) lx = 234 - lw / 2;
+                    text_c(lx, cap_y(ly, 24, lf), lf, lab[i], KNOB_C[i]);
+                }
             }
         }
         big_pass_end();
@@ -8782,22 +9072,32 @@ static void bent_key(int32_t x, int32_t y, int32_t w, int32_t h, float bend, uin
      * however far it bends) */
     const float y2 = (float)y + (float)h * 0.45f, hb = (float)(y + h) - y2;
     for (int32_t j = y; j < y + h; j++) {
-        float ls[4], lmin = 1e9f, lmax = -1e9f;
+        float ls[4], ws[4], lmin = 1e9f, lmax = -1e9f, rmin = 1e9f, rmax = -1e9f;
         for (int s = 0; s < 4; s++) {
             float yy = (float)j + ((float)s + 0.5f) * 0.25f, u = yy < y2 ? 0.0f : (yy - y2) / hb;
+            const float R = 3.0f, dy = (float)(y + h) - yy;   /* (the foot's corners rounded a little, the user
+                                                      * 2026-12-18) */
+            float in = 0.0f;
+            if (dy < R) {
+                const float q = R - dy;
+                in = R - fm_sqrtf(R * R - q * q);
+            }
             u = u > 1.0f ? 1.0f : u;
-            ls[s] = (float)x + bend * u * u * (3.0f - 2.0f * u) * 0.5f + bend * u * u * 0.5f;
+            ls[s] = (float)x + bend * u * u * (3.0f - 2.0f * u) * 0.5f + bend * u * u * 0.5f + in;
+            ws[s] = (float)w - 2.0f * in;
             lmin = ls[s] < lmin ? ls[s] : lmin;
             lmax = ls[s] > lmax ? ls[s] : lmax;
+            rmin = ls[s] + ws[s] < rmin ? ls[s] + ws[s] : rmin;
+            rmax = ls[s] + ws[s] > rmax ? ls[s] + ws[s] : rmax;
         }
         {
-            int32_t i0 = f_floor(lmin), i1 = f_floor(lmax) + 1, j0 = f_floor(lmin + (float)w), j1 = f_floor(lmax + (float)w) + 1;
+            int32_t i0 = f_floor(lmin), i1 = f_floor(lmax) + 1, j0 = f_floor(rmin), j1 = f_floor(rmax) + 1;
             if (j0 - i1 > 0)
                 cv_rect(i1, j, j0 - i1, 1, c);       /* (the middle: whole) */
             for (int32_t px = i0; px < i1 + 1 && px < j0 + 2; px++) {   /* the left edge */
                 float cov = 0.0f;
                 for (int s = 0; s < 4; s++) {
-                    float a = ls[s] > (float)px ? ls[s] : (float)px, b = ls[s] + (float)w < (float)(px + 1) ? ls[s] + (float)w : (float)(px + 1);
+                    float a = ls[s] > (float)px ? ls[s] : (float)px, b = ls[s] + ws[s] < (float)(px + 1) ? ls[s] + ws[s] : (float)(px + 1);
                     cov += b > a ? b - a : 0.0f;
                 }
                 if (px < i1 || j0 - i1 <= 0)
@@ -8806,7 +9106,7 @@ static void bent_key(int32_t x, int32_t y, int32_t w, int32_t h, float bend, uin
             for (int32_t px = j0 > i1 ? j0 : i1 + 1; px < j1; px++) {   /* the right edge */
                 float cov = 0.0f;
                 for (int s = 0; s < 4; s++) {
-                    float a = ls[s] > (float)px ? ls[s] : (float)px, b = ls[s] + (float)w < (float)(px + 1) ? ls[s] + (float)w : (float)(px + 1);
+                    float a = ls[s] > (float)px ? ls[s] : (float)px, b = ls[s] + ws[s] < (float)(px + 1) ? ls[s] + ws[s] : (float)(px + 1);
                     cov += b > a ? b - a : 0.0f;
                 }
                 cv_blend(px, j, c, (uint32_t)(cov * 64.0f));
@@ -8958,7 +9258,7 @@ static void draw_tune(void)
             i %= 5;
             {
             int32_t x = x0 + (BAT[i] + 1) * ww - bw / 2;
-            uint16_t fill = n == sel ? SEL_C : SKEUO ? RGB(84, 64, 46) : K_LINE;   /* (allegro:
+            uint16_t fill = n == sel ? SEL_C : SKEUO ? RGB(84, 64, 46) : K_LINE;   /* (teyp:
                                                           * on paper the black keys dark) */
             float bd = (float)c / (float)TUNE_CENTS * (float)bw * TUNE_BEND;
             bent_key(x - 1, top, bw + 2, bh + 1, bd, K_BG);
@@ -9206,9 +9506,8 @@ static void draw_debug(void)
 static uint32_t status_peak;                          /* the highest peak shown since the screen reader said it (ui.c) */
 static void draw_status(void)
 {
-    char t[64], *e;
-    const uint32_t cpu = plat_cpu_pct(), peak = plat_cpu_peak_pct();
-    const int hc = (proj.rsv[3] & HARDCORE) != 0, lv = bright_level(), vo = eng_voices < eng_voices_max ? eng_voices : eng_voices_max;
+    const uint32_t peak = plat_cpu_peak_pct();
+    const int hc = (proj.rsv[3] & HARDCORE) != 0, lv = bright_level();
 #if FM1B_USB_HOST
     const int usb = usb_want >= 0 ? 1 + usb_want : plat_usb_host_state() ? 2 : 1, nc = 3;   /* (the pick at once,
                                                       * as Preset's; the port follows a moment later, 2026-12-13) */
@@ -9217,24 +9516,15 @@ static void draw_status(void)
 #endif
     if (peak > status_peak)
         status_peak = peak;
-    uint32_t h = hash_u(2166136261u, 0x57A01u | cpu / 5u << 4 | (peak / 5u) << 12 | (uint32_t)vo << 20 | (uint32_t)eng_voices_max << 26);
+    uint32_t h = hash_u(2166136261u, 0x57A01u);   /* (no load line: the page still between turns, 2026-12-18) */
     const float hp = hc_pulse();
     h = hash_u(h, (uint32_t)hc | (uint32_t)lv << 1 | (uint32_t)usb << 5 | (uint32_t)d909_res_ok() << 7 | (uint32_t)MAIN_H << 8);
-    h = hash_u(h, (uint32_t)hc_fill | (uint32_t)(hp * 64.0f) << 8);
+    h = hash_u(h, (uint32_t)hc_fill | (uint32_t)(hp * 64.0f) << 8 | (uint32_t)midi_out_on << 30);
     if (!big_begin(h))
         return;
-    e = s_cat(t, "audio ");                          /* (the load, small: what the old page told) */
-    e = num_s(cpu, e);
-    e = s_cat(e, "%, peak ");
-    e = num_s(peak, e);
-    e = s_cat(e, "%, voices ");
-    e = num_s((uint32_t)vo, e);
-    e = s_cat(e, " of ");
-    e = num_s((uint32_t)eng_voices_max, e);
     /* (no "909 cymbals missing": no factory samples asked for, 2026-12-18) */
     for (int pass = 0; pass < 2; pass++) {
         big_pass_begin(pass);
-        text_c(120, 6, &FONT_12, t, K_DIM);
         for (int q = 0; q < nc; q++) {
             const int32_t cx = nc == 3 ? (q == 0 ? 44 : 40 + q * 74) : q ? 172 : 68;   /* ("hardcore" clear of the edge) */   /* (a little left: room for the USB list's frame, 2026-12-13) */
             const uint16_t c = KNOB_C[q];
@@ -9259,6 +9549,13 @@ static void draw_status(void)
                 s_cat(num_s((uint32_t)bright_pct(), v), "%");
             } else {
                 pic_usb((float)cx, 62.0f, c);
+                {                                    /* MIDI OUT (KNOB 4, 2026-12-18): an arrow out of the plug, lit when on */
+                    const uint16_t oc = midi_out_on ? KNOB_C[3] : c565_mix(K_BG, KNOB_C[3], 90);
+                    const float ay = 52.0f, hd[6] = {(float)cx + 44.0f, ay, (float)cx + 34.0f, ay - 7.0f, (float)cx + 34.0f, ay + 7.0f};
+                    cv_linef((float)cx + 17.0f, ay, (float)cx + 36.0f, ay, oc, 3.0f);
+                    cv_poly(hd, 3, oc);
+                    text_c(cx + 30, 64, &FONT_15, "out", oc);
+                }
                 s_cat(v, usb == 2 ? "MIDI" : "computer");
             }
             if (q == 0)                              /* (HARDCORE: its name alone, a face larger, faint when off;
@@ -9293,7 +9590,7 @@ static void ink_follow(void)                         /* another track: its ink, 
     int trk = sel_trk();
     const bands_t *b = &BANDS[!loom_type(large_type()) ? (lst.open || ui.card ? 0 : seq_tools() || pfx_mode() ? 4
                                                           : fx_delay_page(ui.page) || filter_card(ui.page) || kit_filter_card(ui.page) || env_card(ui.page) ||
-                                                            pitch_card(ui.page) || play_card(ui.page) || adjust_card(ui.page) || ui.page == P_MASTER3 ? 5   /* (a delay, the
+                                                            pitch_card(ui.page) || play_card(ui.page) || adjust_card(ui.page) || ukit_card(ui.page) || ui.page == P_MASTER3 ? 5   /* (a delay, the
                                                       * Filter: one card, 2026-11-16/18) */
                                                           : ui.page == P_SAVE || ask_gauge_on() || ui.page == P_CHORDS || ui.page == P_SCALE ||
                                                             ui.page == P_STEP || ui.page == P_CHAIN ||
@@ -9315,8 +9612,8 @@ static void ink_follow(void)                         /* another track: its ink, 
     theme = THEME_OF_PROJ();
     for (int k = 0; k < 4; k++)                      /* (their shadow: gfx_thetapesuite.c loom_fx) */
         loom_ink[k] = KNOB_C[k];
-    skeuo_on = theme == &THEMES[THEME_ALLEGRO];
-    cv_grain(SKEUO ? K_BG : 0);                      /* (allegro: the background's walnut grain) */
+    skeuo_on = theme == &THEMES[THEME_TEYP];
+    cv_grain(SKEUO ? K_BG : 0);                      /* (teyp: the background's walnut grain) */
     if (k_th == theme && k_now == trk_ink(trk) && band == b)
         return;
     if (k_th != theme || band != b) {                /* another theme or layout: the gaps between the bands filled (only
@@ -9695,7 +9992,7 @@ static void big_pass_begin(int pass)
     big_hh = hh;
     big_any = 0;
     ga_seam = 1;
-    cv_begin(240, (uint32_t)hh, SKEUO ? THEMES[THEME_ALLEGRO].bg : K_BG);
+    cv_begin(240, (uint32_t)hh, SKEUO ? THEMES[THEME_TEYP].bg : K_BG);
     cv_oy = -big_off;
     cv_y0 = 0;
     cv_y1 = hh;
@@ -9849,7 +10146,8 @@ static void draw_bend(void)
         {                                            /* at the foot: the two keys, what they do by them (the user's
                                                       * words, 2026-12-18) */
             static const char *const L2 = "Press 2x: Change Octave";   /* (the user's words, 2026-12-18) */
-            const int32_t bw = 36, bh = 29, by = MAIN_H - 9 - bh, tx = 6 + 2 * bw + 5 + 7, tw = 231 - tx;
+            const int32_t bw = 34, bh = 29, by = MAIN_H - 9 - bh, tx = 6 + 2 * bw + 4 + 5, tw = 233 - tx;   /* (the text a size
+                                                      * larger: the keys 2 px narrower, closer, 2026-12-18) */
             const felucca_font_t *f = fit_big(L2, tw);   /* (as large as fits; "Pitch Bend" over "Change Octave") */
             if (text_w(f, "Press 2x: ") + text_w(f, "Pitch Bend") > tw)
                 f = fit_big("Press 2x: Pitch Bend", tw);
@@ -9857,7 +10155,7 @@ static void draw_bend(void)
             cv_rect(6, by - 7, 228, 2, c565_mix(K_BG, K_DIM, 160));   /* (the keys apart from the bend: a line, as
                                                       * Master LFO's, the user 2026-12-18) */
             key_cap(6, by, bw, bh, "OCT-");
-            key_cap(6 + bw + 5, by, bw, bh, "OCT+");
+            key_cap(6 + bw + 4, by, bw, bh, "OCT+");
             cv_text(tx, ty, f, "Hold:", K_TEXT);     /* ("Pitch Bend" right over "Change Octave", the user 2026-12-18) */
             cv_text(tx + text_w(f, "Press 2x: "), ty, f, "Pitch Bend", K_TEXT);
             cv_text(tx, ty + f->h + gap, f, L2, K_TEXT);
@@ -11382,7 +11680,7 @@ static void draw_page(void)
         draw_list();
         return;
     }
-    const theme_t *keep_th = theme;                  /* (allegro: the main band drawn in the paper palette) */
+    const theme_t *keep_th = theme;                  /* (teyp: the main band drawn in the paper palette) */
     uint16_t keep_now = k_now, keep_tint = k_tint, keep_mid = k_mid;
     if (SKEUO) {
         theme = &PAPER_TH;
@@ -11424,6 +11722,8 @@ static void draw_page(void)
             draw_engine();
         else if (is_drum(trk) && ui.page == P_PLAY)
             draw_kit_adjust_card(trk);               /* (2026-12-02) */
+        else if (ukit_card(ui.page))
+            draw_ukit_card(trk);                     /* (a sample kit's Kit, Sample Parameters: cards, 2026-12-18) */
         else if (ui.page == P_ENGINE || ui.page == P_SOUND || (is_drum(trk) && (ui.page == P_PLAY || ui.page == P_SUB)) ||
                  (ui.page == P_SUB && ukit_of(trk) >= 0))   /* (a user kit's Kit page: its keys) */
             draw_engine();

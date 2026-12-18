@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Charles Vestal
-"""Allegro Suite's user sample bank: WAV files into the FM-1's flash over USB-MIDI, beside the factory samples.
+"""The Teyp Suite's user sample bank: WAV files into the FM-1's flash over USB-MIDI, beside the factory samples.
 
   thetapesuite_samples.py info                          what the bank holds now
   thetapesuite_samples.py load [--rate R] SPEC ...      replace the bank with these (up to 32), and the factory set
   thetapesuite_samples.py erase [--all]                 empty the bank: the factory set left in it (--all: that too)
-  thetapesuite_samples.py factory [--make-room]         Allegro Suite's sounds added after the samples there (the installer's step);
+  thetapesuite_samples.py factory [--make-room]         The Teyp Suite's sounds added after the samples there (the installer's step);
                                                 --make-room: if they do not fit, your samples made smaller to fit
   thetapesuite_samples.py build [--rate R] OUT.bin SPEC ...   no device: the bank's image into OUT.bin
                                                 (the host simulator loads it: "samples OUT.bin")
@@ -274,7 +274,7 @@ def frames(image):
 
 
 class Link:
-    """the FM-1 running Allegro Suite over USB-MIDI (its ports found by fm1-base's tools/fm1_remote.py), asked in the
+    """the FM-1 running The Teyp Suite over USB-MIDI (its ports found by fm1-base's tools/fm1_remote.py), asked in the
     samples protocol (app/samples.c): req sends a command and waits for its answer"""
     def __init__(self):
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "base" / "tools"))
@@ -282,7 +282,7 @@ class Link:
             import fm1_remote
         except ImportError:
             sys.exit("needs mido: pip install mido python-rtmidi")
-        self.dev = fm1_remote.FM1()               # (the first port named FM-1: Allegro Suite's, as USB names it)
+        self.dev = fm1_remote.FM1()               # (the first port named FM-1: The Teyp Suite's, as USB names it)
         self.o, self.i = self.dev.out, self.dev.inp
         for _ in range(3):                         # (a port just opened can miss its first frame: PING until heard)
             try:
@@ -340,7 +340,7 @@ def info(link):
     while True:
         r = link.req(15, [len(out)])
         if r[0] != 2:
-            sys.exit("the FM-1's Allegro Suite is older than this tool: update it")
+            sys.exit("the FM-1's The Teyp Suite is older than this tool: update it")
         size, used, n, k = r[1] | r[2] << 7, r[3] | r[4] << 7, r[5], r[7]
         i = 8
         for _ in range(k):
@@ -367,10 +367,10 @@ def checked(img, what):
     """a bank image (backup, extract, build) cut to its used length; ValueError if it is not one or is damaged.
     A bank with no samples is a header alone, with a count of 0"""
     if len(img) < sio.BANK_HDR:
-        raise ValueError(f"{what}: not a Allegro Suite sample bank (too short)")
+        raise ValueError(f"{what}: not a The Teyp Suite sample bank (too short)")
     magic, ver, n, _, dlen, crc, _ = struct.unpack_from("<IHBBIII", img)
     if magic != sio.BANK_MAGIC or ver not in sio.BANK_VERS:
-        raise ValueError(f"{what}: not a Allegro Suite sample bank (version {sio.BANK_VER})")
+        raise ValueError(f"{what}: not a The Teyp Suite sample bank (version {sio.BANK_VER})")
     if n > sio.NENT or dlen > sio.BANK_MAX_DATA or len(img) < sio.BANK_HDR + dlen:
         raise ValueError(f"{what}: cut short or damaged")
     if zlib.crc32(img[sio.BANK_HDR:sio.BANK_HDR + dlen]) & 0xFFFFFFFF != crc:
@@ -400,12 +400,12 @@ def empty_bank():
 
 
 def listing(img):
-    """a bank image's samples, a line each: the user slots, then Allegro Suite's sounds (the factory set's entries)"""
+    """a bank image's samples, a line each: the user slots, then The Teyp Suite's sounds (the factory set's entries)"""
     names = names_of(img)
     fset = [k for k in range(len(names)) if img[sio.ENT0 + k * sio.ENT + 33] & sio.E_FACTORY]
     own = [nm for k, nm in enumerate(names) if k not in fset]
     return ("".join(f"\n  user {k + 1:2}: {nm}" for k, nm in enumerate(own)) +
-            (f"\n  Allegro Suite's: {', '.join(names[k] for k in fset)}" if fset else ""))
+            (f"\n  The Teyp Suite's: {', '.join(names[k] for k in fset)}" if fset else ""))
 
 
 def names_of(img):
@@ -542,7 +542,7 @@ def main():
         have = {t[0] for t in sio.stored_of(img) if t[6] & sio.E_FACTORY} if img[6] else set()
         import gen_samples
         if {t[0] for t in gen_samples.factory_set()} <= have:
-            print("Allegro Suite's sounds are in the bank already")
+            print("The Teyp Suite's sounds are in the bank already")
             return
         path = Path("build") / "factory_before.bin"
         path.parent.mkdir(exist_ok=True)
@@ -550,7 +550,7 @@ def main():
         try:
             new = build([f"bank:{path}"] if own else [], factory=True, room=ROOM)
         except ValueError as e:
-            sys.exit(f"cannot add Allegro Suite's sounds: {e}" + ("" if ROOM else "\n  --make-room: your samples made smaller to fit "
+            sys.exit(f"cannot add The Teyp Suite's sounds: {e}" + ("" if ROOM else "\n  --make-room: your samples made smaller to fit "
                                                              "(their highs above the rate's half go; back up first)"))
         sys.exit(0 if upload(link, new) else 1)
     if cmd == "backup":
@@ -569,14 +569,14 @@ def main():
     hdr = read_bank(link, 0, sio.ENT0 + n * sio.ENT) if n else b""   # (each entry's flags: the factory set's)
     fset = [k for k in range(n) if hdr[sio.ENT0 + k * sio.ENT + 33] & sio.E_FACTORY]
     own = [s for k, s in enumerate(smp) if k not in fset]
-    print(f"user bank: {len(own)} samples" + (f" and Allegro Suite's sounds ({len(fset)})" if fset else "") +
+    print(f"user bank: {len(own)} samples" + (f" and The Teyp Suite's sounds ({len(fset)})" if fset else "") +
           f", {used} of {size} KB" +
           "".join(f"\n  user {k + 1:2}: {nm:11}  {rt} Hz  {ns / max(1, rt):.2f} s" for k, (nm, rt, ns) in enumerate(own)) +
-          (f"\n  Allegro Suite's: {', '.join(smp[k][0] for k in fset)}" if fset else ""))
+          (f"\n  The Teyp Suite's: {', '.join(smp[k][0] for k in fset)}" if fset else ""))
 
 
 if __name__ == "__main__":
     try:
         main()
     except TimeoutError as e:
-        sys.exit(f"{e}: is Allegro Suite running, and no other app using its MIDI port?")
+        sys.exit(f"{e}: is The Teyp Suite running, and no other app using its MIDI port?")

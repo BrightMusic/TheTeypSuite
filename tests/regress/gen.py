@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Allegro Suite's before/after regression set (2026-11-20): 200 host scenarios, each a seeded mix of themed blocks
+"""The Teyp Suite's before/after regression set (2026-11-20): 200 host scenarios, each a seeded mix of themed blocks
 (pages, knobs, notes, the tape, recording, the sampler, the mixer, the master, the metronome, chords, tuning, tools,
 saving), with checkpoints that print the state (expect ... >-99999 prints the value) and screenshots. Run them before
 and after a change with run.sh and compare the two runs with cmp.py: the same logs and the same pictures mean the

@@ -1,10 +1,10 @@
-# Allegro Suite manual
+# The Teyp Suite manual
 
 > **This build has a tape instead of patterns** ([TAPE.md](TAPE.md)): the chapters on Steps, tricks, locks, Weave,
 > scenes, the song, the conductor and the throws no longer apply. Sounds, players, effects, the mixer, MIDI and
 > saving work as written here.
 
-Allegro Suite turns your M-VAVE FM-1 into a pocket groovebox: eight threads of sound on a 64-step loom.
+The Teyp Suite turns your M-VAVE FM-1 into a pocket groovebox: eight threads of sound on a 64-step loom.
 
 Each track can play one of seven synths, a sample, a chopped-up break, a drum kit, or another synth over MIDI.
 Write patterns of up to 64 steps, then give any step a trick, or lock a knob to its own value there. Use the
@@ -13,10 +13,10 @@ plays. Weave two patterns into a third: bar by bar, step by step, or with one's 
 it all with two send effects (the reverb's modes include the PlayStation's own reverbs) and a master section, and
 arrange it into a song of up to thirty-two scenes.
 
-Allegro Suite is made for one way of working. Write a short pattern, add a few tricks and weave it with another. Let the
+The Teyp Suite is made for one way of working. Write a short pattern, add a few tricks and weave it with another. Let the
 conductor play a progression, and season it with throws while it plays. Then put your scenes in order.
 
-To see it played first, watch the [LOOM-8 video](https://www.youtube.com/watch?v=d84QXnfulRE).
+To see it played first, watch the [the original firmware video](https://www.youtube.com/watch?v=d84QXnfulRE).
 
 - [Quick start](#quick-start)
 - [Cheat sheet](#cheat-sheet)
@@ -43,7 +43,7 @@ keys 1 to 11.
 
    <img src="img/screen-beat-playing.png" width="240" alt="Steps on T1 kit, playing: kick on 1, 5, 9 and 13, snare on 5 and 13, hats between; a tick for every sound on a step, the playhead lit" title="The beat playing">
 2. **A bass line.** Turn **ALGORITHM** to T2, the bass. Hold **SEQ** and play a low note. While you hold **SEQ**,
-   the keys play like a keyboard, and Allegro Suite remembers the note you played. Let go and press white keys 1, 4, 7
+   the keys play like a keyboard, and The Teyp Suite remembers the note you played. Let go and press white keys 1, 4, 7
    and 11 to put it on those steps. Hold **SEQ** again, play another note, let go and press white key 14. Or tap
    **REC** and play the notes one after another, and each one lands on the next step. Press **EDIT** and turn
    **KNOB 1** while it plays to hear the shape change.
@@ -112,7 +112,7 @@ second.
 - **Song**: a chain of scenes, each played for a number of bars.
 - **Engine**: the way a track makes its sound. There are eight synths (knit, rayon, jacquard, bellows, cane, voile,
   acid and fm6), two sample engines (sample and slice) and the kit, a drum synth.
-- **Preset**: a sound to load. 117 come with Allegro Suite, from seven to twenty-four for each engine, and 16 are your own.
+- **Preset**: a sound to load. 117 come with The Teyp Suite, from seven to twenty-four for each engine, and 16 are your own.
 - **Player**: what the keys do on a track: arp, strum, hold or random.
 - **Conductor**: an aux track that sets the key, scale and chords for the other tracks. It plays its own chords,
   or takes them from a track's notes.
@@ -188,7 +188,7 @@ Count the white keys 1 to 16 from the left, and the black keys 1 to 11. "Hold **
 | let a track lead the chords | On COND, press **EDIT** and turn **SELECT** to Follow. Press the track's black key, and its notes set the chord for the others. A chord part or a bass line works well. Press the same key again to turn it off. <!-- hint: press EDIT; turn SELECT; black 3 --> |
 | harmonize a track to the chords | Give the conductor some chords: play them on COND's keys, or let a track lead from its Follow page. Then go to the track you want to harmonize, press **SEL** and set FOLLOWS CONDUCTOR to harmony. Each of its notes snaps to the nearest note of the conductor's chord. With **ch. deg**, each note's place in the scale picks a chord note instead. <!-- hint: press EDIT; press SEL; turn ALGORITHM --> |
 | get new sounds for the band | Press **HOME**, press **SEL** and pick RANDOMIZE PRESETS: T2 to T8 each get a random preset for their part. Press **SEL** for yes. |
-| save | Allegro Suite saves by itself 1.5 s after a change, when it is stopped and quiet. **SAVE** saves at once and opens the Songs page: **KNOB 1** picks load, save to, new song, random presets or all notes off, **KNOB 2** the song, **SEL** does it. Hold **SAVE** and press white key 1 to 3 to save to that slot. <!-- hint: press SAVE --> |
+| save | The Teyp Suite saves by itself 1.5 s after a change, when it is stopped and quiet. **SAVE** saves at once and opens the Songs page: **KNOB 1** picks load, save to, new song, random presets or all notes off, **KNOB 2** the song, **SEL** does it. Hold **SAVE** and press white key 1 to 3 to save to that slot. <!-- hint: press SAVE --> |
 | keep a sound | On a sound page, hold **SAVE** and press a white key. The sound becomes that user preset. <!-- hint: hold SAVE; white 1 --> |
 | load a project | Press **HOME** and press **SEL**. On LOAD PROJECT, turn **ALGORITHM** to pick the slot, then press **SEL**. NEW PROJECT starts an empty project in a free slot, with its sounds picked at random (new ones, as RANDOMIZE PRESETS gives). <!-- hint: press HOME, SEL; turn ALGORITHM --> |
 | listen on Bluetooth headphones | Put them in pairing mode. Press **GLO**, turn **SELECT** to Setup and press **SEL**. Turn **SELECT** to AUDIO DEVICE and press **SEL**. Turn **SELECT** to the headphones and press **SEL**. |
@@ -199,8 +199,8 @@ Count the white keys 1 to 16 from the left, and the black keys 1 to 11. "Hold **
 | --- | --- |
 | **PLAY** | Starts and stops. Every track starts from step 1. To start from the bar on screen instead, hold **SEQ** on Steps or Bar and press **PLAY**. If you change a track's scale or length, it stays in time with the others. On the Song page, it plays the song from the selected slot. Hold **REC** and press **PLAY** to record live. |
 | **REC** | While it plays, hold **REC** to record for as long as you hold it. On a sound page, the knobs you turn are recorded too. While stopped, tap it to start step recording. Hold it while stopped (or on Steps) to set up recording with the knobs: click, count-in, quantize and mode. |
-| **SEL** | Opens a list of this page's settings and actions. Hold a step and press it to see the step's notes. When Allegro Suite asks a question, **SEL** means yes. |
-| **HOME** | Opens Arrange. On Arrange, it opens the Song page. Hold it as a shift key for buttons and knobs: undo and redo. When Allegro Suite asks a question, **HOME** means no. |
+| **SEL** | Opens a list of this page's settings and actions. Hold a step and press it to see the step's notes. When The Teyp Suite asks a question, **SEL** means yes. |
+| **HOME** | Opens Arrange. On Arrange, it opens the Song page. Hold it as a shift key for buttons and knobs: undo and redo. When The Teyp Suite asks a question, **HOME** means no. |
 | **SEQ** | Opens Steps; page 2 is Bar. Hold it on Steps and the keys play the track and set what a step writes (**PRESETS** sets the track's sound, and **OCT** moves the whole pattern an octave). Hold it on Bar and black keys 1 to 4 jump to a bar or loop bars. Hold it on Steps or Bar and press **PLAY** to start from the bar on screen. |
 | **EDIT** | Opens Engine. Page 2 is Play and page 3 is Play 2 (the octave). The knit, rayon, acid and fm6 engines have a page 4, Sub, with the engine's second set of knobs. A sample track in a loop mode has its Loop page second. On a drum track, page 2 holds the key's model, random, pan and volume, and page 3 its sends. On the conductor, the pages are its key, the routing and Follow. |
 | **ENV** | Opens Envelope (on a drum track: lag, attack, random, length), then Filter, then the filter's envelope. |
@@ -253,7 +253,7 @@ touching: the held step, the cursor, the knob you turned. Red is used only for r
 
 Short messages cover the header for a moment. An **i** is news, and a **✓** means something is done. An arrow
 means an undo or a redo. A **?** on red is a question, waiting for you to press **SEL** or **HOME**. A **!** means
-Allegro Suite couldn't do something, and the message tells you why.
+The Teyp Suite couldn't do something, and the message tells you why.
 
 <img src="img/screen-card.png" width="240" alt="SEQ held alone for a second: a card explaining the Steps page; let go and nothing changes" title="A help card">
 
@@ -638,7 +638,7 @@ transistor, combo, jazz, gospel, rock, theater, pipe or church. **pedal** adds t
 
 These two engines come from Mutable Instruments' Braids, Émilie Gillet's macro oscillator. Each one is a family of
 Braids models, and **model** picks one. **timbre** and **color** are Braids' own two knobs, and what they do depends
-on the model. The fourth knob is Allegro Suite's own.
+on the model. The fourth knob is The Teyp Suite's own.
 
 **Cane** plays the physical models. These are instruments built from their parts, such as a string, a tube or a bell.
 
@@ -807,7 +807,7 @@ four pages.
 
 **Kits.** On a kit track, **EDIT**'s **SEL** list has **KIT** and **SAVE KIT**. Use KIT to load a whole kit onto the
 track. You get its eleven keys with all their settings, plus the kit's envelope, filter, LFO and character. The
-track's level, pan, player and MIDI OUT stay as they are. Allegro Suite comes with eleven kits, named for fibers and cloth:
+track's level, pan, player and MIDI OUT stay as they are. The Teyp Suite comes with eleven kits, named for fibers and cloth:
 
 - **Loom**: the kit a new project starts with.
 - **Nylon**: the x models throughout.
@@ -825,7 +825,7 @@ The new kits keep the default kit's layout: kick, snare, closed hat, open hat (t
 clap, low and high tom, conga, shaker, string, and fm (a short FM blip). That way a pattern plays the same parts on
 every kit.
 
-SAVE KIT stores the track's kit in one of eight user kits, K1 to K8, named after the track's sound. Allegro Suite asks
+SAVE KIT stores the track's kit in one of eight user kits, K1 to K8, named after the track's sound. The Teyp Suite asks
 before it replaces one. After that, KIT loads your kits just like the others, in any project. User kits are kept
 with the user presets, and a backup includes them too.
 
@@ -865,23 +865,23 @@ from the end back to the start. It plays to the end of the sample, or for as lon
 sample keys can sound at once, and a fifth takes over from the oldest.
 ### Samples
 
-Allegro Suite carries a bank of samples. Sixteen of them are its own. There's a 909 kick, snare, hat and clap, a noise
+The Teyp Suite carries a bank of samples. Sixteen of them are its own. There's a 909 kick, snare, hat and clap, a noise
 sweep, and piano, upright bass, strings, brass, flute and an orchestra hit. There's a vinyl loop, and four breaks
 for the slice engine (classic, heat, choke and ecstasy). After those come thirty-two slots for your own samples,
 user 1 to user 32. The sample model on a drum key and the sample engine on a synth track both play them, and the
 knob shows each one's name.
 
-Allegro Suite's own sounds live in the sample bank, in the FM-1's flash, beside yours. The bank holds 214 KB of sound,
+The Teyp Suite's own sounds live in the sample bank, in the FM-1's flash, beside yours. The bank holds 214 KB of sound,
 about 19 seconds at 22 kHz. The twelve sounds other than the breaks take 86 KB of it. The installer puts them
 there after your samples. (Before 0.8, they were built into the firmware.) They don't use up user slots, so user 1
 to user 32 are all still yours. The sounds keep their own places on the sample knob, so kits, presets and your
 projects can find them.
 
-If your samples leave no room for Allegro Suite's sounds, the installer asks you first. You can make room by storing the
+If your samples leave no room for The Teyp Suite's sounds, the installer asks you first. You can make room by storing the
 samples it names at a lower rate, install without the sounds, or stop. A lower rate loses everything above half
 that rate, and you can't undo it on the FM-1, so keep the original files. Without the sounds, the kits and presets
 that use them are silent, and the picture says "install the sounds: samples page". To add them later, open
-[the samples page](https://charlesvestal.github.io/fm1-loom/samples/), press **Add Allegro Suite's sounds**, then Send.
+[the samples page](https://charlesvestal.github.io/fm1-loom/samples/), press **Add The Teyp Suite's sounds**, then Send.
 You can also run `tools/thetapesuite_samples.py factory`, and add `--make-room` to make room the same way.
 
 Since 0.7, the four breaks aren't in the firmware either. To add them, press **Add the breaks** on the samples
@@ -966,7 +966,7 @@ the waveform are the loop's name and bars, and the slice count or the slice play
 
 <img src="img/screen-slice-engine.png" width="240" alt="Engine on T3 slice: the classic break&#x27;s waveform (1 bar) cut in eight, slice 5 playing; knobs sample classic, slices 8, pitch 0 st, gate 100 %" title="The slice engine">
 
-**Your own samples.** Connect the FM-1, running Allegro Suite, to a computer by USB. Open the Samples page,
+**Your own samples.** Connect the FM-1, running The Teyp Suite, to a computer by USB. Open the Samples page,
 <https://charlesvestal.github.io/fm1-loom/samples/>, in Chrome or Edge, and press Connect to read the samples on
 the FM-1. From there you can:
 
@@ -1021,7 +1021,7 @@ still user 2, whatever is in it now.
 
 ### MIDI
 
-Use the **midi** engine to play an outside synth instead of one of Allegro Suite's own sounds. The track makes no sound
+Use the **midi** engine to play an outside synth instead of one of The Teyp Suite's own sounds. The track makes no sound
 on the FM-1. Its notes from the keys, the steps, the arp and strums go out over USB and Bluetooth on the track's
 own channel: T1 on channel 1, up to T8 on channel 8. They go out whether or not the track's MIDI OUT is on.
 
@@ -1165,7 +1165,7 @@ that is playing.
   change at the next bar.
 - Turn **PRESETS** to cue the next scene for the next bar in the same way.
 - Press an empty scene's key to turn it into a copy of the scene that is playing.
-- Hold a white key for a second to clear that scene. The playing scene keeps going while Allegro Suite asks you to
+- Hold a white key for a second to clear that scene. The playing scene keeps going while The Teyp Suite asks you to
   confirm. Holding an empty scene's key does nothing.
 
 The black keys mute. Keys 1 to 8 mute the tracks, 9 mutes the conductor and 10 mutes the throws. A kit track's
@@ -1314,13 +1314,13 @@ Turn **SELECT** for more pages:
 
 On Setup, the knobs set the lights, the MIDI clock, sending MIDI notes and the theme. The clock is internal, receive
 or send (see MIDI, below). Sending notes is on to start with. The theme is b/w to start with, or tape deck or
-blueprint. The page also shows where the tempo comes from (Allegro Suite, or a MIDI clock coming in), the USB audio level,
+blueprint. The page also shows where the tempo comes from (The Teyp Suite, or a MIDI clock coming in), the USB audio level,
 the autosave, Bluetooth audio and the Bluetooth MIDI device (see Bluetooth, below). The version is on the next page,
 Debug. The **SEL** list on Setup has the FM-1's own settings, in three groups:
 
 - Bluetooth: BT MIDI, MIDI DEVICE, BT AUDIO and AUDIO DEVICE.
 - USB and MIDI: the USB audio level, USB PORT, CLOCK, NOTES, CC IN, CC OUT and SCENES OUT.
-- Allegro Suite: LIGHTS, THEME, AUTOSAVE and LOOP THROWS.
+- The Teyp Suite: LIGHTS, THEME, AUTOSAVE and LOOP THROWS.
 
 All of Setup's settings, the theme too, belong to the FM-1, not the project. Every project you load or start keeps
 them as you left them. On every page, the header shows the scene playing ("S3") before the tempo. You'll find the
@@ -1391,7 +1391,7 @@ gets out of the kick's way while the rest plays on.
 
 ### Bluetooth
 
-Allegro Suite can play through Bluetooth headphones or a Bluetooth speaker, and it can connect to a Bluetooth MIDI keyboard
+The Teyp Suite can play through Bluetooth headphones or a Bluetooth speaker, and it can connect to a Bluetooth MIDI keyboard
 or controller. Setup shows both. **BT audio** says off, the device playing, or what it is doing. **BT MIDI** says
 off, on, or the MIDI device connected. Press **SEL** on Setup and the list opens on BT MIDI. Its Bluetooth rows
 come in two pairs:
@@ -1406,24 +1406,24 @@ come in two pairs:
 - **AUDIO DEVICE** shows the headphones or speaker playing, or "choose". Press **SEL** to choose one.
 
 **Headphones and speakers.** Put the headphones or speaker in pairing mode, then press **SEL** on AUDIO DEVICE. The
-list's first line tells you what to do. It says "looking for devices..." while Allegro Suite looks, "pick a device. SEL
+list's first line tells you what to do. It says "looking for devices..." while The Teyp Suite looks, "pick a device. SEL
 connects" once it has found some, or "none found. In pairing mode?". The devices you've used before come first,
 marked "remembered". The one in use says "playing" or "connecting". After them come the ones it found, marked
-"new". Turn **SELECT** to one and press **SEL** to connect. A new one is paired and remembered, and Allegro Suite remembers
+"new". Turn **SELECT** to one and press **SEL** to connect. A new one is paired and remembered, and The Teyp Suite remembers
 four. While Bluetooth audio plays, the FM-1's own speaker and headphone jack are silent. The sound reaches your ears
 150 to 300 ms after you play, so use it for listening, not for playing in time.
 
 - **LOOK AGAIN** looks for devices again. The sound stops for a moment while it looks, because the radio can't look
   and play at once.
-- **FORGET** forgets a remembered device. Pick it with **ALGORITHM** and press **SEL**. Allegro Suite asks first.
+- **FORGET** forgets a remembered device. Pick it with **ALGORITHM** and press **SEL**. The Teyp Suite asks first.
 
-Allegro Suite keeps both settings over a restart. BT MIDI stays off if you switched it off, and when BT AUDIO is on,
-Allegro Suite connects the device you used last again. A new project, and every project you load, keeps them as they are.
+The Teyp Suite keeps both settings over a restart. BT MIDI stays off if you switched it off, and when BT AUDIO is on,
+The Teyp Suite connects the device you used last again. A new project, and every project you load, keeps them as they are.
 
-**MIDI devices.** Switch the keyboard or controller on, then press **SEL** on MIDI DEVICE. Allegro Suite looks for
+**MIDI devices.** Switch the keyboard or controller on, then press **SEL** on MIDI DEVICE. The Teyp Suite looks for
 Bluetooth MIDI devices while the list is open, and its first line says so. The ones it finds are marked "found".
-Turn **SELECT** to one and press **SEL** to connect. Its notes and CCs play Allegro Suite as a computer's would, and what
-Allegro Suite sends goes to it too. To let it go, press **SEL** on MIDI DEVICE again, then on DISCONNECT. Allegro Suite has one
+Turn **SELECT** to one and press **SEL** to connect. Its notes and CCs play The Teyp Suite as a computer's would, and what
+The Teyp Suite sends goes to it too. To let it go, press **SEL** on MIDI DEVICE again, then on DISCONNECT. The Teyp Suite has one
 Bluetooth MIDI link at a time, so while a computer or a phone is connected to the FM-1, it can't connect to a
 device.
 
@@ -1434,46 +1434,46 @@ In both lists, **SAVE** connects the device picked, as **SEL** does, and **HOME*
 
 ### MIDI
 
-Allegro Suite speaks MIDI over USB and over Bluetooth, and it works the same on both. What comes in from either one plays,
-and what Allegro Suite sends goes out on both.
+The Teyp Suite speaks MIDI over USB and over Bluetooth, and it works the same on both. What comes in from either one plays,
+and what The Teyp Suite sends goes out on both.
 
-**Bluetooth.** While Allegro Suite runs, the FM-1 shows up as a Bluetooth MIDI device, unless BT MIDI is off. It's named
+**Bluetooth.** While The Teyp Suite runs, the FM-1 shows up as a Bluetooth MIDI device, unless BT MIDI is off. It's named
 "FM-1" and four letters and digits of its own ("FM-1 5132"). The name is the same every time, so you can tell two
 FM-1s apart. On a Mac, open Audio MIDI Setup, choose Window, Show MIDI Studio, click the Bluetooth button, and press
 Connect next to your FM-1. On an iPhone or iPad, connect from the app you play with. Most have a Bluetooth MIDI
-button in their MIDI settings. Bluetooth bunches messages together, so Allegro Suite plays a clock that comes over
+button in their MIDI settings. Bluetooth bunches messages together, so The Teyp Suite plays a clock that comes over
 Bluetooth by the times the sender stamped on it. The tempo is as steady as over USB, but about 75 ms late. To line
-Allegro Suite up with your DAW, set the DAW's clock delay (or MIDI sync offset) to send the clock about 75 ms early. Notes
+The Teyp Suite up with your DAW, set the DAW's clock delay (or MIDI sync offset) to send the clock about 75 ms early. Notes
 and CCs play as they arrive.
 
 **Clock.** Setup's **CLOCK** knob decides who keeps time:
 
-- **receive** is the setting to start with. Allegro Suite follows a MIDI clock coming in, with its Start, Continue and
+- **receive** is the setting to start with. The Teyp Suite follows a MIDI clock coming in, with its Start, Continue and
   Stop, and sends no clock. With no clock coming in, it plays at its own tempo. Half a second after a clock stops,
   it goes back to its own tempo.
-- **send** has Allegro Suite keep time and send its clock, with Start, Continue and Stop, over USB and Bluetooth. It
+- **send** has The Teyp Suite keep time and send its clock, with Start, Continue and Stop, over USB and Bluetooth. It
   ignores any clock or Start and Stop coming in.
-- **internal** has Allegro Suite keep time without following or sending a clock.
+- **internal** has The Teyp Suite keep time without following or sending a clock.
 
 A project from 0.7 or older that sent the clock opens on send, and one that didn't opens on internal.
 
 Each track has its own channel. T1 to T8 are on channels 1 to 8, FX I on 9, FX II on 10, and the master and the
 scenes on 11. Notes on channels 12 to 16 play whichever instrument track is selected. If the conductor or the throws
-track is selected, they play the last instrument track you had. Allegro Suite never sends on 12 to 16. Notes on 9 and 10
+track is selected, they play the last instrument track you had. The Teyp Suite never sends on 12 to 16. Notes on 9 and 10
 do nothing.
 
-**USB keyboards and synths.** Allegro Suite can host a USB MIDI keyboard, controller or synth itself, with no computer
+**USB keyboards and synths.** The Teyp Suite can host a USB MIDI keyboard, controller or synth itself, with no computer
 around. Press **GLO**, open Setup's **SEL** list and set USB PORT to **MIDI host**. Then plug the device in through
 a powered USB hub or a powered USB-C adapter, because the FM-1 gives its USB port no power. It takes one device at
-a time, plugged in directly or behind one hub. The device's notes and CCs play Allegro Suite as a computer's would, by
-channel as above. What Allegro Suite sends goes to it: the tracks' MIDI OUT, the midi engine, and the clock on send. That
-means Allegro Suite can play a hardware synth. The header tells you when a device connects, has no MIDI, or is lost. If
+a time, plugged in directly or behind one hub. The device's notes and CCs play The Teyp Suite as a computer's would, by
+channel as above. What The Teyp Suite sends goes to it: the tracks' MIDI OUT, the midi engine, and the clock on send. That
+means The Teyp Suite can play a hardware synth. The header tells you when a device connects, has no MIDI, or is lost. If
 it's lost, the notes it held are let go. The screen freezes for a moment while a device connects, longer behind a
 hub, but the sound plays on. While USB PORT is MIDI host, there's no computer link, so no USB audio, backup, mirror
 or samples page. Bluetooth MIDI works as before. USB PORT goes back to **computer** at every start, so updating
 always works.
 
-You can also record Allegro Suite on a computer over USB, as an audio input with ten channels at 44.1 kHz. Channels 1
+You can also record The Teyp Suite on a computer over USB, as an audio input with ten channels at 44.1 kHz. Channels 1
 and 2 carry the master, as you hear it. Channels 3 to 10 carry tracks 1 to 8, one track each, so you can record
 every track on its own. Each track's channel has the track at its level, before its pan, with its own filter and
 character. The sends' effects and the master's EQ, color, compressor and pump are only on channels 1 and 2. A
@@ -1481,17 +1481,17 @@ muted track's channel is silent. To set the level of all ten, use USB audio on S
 **follows knob**, MASTER sets it. With **full**, the speaker follows MASTER and the recording stays at full level.
 
 The TRS jack is MIDI in. Everything that comes in over USB works from it too, except SysEx: notes, CCs, Program
-Change, and MIDI clock with start and stop. The FM-1 has no MIDI out jack, so Allegro Suite sends only over USB and
+Change, and MIDI clock with start and stop. The FM-1 has no MIDI out jack, so The Teyp Suite sends only over USB and
 Bluetooth.
 
 Each track's **SEL** list on **EDIT** has MIDI OUT. With it on, the track's notes go out on its own channel, as
 long as Setup's NOTES is on too. MIDI OUT is on in a new project. A project from an older version that had a MIDI
 channel number set opens with MIDI OUT on.
 
-Notes that come in play the track, and record, but Allegro Suite doesn't send them back out. It doesn't send the arp or
-strum they start either, so a DAW that sends them back doesn't cause a loop. The keys you play on Allegro Suite and the
+Notes that come in play the track, and record, but The Teyp Suite doesn't send them back out. It doesn't send the arp or
+strum they start either, so a DAW that sends them back doesn't cause a loop. The keys you play on The Teyp Suite and the
 sequencer's notes do go out. A track's arp, strum or hold follows the last key that played it. So if a note from
-your DAW joins an arp you're holding on Allegro Suite, the arp stays off MIDI out until you play a key on Allegro Suite again.
+your DAW joins an arp you're holding on The Teyp Suite, the arp stays off MIDI out until you play a key on The Teyp Suite again.
 
 A CC moves the matching knob or switch, scaled to its range. On channels 12 to 16, it moves the knob or switch of
 the selected instrument track.
@@ -1531,7 +1531,7 @@ after you keep recording on with **REC** and **PLAY**.
 To pick scenes 1 to 32 over MIDI, send Program Change 0 to 31 on channel 11, or notes 36 to 67 (C1 up) on that
 channel. This works like Arrange's white keys, and SCENES SWITCH decides when the change happens.
 
-CC IN, in Setup's **SEL** list (**GLO**), tells Allegro Suite what a controller's knobs send. **absolute** is the setting
+CC IN, in Setup's **SEL** list (**GLO**), tells The Teyp Suite what a controller's knobs send. **absolute** is the setting
 to start with, for pots and faders: a CC's value is where the parameter goes. **endless** is for endless encoders
 that send relative values. On a Launchkey, set its encoders to relative. Each message turns the parameter by its
 amount, in the knob's own steps, so nothing jumps when the FM-1's value and the encoder's disagree. Both of the
@@ -1540,21 +1540,21 @@ CC mutes when you turn up and unmutes when you turn down. Like CC OUT, CC IN bel
 projects.
 
 CC OUT is in Setup's **SEL** list (**GLO**) and is on to start with. With it on, when you turn a mapped knob or
-**SEL** row by hand, Allegro Suite sends its CC on its channel, if the track's MIDI OUT is on. FX and the master always
-send. Allegro Suite never sends back what comes in. It never sends locks, automation, presets or a kit's 91 / 93 either,
+**SEL** row by hand, The Teyp Suite sends its CC on its channel, if the track's MIDI OUT is on. FX and the master always
+send. The Teyp Suite never sends back what comes in. It never sends locks, automation, presets or a kit's 91 / 93 either,
 because each sound's own send is a separate parameter, and it isn't mapped.
 
 SCENES OUT comes after CC OUT in Setup's **SEL** list and is off to start with. With it on, when the scene changes
-on Allegro Suite or when you load a project, Allegro Suite sends that scene's Program Change on channel 11. A scene change that
+on The Teyp Suite or when you load a project, The Teyp Suite sends that scene's Program Change on channel 11. A scene change that
 came in over MIDI isn't sent back.
 ## Saving
 
-When you turn the FM-1 on, Allegro Suite opens the project you saved or loaded last. It saves by itself three seconds
+When you turn the FM-1 on, The Teyp Suite opens the project you saved or loaded last. It saves by itself three seconds
 after your last change, but only once it is stopped and silent, because writing to the flash would cut the sound.
 It saves 1.5 s after the last change. Press **SAVE** to save at once.
 
 To save to another slot, hold **SAVE** and press white key 1 to 3. You can also pick SAVE TO on **HOME**'s **SEL**
-list and turn **ALGORITHM** to the slot. If the slot holds another project, Allegro Suite asks first. NEW PROJECT starts
+list and turn **ALGORITHM** to the slot. If the slot holds another project, The Teyp Suite asks first. NEW PROJECT starts
 in the first empty slot. If all three slots are taken, the new project has none, and it waits for you to use
 SAVE TO before it saves. To save only when you press **SAVE**, press **GLO**, go to Setup and set AUTOSAVE to off
 in its **SEL** list. Every project keeps that choice.
@@ -1575,7 +1575,7 @@ open in older ones.
 **Backup.** You can keep the three projects, the user presets and kits, and your samples on a computer, and put
 them back later. Open <https://charlesvestal.github.io/fm1-loom/backup/> in Chrome or Edge with the FM-1 connected
 by USB. A backup holds the projects as they were last saved, so save anything you want in it first. Putting a
-backup back replaces all three projects and the presets. Allegro Suite asks first on its screen (**SEL** yes, **HOME**
+backup back replaces all three projects and the presets. The Teyp Suite asks first on its screen (**SEL** yes, **HOME**
 no), and only while stopped. Once you say yes, the page sends the samples too. This takes about 20 seconds, and
 the sound stops while they are written. If the backup was made before the page kept samples, your samples stay as
 they are. To do the same from a terminal, run these in the firmware's folder:
@@ -1584,7 +1584,7 @@ they are. To do the same from a terminal, run these in the firmware's folder:
 - samples: `python3 tools/thetapesuite_samples.py backup FILE` and `restore FILE` (its `restore` also takes the backup
   page's file)
 
-**Mirror.** To see Allegro Suite's screen live on a computer, open <https://charlesvestal.github.io/fm1-loom/mirror/> in
+**Mirror.** To see The Teyp Suite's screen live on a computer, open <https://charlesvestal.github.io/fm1-loom/mirror/> in
 Chrome or Edge with the FM-1 connected by USB. Use it for a video, a lesson, or a bigger view. The page
 shows the buttons, keys and knobs too, and you can play them from there. The music always comes first, so on a
 busy screen the picture may skip a frame, but the sound never does. From a terminal,
@@ -1644,13 +1644,13 @@ The aux tracks have their own **EDIT** pages:
 
 ## Screen reader
 
-Connect the FM-1 by USB and open https://charlesvestal.github.io/fm1-reader/ in Chrome or Edge. Allegro Suite then
+Connect the FM-1 by USB and open https://charlesvestal.github.io/fm1-reader/ in Chrome or Edge. The Teyp Suite then
 speaks each page, knob value, step, scene and message as it changes, and reads the whole screen when you ask. The
 words it uses are published with this site, so every version reads its own screen correctly.
 
 ## Credits
 
-Allegro Suite's way of working owes a great deal to teenage engineering's OP-XY. Allegro Suite is not affiliated with teenage
+The Teyp Suite's way of working owes a great deal to teenage engineering's OP-XY. The Teyp Suite is not affiliated with teenage
 engineering. It is built on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (Hügelton Instruments), and it
 borrows Polly's menus and X0X's sequencer discipline.
 
@@ -1659,7 +1659,7 @@ Studio), with portions by Leo Kuroshita (Hügelton Instruments), a restatement o
 (GPL-3.0-or-later) and MSFA (Copyright 2012 Google Inc., Apache-2.0); its 24 voices are Felucca's and Melodee's own.
 Acid is X0X's 303, from Open303 by Robin
 Schmidt (MIT), with jc303's Devilfish ranges by midilab and dm-Rat's RAT drive by Dave Mollen (GPL-3.0). That
-makes Allegro Suite GPL-3.0 as a whole. The plate reverb is after 9W9 by athousanddetails, and its PlayStation modes are
+makes The Teyp Suite GPL-3.0 as a whole. The plate reverb is after 9W9 by athousanddetails, and its PlayStation modes are
 PSXVerb's.
 
 The factory breaks are free loops by u/FCTRYBEATS. The 909 kick, snare and clap are renders of 9W9 by

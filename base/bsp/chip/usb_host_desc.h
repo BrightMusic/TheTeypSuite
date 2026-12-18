@@ -68,6 +68,71 @@ static int uh_parse_midi(const uint8_t *d, uint32_t len, uh_midi_t *m)
     return m->found;
 }
 
+/* The same, a byte at a time (The Teyp Suite, 2026-12-18): a configuration of any length read straight from the
+ * device, only the descriptor at hand kept (its first 9 bytes: all the parse reads). Composite keyboards (audio and
+ * MIDI) have configurations longer than a buffer the RAM allows; cut short, their MIDI interface was never seen. */
+typedef struct {
+    uint8_t b[9];
+    uint8_t len, got, cfg, in_midi, stop;
+} uh_ps_t;
+static void uh_ps_desc(uh_ps_t *p, uh_midi_t *m)
+{
+    const uint8_t *d = p->b;
+    const uint32_t l = p->len;
+    if (d[1] == 2u && l >= 9u) {
+        p->cfg = d[5];
+    } else if (d[1] == 4u && l >= 9u) {
+        if (m->found) {
+            p->stop = 1;                                /* never combine interfaces or alternate settings */
+            return;
+        }
+        m->cfg = p->cfg;
+        m->iface = d[2];
+        m->alt = d[3];
+        p->in_midi = d[5] == 1u && d[6] == 3u && d[7] == 0u;
+    } else if (d[1] == 5u && l >= 7u && p->in_midi) {
+        uint8_t ea = d[2], type = d[3] & 3u;
+        uint16_t mps = (uint16_t)(d[4] | d[5] << 8);
+        if ((ea & 15u) && !(ea & 0x70u) && mps >= 4u && mps <= 64u &&
+            ((type == 2u && (mps == 8u || mps == 16u || mps == 32u || mps == 64u)) || (type == 3u && d[6]))) {
+            if ((ea & 0x80u) && !m->in_ep) {
+                m->found = 1;
+                m->in_ep = ea & 0x0Fu;
+                m->in_type = type;
+                m->in_interval = d[6];
+                m->in_mps = mps;
+            } else if (!(ea & 0x80u) && !m->out_ep) {
+                m->found = 1;
+                m->out_ep = ea & 0x0Fu;
+                m->out_type = type;
+                m->out_interval = d[6];
+                m->out_mps = mps & ~3u;
+            }
+        }
+    }
+}
+static void uh_ps_byte(uh_ps_t *p, uh_midi_t *m, uint8_t x)
+{
+    if (p->stop)
+        return;
+    if (p->got < 9u)
+        p->b[p->got] = x;
+    if (!p->got) {
+        p->len = x;
+        if (x < 2u) {                                   /* (a broken length: the rest is not read) */
+            p->stop = 1;
+            return;
+        }
+        if (x < 9u)
+            for (uint32_t i = 1; i < 9u; i++)
+                p->b[i] = 0;
+    }
+    if (++p->got >= p->len) {
+        uh_ps_desc(p, m);
+        p->got = 0;
+    }
+}
+
 /* A USB-MIDI event packet: cable / CIN, then the MIDI bytes. Channel messages (CIN 8..E whose status matches)
  * and the one-byte clock, start, continue and stop are passed on; SysEx and everything else is not: a
  * controller has no business with the SysEx commands (update, editor) that usb.c's own parser answers. The

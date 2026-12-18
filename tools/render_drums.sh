@@ -31,9 +31,9 @@ from pathlib import Path
 out = Path(sys.argv[1])
 rows = [l.split("\t") for l in (out / "index.txt").read_text().splitlines() if l.strip()]
 facts = sorted((out / "factory").glob("*.wav"))
-page = ["<!doctype html><meta charset=utf-8><title>Allegro Suite drum renders</title>",
+page = ["<!doctype html><meta charset=utf-8><title>The Teyp Suite drum renders</title>",
         "<style>body{font:15px system-ui;margin:24px;max-width:860px}td{padding:4px 8px;vertical-align:middle}"
-        "audio{height:30px}</style><h1>Allegro Suite: per-key envelopes and filters, samples</h1>",
+        "audio{height:30px}</style><h1>The Teyp Suite: per-key envelopes and filters, samples</h1>",
         "<p>Dry from the units (no FX, no master) unless it says so. The factory samples are placeholders, made by "
         "tools/gen_samples.py.</p><table>"]
 for name, peak, what in rows:

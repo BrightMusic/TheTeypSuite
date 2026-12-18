@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
-// Allegro Suite's steps around an install (fm1-base's web/installer.html APP): since 0.8 Allegro Suite's own sounds (the kits'
+// The Teyp Suite's steps around an install (fm1-base's web/installer.html APP): since 0.8 The Teyp Suite's own sounds (the kits'
 // drums, the instruments, the sweep, the vinyl) live in the user sample bank, marked as the factory set's, after the
-// user's samples. Before writing: the bank read from the Allegro Suite running (if one is), and whether the factory set fits
+// user's samples. Before writing: the bank read from The Teyp Suite running (if one is), and whether the factory set fits
 // beside it; if not, asked: the user's samples made smaller to fit (makeRoom), the install without the set, or
 // nothing. After: the set added, the bank sent. tools/make_pages.py inlines app/web/samples/thetapesuite_samples.js before this
 // and wraps both into one expression: ({ before, after }).
@@ -13,11 +13,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function fetchFactory() {
   const r = await fetch(FACTORY_URL);
-  if (!r.ok) throw new Error(`Couldn't fetch Allegro Suite's sounds (HTTP ${r.status}).`);
+  if (!r.ok) throw new Error(`Couldn't fetch The Teyp Suite's sounds (HTTP ${r.status}).`);
   return factoryOf(new Uint8Array(await r.arrayBuffer()));
 }
 
-// the bank's items (kept as stored), or null if it cannot be read (no Allegro Suite running, or one too old to send it)
+// the bank's items (kept as stored), or null if it cannot be read (no The Teyp Suite running, or one too old to send it)
 async function readItems(midi, ui, wait) {
   const link = await findLink(midi, wait);
   if (!link) return null;
@@ -38,21 +38,21 @@ async function decide(ui, kept, factory, r) {
   const own = kept.filter((it) => !isFactory(it));
   const ownBytes = own.reduce((a, it) => a + sampleBytes(it.n), 0);
   const setBytes = factoryMissing(kept, factory).reduce((a, it) => a + sampleBytes(it.n), 0);
-  const intro = `<p>From 0.8, Allegro Suite's own sounds (the kits' drums, the instruments, the sweep and the vinyl:
+  const intro = `<p>From 0.8, The Teyp Suite's own sounds (the kits' drums, the instruments, the sweep and the vinyl:
     ${kb(setBytes)}) live in the sample bank, after your samples. Your samples take ${kb(ownBytes)}, so they
     don't fit beside them as they are.</p>`;
   if (r) {
-    return ui.ask("Make room for Allegro Suite's sounds?", intro +
+    return ui.ask("Make room for The Teyp Suite's sounds?", intro +
       `<p>They fit if ${r.changed.map((n) => `<b>${esc(n)}</b>`).join(", ")} ${r.changed.length > 1 ? "are" : "is"}
       stored at ${r.cap / 1000 | 0} kHz: what is above ${r.cap / 2000 | 0} kHz goes. That can't be undone on the FM-1,
       so keep a backup (or the original files). The rest stays as it is.</p>
-      <p>Without Allegro Suite's sounds, the kits and presets that use them are silent until you add them from the samples
+      <p>Without The Teyp Suite's sounds, the kits and presets that use them are silent until you add them from the samples
       page.</p>`,
       [["room", "Make room"], ["skip", "Install without them"], ["cancel", "Cancel"]]);
   }
-  return ui.ask("Not enough room for Allegro Suite's sounds", intro +
+  return ui.ask("Not enough room for The Teyp Suite's sounds", intro +
     `<p>Even at 11 kHz they don't fit. You can install now and, on the samples page, remove some samples and then add
-    Allegro Suite's sounds. Until then the kits and presets that use them are silent.</p>`,
+    The Teyp Suite's sounds. Until then the kits and presets that use them are silent.</p>`,
     [["skip", "Install without them"], ["cancel", "Cancel"]]);
 }
 
@@ -61,7 +61,7 @@ async function before(midi, ui) {
   try { factory = await fetchFactory(); } catch (e) { ui.log(String(e.message)); return { factory: null }; }
   const kept = await readItems(midi, ui, 800);
   ui.say("");
-  if (kept === null) return { factory, later: true };       // (no Allegro Suite running, or too old: looked at after)
+  if (kept === null) return { factory, later: true };       // (no The Teyp Suite running, or too old: looked at after)
   if (!factoryMissing(kept, factory).length) return { factory, items: null };   // (nothing to add)
   const r = makeRoom(kept, factory);
   if (r && !r.cap) return { factory, items: r.items };
@@ -74,19 +74,19 @@ async function before(midi, ui) {
 async function after(midi, ui, state) {
   if (!state || !state.factory) return;
   if (state.skipped) {
-    ui.say("Allegro Suite is installed. Its own sounds aren't in the sample bank yet: add them from the samples page.");
+    ui.say("The Teyp Suite is installed. Its own sounds aren't in the sample bank yet: add them from the samples page.");
     return;
   }
   let link = null;
-  ui.say("Waiting for Allegro Suite to start…");
+  ui.say("Waiting for The Teyp Suite to start…");
   for (let t = 0; t < 30 && !link; t++) {                   // (it restarts after the install)
     link = await findLink(midi, 800);
     if (!link) await sleep(1000);
   }
-  if (!link) throw new Error("Allegro Suite is installed, but didn't answer for its sounds: add them from the samples page.");
+  if (!link) throw new Error("The Teyp Suite is installed, but didn't answer for its sounds: add them from the samples page.");
   try {
     let items = state.items;
-    if (state.later) {                                       // read now, from the Allegro Suite just installed
+    if (state.later) {                                       // read now, from The Teyp Suite just installed
       link.close();
       link = null;
       const kept = (await readItems(midi, ui, 1500)) || [];
@@ -95,20 +95,20 @@ async function after(midi, ui, state) {
         const r = makeRoom(kept, state.factory);
         let how = r && !r.cap ? "room" : await decide(ui, kept, state.factory, r);
         if (how !== "room") {
-          ui.say("Allegro Suite is installed. Its own sounds aren't in the sample bank yet: add them from the samples page.");
+          ui.say("The Teyp Suite is installed. Its own sounds aren't in the sample bank yet: add them from the samples page.");
           return;
         }
         items = r.items;
       }
       link = await findLink(midi, 1500);
-      if (!link) throw new Error("Allegro Suite stopped answering: add its sounds from the samples page.");
+      if (!link) throw new Error("The Teyp Suite stopped answering: add its sounds from the samples page.");
     }
-    if (!items) { ui.say("Allegro Suite is installed, with its sounds."); return; }
+    if (!items) { ui.say("The Teyp Suite is installed, with its sounds."); return; }
     const img = build(items).img;
-    ui.say("Adding Allegro Suite's sounds to the sample bank…");
+    ui.say("Adding The Teyp Suite's sounds to the sample bank…");
     await sendBank(link, img, (f) => ui.progress(f * 100));
     ui.progress(100);
-    ui.say("Allegro Suite is installed, with its sounds.");
+    ui.say("The Teyp Suite is installed, with its sounds.");
   } finally {
     if (link) link.close();
   }

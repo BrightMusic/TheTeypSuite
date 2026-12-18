@@ -1,4 +1,4 @@
-# a format-21 project (the tape inside the whole pattern store): made by the build before format 22 (Allegro Suite as of
+# a format-21 project (the tape inside the whole pattern store): made by the build before format 22 (The Teyp Suite as of
 # 2026-11-09 18:00), run in its tests/host simulator
 wait 300
 bpm 103

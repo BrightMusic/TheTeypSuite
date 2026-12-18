@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* Allegro Suite's tape tests: the edits (tape.c) on plain data, then the sequencer playing and recording the tape (seq.c's tape
+/* The Teyp Suite's tape tests: the edits (tape.c) on plain data, then the sequencer playing and recording the tape (seq.c's tape
  * part), run as the engine runs it (seq_until_event / seq_advance) into a sink that logs every call with its sample
  * time. Prints "ok name" per test; exits 1 on the first failure. */
 #include <stdio.h>

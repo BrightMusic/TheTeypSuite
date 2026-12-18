@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
-"""Allegro Suite's recorded instruments: cut from the Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE,
+"""The Teyp Suite's recorded instruments: cut from the Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE,
 CC0, github.com/sgossner/VSCO-2-CE) into app/samples/, mono 16-bit at the rate the bank keeps each at, a sustained
 one's loop found (the end where the waveform best matches the start) and crossfaded into the file, stated in its
 'smpl' chunk. tools/gen_samples.py reads them. Run once, by hand; the results are committed.

@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: MPL-2.0
-# Allegro Suite's demo songs, rendered in the host simulator: each tools/demos/<song>.xy played from its song page, as a
+# The Teyp Suite's demo songs, rendered in the host simulator: each tools/demos/<song>.xy played from its song page, as a
 # player would make it on the FM-1 (its own sample bank, its tracks, scenes, song, locks and throws), to a WAV, then
 # AAC (.m4a). For private listening: the banks hold classic breaks and must never be committed, published or put on
 # a site (they are made under build/demos/, git-ignored; the m4a files go to OUT). The mixdown is the simulator's

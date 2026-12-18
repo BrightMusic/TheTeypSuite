@@ -1,18 +1,18 @@
 # The Teyp Suite licensing
 
 The Teyp Suite is a modified version of LOOM-8 by Charles Vestal (<https://github.com/charlesvestal/fm1-loom>): the
-sequencer is replaced by a five-track tape (`app/seq/tape.c`, `docs/TAPE.md`). Everything below about LOOM-8 holds for
-The Teyp Suite, under the same licences.
+sequencer is replaced by a five-track tape (`app/seq/tape.c`, `docs/TAPE.md`). Everything below holds for it, under the same
+licences.
 
-LOOM-8 is free software, file by file: each file says its licence in its first lines (`SPDX-License-Identifier`).
+The Teyp Suite is free software, file by file: each file says its licence in its first lines (`SPDX-License-Identifier`).
 Most are under the Mozilla Public License, version 2.0 (`MPL-2.0`, full text in `LICENSE`); the fm6 engine (`app/dsp/fm6.c`, `fm6.h`, `fm6_data.h`) and the 909 kit models
 (`app/dsp/d909.c`, `d909.h`) are under the GNU General Public License, version 3 only (`GPL-3.0-only`, full text in `COPYING`). The firmware and the browser emulator are built with it, so each, as a whole, is under **GPL-3.0-only**
 (the MPL-2.0 files may be combined with GPL-3.0 code: MPL-2.0 section 3.3, none of them is marked "Incompatible With
 Secondary Licenses"), and its whole source must be available under it when you distribute it. Each MPL-2.0 file stays
-MPL-2.0 on its own: take it out of LOOM-8 and it is MPL-2.0 again. A build that linked JieLi's binary libraries
+MPL-2.0 on its own: take it out of the upstream firmware and it is MPL-2.0 again. A build that linked JieLi's binary libraries
 (`ble_stack = "jieli"`, WiFi) could not include the fm6 engine or the 909 models: it would have to leave them out.
 
-LOOM-8 was GPL-3.0-only up to 0.7. Its author relicensed it to MPL-2.0 for 0.8, so that it can link JieLi's
+The upstream firmware was GPL-3.0-only up to 0.7. Its author relicensed it to MPL-2.0 for 0.8, so that it can link JieLi's
 Bluetooth libraries (binary only), as fm1-base allows a firmware to. It now runs Bluetooth on fm1-base's own stack
 instead, and links nothing of JieLi's. Before that, every part that was not his own
 was checked (fm1-base's `skill/felucca-to-fm1-base/RULES.md`): fm1-base's `tools/provenance.py` finds no lines of
@@ -29,7 +29,7 @@ MPL-2.0 file by file. They come from [Felucca](https://github.com/hugelton/Feluc
 Tibi and Kerem Kilic (felucca-bsp#7, `base/bsp/NOTICE`), from Henri David's Bluetooth stack (Optimist, below) and
 from Charles Vestal's platform layer of the FM-1 firmwares; see `base/LICENSING.md` and `base/CREDITS.md`.
 
-LOOM-8 is inspired by the teenage engineering OP-XY's way of working. It is not affiliated with,
+The upstream firmware is inspired by the teenage engineering OP-XY's way of working. It is not affiliated with,
 endorsed by or derived from teenage engineering; the name is only used descriptively.
 
 ## Where the code comes from
@@ -41,16 +41,16 @@ endorsed by or derived from teenage engineering; the name is only used descripti
 | The SBC encoder Bluetooth audio sends (`base/bt/br/sbc/`) | Android's Bluetooth stack (AOSP), Copyright 1999-2012 Broadcom Corporation, two files changed and marked so | Apache-2.0 (`base/LICENSES/Apache-2.0.txt`) |
 | The elliptic-curve keys of Bluetooth pairing (`base/bt/br/uECC*`, `types.h`, the `.inc` files) | [micro-ecc](https://github.com/kmackay/micro-ecc) by Kenneth MacKay | BSD-2-Clause (below) |
 | The radio's start-up tables (`base/bsp/chip/ble_rf_tables_v15.h`) and its calibration at every start (`base/bsp/chip/fm1_rf_cal.h`) | JieLi's AC79 SDK (Copyright (c) 2024-2026 Zhuhai Jieli Technology Co., Ltd.): the tables as M-VAVE's stock V15 firmware runs them (Copyright (c) 2026 Zhuhai Shengke / M-VAVE, `fm1_open`), the calibration rewritten in C by Charles Vestal; each header states the changes (`base/bsp/NOTICE`) | Apache-2.0 (`base/LICENSES/Apache-2.0.txt`) |
-| The DSP (`app/dsp/`, but the third-party parts below), the sequencer (`app/seq/`), the engine (`app/engine.c`), the project (`app/project.c`, `app/lz.c`), the pages and the input (`app/pages.c`, `app/ui.c`), the samples protocol (`app/samples.c`), the glue to fm1-base (`app/app.h`, `app/app.c`, `app/plat_thetapesuite.c`), the simulator's part (`app/host.c`), the emulator page (`app/web/emu/`), the web pages (`app/web/`), the words (`app/words.tsv`, `app/web/words/`), the tools (`tools/`), the tests (`tests/`), the docs (`docs/`) | Charles Vestal, Copyright (C) 2026: LOOM-8's own, including what it took from his own firmwares X0X (the engine's command queue, the overload guard, `lz.c` and the project's stream, the sequencer's discipline, the master compressor, PUMP and limiter), Polly (the menus) and NuSaw | MPL-2.0 |
-| `app/gfx_thetapesuite.c`, `tools/gen_font.py`: the text drawing and the faces' rendering | fm1-base's `device/gfx.c` and `tools/gen_font.py` (Leo Kuroshita's code there, felucca-bsp#4), with LOOM-8's own compact fonts, anti-aliased drawing and layout audit | MPL-2.0 |
+| The DSP (`app/dsp/`, but the third-party parts below), the sequencer (`app/seq/`), the engine (`app/engine.c`), the project (`app/project.c`, `app/lz.c`), the pages and the input (`app/pages.c`, `app/ui.c`), the samples protocol (`app/samples.c`), the glue to fm1-base (`app/app.h`, `app/app.c`, `app/plat_thetapesuite.c`), the simulator's part (`app/host.c`), the emulator page (`app/web/emu/`), the web pages (`app/web/`), the words (`app/words.tsv`, `app/web/words/`), the tools (`tools/`), the tests (`tests/`), the docs (`docs/`) | Charles Vestal, Copyright (C) 2026: the upstream firmware's own, including what it took from his own firmwares X0X (the engine's command queue, the overload guard, `lz.c` and the project's stream, the sequencer's discipline, the master compressor, PUMP and limiter), Polly (the menus) and NuSaw | MPL-2.0 |
+| `app/gfx_thetapesuite.c`, `tools/gen_font.py`: the text drawing and the faces' rendering | fm1-base's `device/gfx.c` and `tools/gen_font.py` (Leo Kuroshita's code there, felucca-bsp#4), with the upstream firmware's own compact fonts, anti-aliased drawing and layout audit | MPL-2.0 |
 | The IMA ADPCM codec (`app/dsp/sample.c`, `tools/sampleio.py`, `app/web/samples/thetapesuite_samples.js`) | the IMA standard (IMA Digital Audio Focus and Technical Working Groups, "Recommended Practices for Enhancing Digital Audio Compatibility in Multimedia Systems", 1992): its tables and algorithm | MPL-2.0 (the code) |
 | The fm6 engine (`app/dsp/fm6.c`, `fm6.h`: six-operator FM after the DX7) and its data (`app/dsp/fm6_data.h`) | [Melodee](https://github.com/keremimo/melodee)'s FM6 (`firmware/src/fm6_core.c`, `eng_fm6.c`), Copyright (C) 2026 Kerem Kilic (Ellic Studio), portions Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments: its MODERN engine, envelopes, LFO, scaling rules, routing and macros, The Teyp Suite's voices around them. Melodee restates in C [MSFA](https://github.com/google/music-synthesizer-for-android) (Copyright 2012 Google Inc., Apache-2.0: the envelopes, pitch envelope, LFO, operator kernels and DX7 measurement tables) and [Dexed](https://github.com/asb2m10/dexed) (Copyright 2013-2025 Pascal Gauthier, GPL-3.0-or-later: the voice handling and the tables it computes). The 24 voices: Felucca's own (F1..F8, Leo Kuroshita) and Melodee's own (F9..F24, Kerem Kilic), no factory ROM data of any instrument | GPL-3.0-only (`COPYING`); MSFA's parts also Apache-2.0 (`base/LICENSES/Apache-2.0.txt`) |
 | The 909 kit models (`app/dsp/d909.c`, `d909.h`: the kick, snare, toms, rim shot and clap, and the sampler of the hat, open hat, ride and crash) | [9W9](https://github.com/athousanddetails/schwung-9W9)'s TR-909 circuit models and its sampler, by athousanddetails (itself grown out of [ER-99](https://github.com/matthewcieplak/er-99) by Matthew Cieplak), through X0X's port (fm1-x0x `firmware/src/dsp/drum909.c`, `drum909_dsp.h`); the sampler's skip past the sample's end after [Optimist](https://github.com/w0ts/optimist)'s (GPL-3.0-only) | GPL-3.0-only (`COPYING`) |
-| The plate reverb in `app/dsp/fx.c` (`do_reverb`) and the delay's time slew | after [9W9](https://github.com/athousanddetails/schwung-9W9)'s reverb (`er99_verb_tick`), by athousanddetails, through X0X's port; LOOM-8 adds the modulated taps and the stereo | MPL-2.0, with the permission of 9W9's author, athousanddetails (below) |
+| The plate reverb in `app/dsp/fx.c` (`do_reverb`) and the delay's time slew | after [9W9](https://github.com/athousanddetails/schwung-9W9)'s reverb (`er99_verb_tick`), by athousanddetails, through X0X's port; the upstream firmware adds the modulated taps and the stereo | MPL-2.0, with the permission of 9W9's author, athousanddetails (below) |
 | The screen reader's words (`app/words.tsv`, `app/web/words/`) | [fm1-reader](https://github.com/charlesvestal/fm1-reader)'s protocol (fm1-base's `device/announce.c`, `tools/gen_words.py`) | MPL-2.0 |
 | The idea of a browser emulator for FM-1 firmware (`app/web/emu/`) | [Groove OS](https://www.groove-os.com/) by Peter Gombos, whose site runs its firmware in the browser; no code from it | credit only |
 | The idea of building the code that never runs per sample for size (`tools/size_fns.py`) | Melodee's (`tools/size_fns.py` there); no code from it | credit only |
-| What the second core and the tests' timing learned on the device | Melodee's dual-core audio (keremimo) and Jangada (zednaked); no code from them in LOOM-8 (fm1-base's second core is keremimo's, by his agreement: felucca-bsp#5) | credit only |
+| What the second core and the tests' timing learned on the device | Melodee's dual-core audio (keremimo) and Jangada (zednaked); no code from them in the upstream firmware (fm1-base's second core is keremimo's, by his agreement: felucca-bsp#5) | credit only |
 | knit's unison in `app/dsp/synth.c` (the detune offsets and curve, the pans, the keytracked high-pass) | after [NuSaw](https://github.com/charlesvestal/nusaw-plugin) (the plugin's `dsp/nusaw_engine.cpp`, through its FM-1 port fm1-nusaw), Copyright (c) 2026 Charles Vestal | MIT (below) |
 | `app/dsp/braids.h` (the engines cane and voile: their models) | ported from [Mutable Instruments Braids](https://github.com/pichenettes/eurorack/tree/master/braids) (`digital_oscillator.cc`, `macro_oscillator.cc`, the tables of `resources/`), Copyright 2012 Emilie Gillet | MIT (below) |
 | `app/dsp/psxrev.h` (the reverb's PlayStation modes) | ported from [schwung-psxverb](https://github.com/charlesvestal/move-everything-psxverb), Copyright (c) 2025 Charles Vestal; the register sets and the resampling filter are psx-spx's documentation of the PlayStation's SPU | MIT (below) |
@@ -60,7 +60,7 @@ endorsed by or derived from teenage engineering; the name is only used descripti
 
 ## Third-party material
 
-- The fonts LOOM-8 draws with (`base/assets/fonts/`, rendered by `tools/gen_font.py`): Barlow Semi Condensed
+- The fonts the upstream firmware draws with (`base/assets/fonts/`, rendered by `tools/gen_font.py`): Barlow Semi Condensed
   (SIL Open Font License 1.1, `base/assets/fonts/Barlow-OFL.txt`) and Terminus (SIL Open Font License 1.1,
   `base/assets/fonts/Terminus-LICENSE.txt`).
 - JieLi's AC79 SDK (Apache-2.0; not part of this tree: see `BUILDING.md`): the package tool (fm1-base's
@@ -95,7 +95,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 - The factory kick, snare and clap (`app/samples/909_kick.wav`, `909_snare.wav`, `909_clap.wav`) are renders of
   [9W9](https://github.com/athousanddetails/schwung-9W9), a TR-909 model by athousanddetails (its circuit models),
-  cut by `tools/prep_909.py`. 9W9 is GPL-3.0; the renders, and the plate reverb above, are in LOOM-8 under MPL-2.0
+  cut by `tools/prep_909.py`. 9W9 is GPL-3.0; the renders, and the plate reverb above, are in the upstream firmware under MPL-2.0
   with his permission, on the condition that they are credited to athousanddetails: athousanddetails, asked whether the plate reverb's code and the samples could be used in this firmware relicensed under MPL-2.0, answered (Discord, 2026-10-25): "Yeah, as long as it's stated it's athousanddetails on it, yes".
 - The 909 cymbals (`app/samples/909/hh.wav`, `ride.wav`, `crash.wav`): ER-99's hat, ride and crash samples by
   Matthew Cieplak ([ER-99](https://github.com/matthewcieplak/er-99)), as 9W9 ships them, unchanged (copied from

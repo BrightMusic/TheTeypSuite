@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
-"""Allegro Suite's profiler on an attached FM-1: where the audio render's time goes, stage by stage (app/samples.c SB_PROF,
+"""The Teyp Suite's profiler on an attached FM-1: where the audio render's time goes, stage by stage (app/samples.c SB_PROF,
 app/engine.h PR_*, app/dsp/synth.h synth_prof), as shares of the render's budget (the time its frames last).
 
   tools/perf_read.py [--every S] [--for S]      a line every S seconds (1.0) for S seconds (forever): the stages'

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* Allegro Suite data model: tracks, patterns, steps, lanes (parameter locks), scenes and the song.
+/* The Teyp Suite data model: tracks, patterns, steps, lanes (parameter locks), scenes and the song.
  *
  * Plain data, no pointers, so a pattern copies with an assignment and the project stores the bytes
  * (X0X's rule). The UI edits these in place from the main loop while the sequencer reads them in the
@@ -12,20 +12,20 @@
 /* The code keeps its first names; the screen and the manual say: AUX_BRAIN the conductor (COND), AUX_PUNCH the
  * throws (THROW), components (SC_*) tricks, the drumline engine the kit, the maestro player strum. */
 #define NTRK 8                        /* instrument tracks 1-8 */
-/* TAPEY_LEGACY: the LOOM-8 parts the tape replaced (the patterns' steps, scenes, the song, the conductor, the throws,
- * weave, tracks 7 and 8). Their code and their place in a song's file stay; 0 (Allegro Suite): nothing of them runs - the
+/* TEYP_LEGACY: the the original firmware parts the tape replaced (the patterns' steps, scenes, the song, the conductor, the throws,
+ * weave, tracks 7 and 8). Their code and their place in a song's file stay; 0 (The Teyp Suite): nothing of them runs - the
  * engine, the synth and the sequencer go round the tape's six tracks only, MIDI in plays none of the others, their
- * menu rows are gone. 1: all of it runs again, as on LOOM-8 (the menus to reach it are still to make) */
-#ifndef TAPEY_LEGACY
-#define TAPEY_LEGACY 0
+ * menu rows are gone. 1: all of it runs again, as on the original firmware (the menus to reach it are still to make) */
+#ifndef TEYP_LEGACY
+#define TEYP_LEGACY 0
 #endif
 #ifndef NTRK_RUN
-#define NTRK_RUN (TAPEY_LEGACY ? NTRK : 5)  /* the instrument tracks that run (6: TAPE_TRK; dsp/synth.h the same) */
+#define NTRK_RUN (TEYP_LEGACY ? NTRK : 5)  /* the instrument tracks that run (6: TAPE_TRK; dsp/synth.h the same) */
 #endif
-_Static_assert(TAPEY_LEGACY || NTRK_RUN == TAPE_N, "NTRK_RUN: the tape's tracks");
+_Static_assert(TEYP_LEGACY || NTRK_RUN == TAPE_N, "NTRK_RUN: the tape's tracks");
 enum { AUX_BRAIN = NTRK, AUX_PUNCH, AUX_FX1, AUX_FX2, AUX_WEAVE, NALLTRK };   /* (WEAVE: its own steps, wvpat_t) */
 #define NSEQT (AUX_PUNCH + 1)         /* sequenced tracks: 1-8, brain, punch */
-#define NSEQT_RUN (TAPEY_LEGACY ? NSEQT : NTRK_RUN)   /* the sequenced tracks that run (TAPEY_LEGACY 0: the tape's
+#define NSEQT_RUN (TEYP_LEGACY ? NSEQT : NTRK_RUN)   /* the sequenced tracks that run (TEYP_LEGACY 0: the tape's
                                                      * six; no conductor, no throws, no T7, T8) */
 #define NPATT 1                       /* patterns per track (the tape replaced the patterns: one is left, unplayed) */
 #define NSTEP 16                      /* a bar of 16 (the steps are unplayed since the tape: 64 before) */
@@ -39,7 +39,7 @@ enum { AUX_BRAIN = NTRK, AUX_PUNCH, AUX_FX1, AUX_FX2, AUX_WEAVE, NALLTRK };   /*
 #define NDRUM 11                      /* drumline keys: the black keys (a model instance each) */
 #define PPS 24                        /* ticks a step (a sixteenth at scale 1): nudge and lengths count in these */
 
-/* step components: the OP-XY's 14, in the cheat sheet's order, then Allegro Suite's flam (append only: saved with the
+/* step components: the OP-XY's 14, in the cheat sheet's order, then The Teyp Suite's flam (append only: saved with the
  * project); 0 = none. Values 0..8 = the black keys 1-9, 9 = black key 10 (random, where the OP-XY prints rnd). A step
  * carries up to two (comp / comp2). Defaults when a component is added (the notebook p. 139): SC_DEFAULT[]. */
 enum { SC_NONE, SC_PULSE, SC_HOLD, SC_MULTIPLY, SC_VELOCITY, SC_RAMP_UP, SC_RAMP_DOWN, SC_RANDOM,

@@ -1,8 +1,8 @@
 #!/bin/sh
 # SPDX-License-Identifier: MPL-2.0
-# Allegro Suite's tests: the units' own (the synth, the Braids engines, the drumline, the FX, the tape and its sequencer: tests/host/*_test.sh; the DSP's
+# The Teyp Suite's tests: the units' own (the synth, the Braids engines, the drumline, the FX, the tape and its sequencer: tests/host/*_test.sh; the DSP's
 # fingerprints when a reference was saved: tests/host/dsp_hash.sh save), the user sample bank's tool, the update path
-# against Allegro Suite's package (./build.sh first), the whole app in fm1-base's simulator (tests/scenarios/*.xy: UI,
+# against The Teyp Suite's package (./build.sh first), the whole app in fm1-base's simulator (tests/scenarios/*.xy: UI,
 # the tape, persistence, backup and restore; screenshots and audio in app/build/scenarios/, the layout audit), and
 # the browser build. Silent: the audio is written to WAV files, never played. fm1-base's own tests (the platform,
 # storage, backup and restore, the installer): base/tests/run_tests.sh.
@@ -42,7 +42,7 @@ if command -v node >/dev/null 2>&1; then           # the samples page's bank aga
     run samples-web node tests/host/samples_web.mjs "$PY"
     # the backup page's sample section (app/web/backup/extras.js) against a simulated FM-1 and the command line
     run backup-web node tests/host/backup_web.mjs "$PY"
-    # the installer's steps (app/web/install_app.js: Allegro Suite's sounds into the bank) against a simulated FM-1
+    # the installer's steps (app/web/install_app.js: The Teyp Suite's sounds into the bank) against a simulated FM-1
     run install-web node tests/host/install_web.mjs "$PY"
 else
     echo "  skip samples-web (no node)"
@@ -52,7 +52,7 @@ if [ -f build/host/dsp_hash.ref ]; then
 else
     echo "  skip dsp-hash (no reference: tests/host/dsp_hash.sh save, before a change)"
 fi
-# the update path, against Allegro Suite's package (fm1-base's tests; ./build.sh first)
+# the update path, against The Teyp Suite's package (fm1-base's tests; ./build.sh first)
 if [ -f $B/thetapesuite.fwsc ]; then
     run ota-entry sh -c "$CC -w -o $OUT/ota_test base/tests/ota_test.c && $OUT/ota_test $B/thetapesuite.fwsc"
     run update-loader sh -c "head -c 200000 $B/thetapesuite.bin > $OUT/old_app.bin && \
@@ -69,7 +69,7 @@ run bank-too-big sh -c "mkdir -p $OUT/big && head -c 221185 /dev/zero > $OUT/big
     grep -q 'larger than' $OUT/big.out"
 if command -v emcc >/dev/null 2>&1 && command -v node >/dev/null 2>&1; then   # the browser build, when it can be built
     run emu sh -c "sh build.sh --web >/dev/null && node tests/host/emu_test.mjs $B/emu/app.wasm"
-    # fm1-base's page with Allegro Suite's bits, its worklet with the part resample (in time at 48 kHz)
+    # fm1-base's page with The Teyp Suite's bits, its worklet with the part resample (in time at 48 kHz)
     run emu-page node tests/host/emu_page_test.mjs $B/emu
 else
     echo "  skip emu (no emcc or node)"

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Charles Vestal
-"""Allegro Suite's sample helpers, shared by tools/gen_samples.py (the factory bank compiled into the image) and
+"""The Teyp Suite's sample helpers, shared by tools/gen_samples.py (the factory bank compiled into the image) and
 tools/thetapesuite_samples.py (the user bank, uploaded over USB): WAV reading, resampling, IMA ADPCM with
 checkpoints, and the user bank's layout (app/dsp/sample.h).
 

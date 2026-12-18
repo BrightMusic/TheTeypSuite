@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 Kerem Kilic (Ellic Studio)
  * Portions Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
-/* Allegro Suite's fm6 engine (fm6.h): Melodee's FM6 (github.com/keremimo/melodee, firmware/src/fm6_core.c and eng_fm6.c),
+/* The Teyp Suite's fm6 engine (fm6.h): Melodee's FM6 (github.com/keremimo/melodee, firmware/src/fm6_core.c and eng_fm6.c),
  * six-operator FM that renders DX7 voices with native fp32 signal arithmetic. Melodee's notes: the synthesis is
  * Dexed's (Pascal Gauthier; on MSFA by Raph Levien, Google), restated in C - envelopes in the log domain with the DX7
  * attack curve and static times, output, level and rate key scaling, velocity, the 32 algorithms, the LFO and the
@@ -11,13 +11,13 @@
  * octave or 6 dB); an operator's output is float with 1.0 = a unit sine, added to the next operator's phase as 1.0 =
  * one cycle. The patch is the 155-byte single-voice layout (FP_*), operator 0 = the sixth operator.
  *
- * What Allegro Suite kept and changed (2026-11-10): Melodee's MODERN engine only (its MARK I and OPL resolutions and their
+ * What The Teyp Suite kept and changed (2026-11-10): Melodee's MODERN engine only (its MARK I and OPL resolutions and their
  * tables left out: RAM); the operator kernels, the envelopes, the pitch envelope, the LFO, the scaling rules, the
- * routing and its macros (ALG, FB, MRAT, MEG, VMOD, DTUN, MLVL as Allegro Suite's knobs) as they are there. Left to Allegro Suite:
- * the voice allocation (its pool, poly / mono / legato), the glide, the pitch bend and the controllers (Allegro Suite's own:
+ * routing and its macros (ALG, FB, MRAT, MEG, VMOD, DTUN, MLVL as The Teyp Suite's knobs) as they are there. Left to The Teyp Suite:
+ * the voice allocation (its pool, poly / mono / legato), the glide, the pitch bend and the controllers (The Teyp Suite's own:
  * its pitch reaches every non-fixed operator), the filter, the effects. Each voice runs its own 64-sample Dexed
  * blocks from its note on (fm6_voice), the LFO a track's one, stepped a chunk at a time by the track's prepare. No
- * ghost voices (a voice over is over), no portamento of Dexed's (Allegro Suite's glide), no operator switches, no SysEx. */
+ * ghost voices (a voice over is over), no portamento of Dexed's (The Teyp Suite's glide), no operator switches, no SysEx. */
 #include "fm6.h"
 #include "fastmath.h"
 #include "fm6_data.h"
@@ -408,10 +408,10 @@ typedef struct {                                         /* a voice; operators i
 } fm6_voice_t;
 static fm6_voice_t fm6_v[NVOICE];
 #define FM6_GONE (3 << 24)                               /* an envelope level 12 octaves under a carrier at full (2.0):
-                                                          * -72 dB, Allegro Suite's end of a released voice (Melodee's: the
+                                                          * -72 dB, The Teyp Suite's end of a released voice (Melodee's: the
                                                           * bottom, FM6_SILENT 1638400) */
 enum { FM6_P_ADD = 4, FM6_P_FB = 0x40, FM6_P_RUN = 0x80 };   /* plan: bits 0-1 out bus, 4-5 in bus */
-#define FM6_GAIN 0.25f                                   /* a carrier at full: 2.0; Allegro Suite's engines about 0.5 */
+#define FM6_GAIN 0.25f                                   /* a carrier at full: 2.0; The Teyp Suite's engines about 0.5 */
 
 static void fm6_note(fm6_voice_t *s, const uint8_t *ed, int note, int vel, int fresh)
 {
@@ -454,7 +454,7 @@ static void fm6_control(fm6_voice_t *s, const fm6_trk_t *T, const fm6_in_t *in)
             fm6_eg_go(&s->eg[k], &ed[k * FP_OP], s->ol[k], s->rs[k], 3);
         fm6_peg_go(&s->pe, ed, 3);
     }
-    /* pitch: the LFO (PMD x PMS, after the delay), the pitch envelope, Allegro Suite's pitch */
+    /* pitch: the LFO (PMD x PMS, after the delay), the pitch envelope, The Teyp Suite's pitch */
     sens = FM6_PMS[ed[FP_LPMS] & 7] * (lfo - (1 << 23));
     pm = (int32_t)((float)pmd * (float)dly * (float)sens * (1.0f / 549755813888.0f));
     pm += fm6_peg_step(&s->pe, ed, s->down) + (int32_t)(in->semis * (16777216.0f / 12.0f));

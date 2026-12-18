@@ -5,7 +5,7 @@
   "author": "Charles Vestal",
   "license": "GPL-3.0-only",
   "tagline": "a six-track tape for composed music",
-  "description": "Allegro Suite turns the M-VAVE FM-1 into a six-track tape for composed, linear music. Play each part onto one long tape, bar by bar, then lift, drop, split, join and erase passages on bar lines, and shape them in the piano roll. Chords follow a key and mode, players arpeggiate and strum, punch-in effects colour a passage live. Eleven engines, two send effects, a mixer and a master; MIDI over USB and the TRS jack. Based on LOOM-8 by Charles Vestal.",
+  "description": "The Teyp Suite turns the M-VAVE FM-1 into a five-track tape for composed, linear music. Play each part onto one long tape, bar by bar, then lift, drop, split, join and erase passages on bar lines, and shape them in the piano roll. Chords follow a key and mode, players arpeggiate and strum, punch-in effects colour a passage live. Eleven engines, two send effects, a mixer and a master; MIDI over USB and the TRS jack.",
   "tags": ["sequencer", "chords", "arranger", "synth", "midi"],
   "install": "https://charlesvestal.github.io/fm1-loom/install/",
   "site": "https://charlesvestal.github.io/fm1-loom/",

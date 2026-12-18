@@ -1,4 +1,4 @@
-# Allegro Suite demo: the house demo (tools/demos/house.xy) with a 303 on the bass and a 909 kick and clap: T2 the acid
+# The Teyp Suite demo: the house demo (tools/demos/house.xy) with a 303 on the bass and a 909 kick and clap: T2 the acid
 # engine, an acid line with accents (velocity 112+), slides (a note held into the next) and a glide trick, its cutoff
 # opened by hand through the song; T1's kick and clap the 909 models (9W9's circuits). Everything else as house.xy. Renders with house's bank (build/demos/house.bin: tools/demos/render.sh house
 # makes it): app/build/host/thetapesuite_host tools/demos/house_acid.xy DIR

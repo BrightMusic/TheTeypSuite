@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: MPL-2.0
-# Allegro Suite sequencer tests: build and run tests/host/seq_test.c against seq.c and pattern.c (no libm,
+# The Teyp Suite sequencer tests: build and run tests/host/seq_test.c against seq.c and pattern.c (no libm,
 # no synth: the sequencer only needs synth.h's enums).
 #   sh tests/host/seq_test.sh
 set -eu

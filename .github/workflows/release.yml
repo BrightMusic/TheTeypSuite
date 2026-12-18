@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MPL-2.0
-# Tapey's release: built from source on GitHub by the shared FM-1 builder, its packages signed with build
+# The Teyp Suite's release: built from source on GitHub by the shared FM-1 builder, its packages signed with build
 # provenance (BUILDING.md, Publishing a release). After X0X's (charlesvestal/fm1-x0x#25, by Kerem Kilic) and
 # Melodee's (keremimo/melodee 4f5fb6d).
 name: Build and attest firmware
@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: tapey-release-${{ github.ref }}
+  group: teyp-release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -37,7 +37,7 @@ jobs:
             [[ "$draft" == true ]] || { echo 'Refusing to rebuild a public release'; exit 1; }
           else
             gh release create "$GITHUB_REF_NAME" --verify-tag --draft \
-              --title "Tapey $version" --generate-notes "${flags[@]}"
+              --title "The Teyp Suite $version" --generate-notes "${flags[@]}"
           fi
 
   firmware:

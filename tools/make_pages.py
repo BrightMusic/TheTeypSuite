@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
-"""Make the Allegro Suite site for GitHub Pages (https://charlesvestal.github.io/fm1-loom/):
+"""Make The Teyp Suite site for GitHub Pages (https://charlesvestal.github.io/fm1-loom/):
 
-  index.html                    what Allegro Suite is, and the ways in: try, install, download, manual, source
+  index.html                    what The Teyp Suite is, and the ways in: try, install, download, manual, source
   manual/index.html             docs/MANUAL.md as a page (tools/make_manual.py), its screenshots in img/
   img/                          screenshots (docs/img)
-  emu/                          Allegro Suite in the browser (app/build/emu, from ./build.sh --web)
+  emu/                          The Teyp Suite in the browser (app/build/emu, from ./build.sh --web)
   words/                        the screen reader's words files (app/web/words, from app/words.tsv)
   install/index.html            the web installer (fm1-base's web/installer.html, with fm1ports.js, fm1pkg.js, fm1ota.js and
                                 the package's metadata inlined; Chrome or Edge, Web MIDI)
@@ -15,11 +15,11 @@
                                 Edge, Web MIDI)
   samples/index.html            the user sample bank in the browser (app/web/samples/: add, replace, rename, reorder,
                                 remove; thetapesuite_samples.js inlined)
-  firmware/allegro-VERSION.fwsc    the package the installer writes; also the download
-  firmware/allegro-VERSION-res.bin the resource region beside it (the 909 cymbals), which the installer writes after it
+  firmware/teyp-VERSION.fwsc    the package the installer writes; also the download
+  firmware/teyp-VERSION-res.bin the resource region beside it (the 909 cymbals), which the installer writes after it
   firmware/m-bootloader-X.Y.fwsc  m-bootloader (MIT, fm1-base's web/m-bootloader), offered after the firmware
 
-  tools/make_pages.py app/build/allegro-0.1.fwsc 0.1 OUT_DIR
+  tools/make_pages.py app/build/teyp-0.1.fwsc 0.1 OUT_DIR
 
 The package must be a release build (./build.sh --release X.Y): its identity, FM-1_10XXYYZZ, is what
 the installer checks the download against and what the FM-1 reports after the install."""
@@ -92,8 +92,8 @@ def dress(page, here):
                     for d, t in SECTIONS)
     links += f'<a href="{REPO}">Source</a>'
     top = (f'<header class="lm-top"><a class="lm-brand" href="{up or "./"}"' + (' aria-current="page"' if not here else "") +
-           f'><span class="lm-threads" aria-hidden="true">{threads}</span>Allegro Suite</a>'
-           f'<nav aria-label="Allegro Suite">{links}</nav></header>')
+           f'><span class="lm-threads" aria-hidden="true">{threads}</span>The Teyp Suite</a>'
+           f'<nav aria-label="The Teyp Suite">{links}</nav></header>')
     if page.count("</head>") != 1 or not re.search(r"<body[^>]*>", page):
         raise SystemExit(f"dress: {here or 'index'}: no head or body")
     page = page.replace("</head>", SITE_CSS + "</head>")
@@ -104,8 +104,8 @@ LANDING = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Allegro Suite</title>
-<meta name="description" content="Allegro Suite turns the M-VAVE FM-1 into a pocket groovebox, with eight tracks, a 64-step sequencer with tricks and locks, weave, throws, a conductor and a song.">
+<title>The Teyp Suite</title>
+<meta name="description" content="The Teyp Suite turns the M-VAVE FM-1 into a pocket groovebox, with eight tracks, a 64-step sequencer with tricks and locks, weave, throws, a conductor and a song.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
@@ -143,12 +143,12 @@ code { font-size: .9em; }
 </head>
 <body>
 <main>
-<h1>Allegro Suite</h1>
+<h1>The Teyp Suite</h1>
 <div class="threads" aria-hidden="true">__THREADS__</div>
-<p class="lede">Allegro Suite turns your M-VAVE FM-1 into a pocket groovebox. Fill eight tracks with synths, samples,
+<p class="lede">The Teyp Suite turns your M-VAVE FM-1 into a pocket groovebox. Fill eight tracks with synths, samples,
 samples or drums, and sequence them over 64 steps, with tricks and parameter locks on any step. Then weave
 two patterns together to get a third.</p>
-<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/d84QXnfulRE" title="Allegro Suite video" loading="lazy"
+<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/d84QXnfulRE" title="The Teyp Suite video" loading="lazy"
   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
 <div class="shots">
   <img src="img/screen-beat-playing.png" width="240" height="240" alt="The Steps page on T1, the kit, playing: kick and snare in pink, the playhead lit">
@@ -157,7 +157,7 @@ two patterns together to get a third.</p>
 </div>
 <div class="status"><strong>Version __VERSION__.</strong> You install and remove it like any other fm1-base
 firmware, and the installer can always put M-VAVE's own firmware back. Install at your own risk.</div>
-<nav class="ways" aria-label="Get Allegro Suite">
+<nav class="ways" aria-label="Get The Teyp Suite">
   <a href="emu/"><strong>Try it in the browser</strong><span>Play it right here, with sound. It runs the same code as the FM-1, so you don't need one.</span></a>
   <a href="manual/"><strong>Read the manual</strong><span>Start with the ten-minute quick start, then look up any page or gesture.</span></a>
   <a href="install/"><strong>Install</strong><span>Connect your FM-1 by USB and install from Chrome or Edge. There's nothing to install on your computer.</span></a>
@@ -180,9 +180,9 @@ firmware, and the installer can always put M-VAVE's own firmware back. Install a
   <li>The FM-1 can read its screen aloud with <a href="https://charlesvestal.github.io/fm1-reader/">FM-1 Screen Reader</a>.</li>
 </ul>
 <p class="small">To go back to the official firmware, use "Back to the stock firmware" in the installer, or
-M-VAVE's own updater, M-UPGRADE, from <a href="https://www.m-vave.com/download">m-vave.com/download</a>. Allegro Suite
+M-VAVE's own updater, M-UPGRADE, from <a href="https://www.m-vave.com/download">m-vave.com/download</a>. The Teyp Suite
 owes a lot of its way of working to teenage engineering's OP-XY. M-VAVE, FM-1 and OP-XY are trademarks of their
-owners; Allegro Suite is not affiliated with any of them.</p>
+owners; The Teyp Suite is not affiliated with any of them.</p>
 </main>
 </body>
 </html>
@@ -197,7 +197,7 @@ def main(pkg, version, out):
         raise SystemExit(f"{pkg}: identity {product!r}: make a release build (./build.sh --release X.Y)")
     if b"FELUCCA-LOADER-1" not in raw:
         raise SystemExit(f"{pkg}: no update loader in it")
-    name = f"allegro-{re.sub(r'[^A-Za-z0-9.-]', '-', version)}.fwsc"
+    name = f"teyp-{re.sub(r'[^A-Za-z0-9.-]', '-', version)}.fwsc"
     if out.exists():
         shutil.rmtree(out)
     for d in ("install", "firmware", "backup", "mirror"):
@@ -236,20 +236,20 @@ def main(pkg, version, out):
     credits = conf.get("credits", "").replace("Built on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (Hügelton "
                                               "Instruments). ", "")        # (the page says that part itself)
     for key, val in (("RES", conf["resources_what"]), ("RES_JA", conf["resources_what_ja"]),   # (fm1.toml)
-                     ("NAME", "Allegro Suite"), ("REPO", REPO), ("REPO_SHORT", REPO.replace("https://", "")),
+                     ("NAME", "The Teyp Suite"), ("REPO", REPO), ("REPO_SHORT", REPO.replace("https://", "")),
                      ("LICENSE", conf.get("licence", "MPL-2.0")), ("CREDITS", " " + credits if credits else "")):
         page = page.replace("{{" + key + "}}", val)
     # since 0.8 the factory sounds live in the user bank: say so where the firmware is installed
     warn = '<p data-t="warn">'
     if page.count(warn) != 1:
         raise SystemExit(f"base/web/installer.html must contain {warn} once")
-    page = page.replace(warn, '<p class="note"><b>Allegro Suite\'s sounds now live in the sample bank.</b> From 0.8, its own '
+    page = page.replace(warn, '<p class="note"><b>The Teyp Suite\'s sounds now live in the sample bank.</b> From 0.8, its own '
                         'sounds (the kits\' drums, the instruments, the sweep and the vinyl: 86 KB) are no longer built '
                         'into the firmware, to make room for Bluetooth MIDI. The installer adds them to the sample bank '
                         'after your samples, which keep their numbers; if your samples leave no room for them, it asks '
                         'first.</p>\n  ' + warn)
     page = page.replace("</style>", "  .note { border-left: 4px solid var(--accent); padding: 4px 0 4px 12px; }\n</style>", 1)
-    # the installer's own steps for Allegro Suite (base/web/installer.html APP): the factory set into the sample bank
+    # the installer's own steps for The Teyp Suite (base/web/installer.html APP): the factory set into the sample bank
     app_js = ("(() => {\n" + strip_module((SRC / "app" / "web" / "samples" / "thetapesuite_samples.js").read_text(encoding="utf-8"))
               + "\n" + (SRC / "app" / "web" / "install_app.js").read_text(encoding="utf-8") + "\nreturn { before, after };\n})()")
     if page.count("/*APP*/") != 1:
@@ -260,14 +260,14 @@ def main(pkg, version, out):
     extras = ("const EXTRAS = (() => {\n" +
               strip_module((SRC / "app" / "web" / "samples" / "thetapesuite_samples.js").read_text(encoding="utf-8")) + "\n" +
               (SRC / "app" / "web" / "backup" / "extras.js").read_text(encoding="utf-8") + "})();")
-    note = ("\n  <li>The samples go in the file too. A restore sends them after Allegro Suite has said yes on its screen, which "
+    note = ("\n  <li>The samples go in the file too. A restore sends them after The Teyp Suite has said yes on its screen, which "
             "takes about 20 seconds more. An older backup has no samples, so a restore from it leaves the samples as they "
             "are.</li>")
-    terminal = ("You can also do it from a terminal, in Allegro Suite's repository: <code>python3 base/tools/fm1_backup.py</code> "
+    terminal = ("You can also do it from a terminal, in The Teyp Suite's repository: <code>python3 base/tools/fm1_backup.py</code> "
                 "for the projects and presets (the same files: it leaves their samples alone), and "
                 "<code>python3 tools/thetapesuite_samples.py backup</code> / <code>restore</code> for the samples (its restore "
                 "takes this page's files too).")
-    tools = base_site.tool_pages(SRC / "app", conf, {"NAME": "Allegro Suite", "EXTRAS_JS": extras, "EXTRA": note,
+    tools = base_site.tool_pages(SRC / "app", conf, {"NAME": "The Teyp Suite", "EXTRAS_JS": extras, "EXTRA": note,
                                                      "TERMINAL": terminal})
     (out / "backup" / "index.html").write_text(tools["backup/index.html"], encoding="utf-8")
     (out / "mirror" / "index.html").write_text(tools["mirror/index.html"], encoding="utf-8")
@@ -280,7 +280,7 @@ def main(pkg, version, out):
     (out / "samples" / "index.html").write_text(spage.replace("/*LIB*/", slib), encoding="utf-8")
     import gen_samples
     import sampleio
-    # Allegro Suite's own sounds (out of the firmware since 0.8): the installer and the samples page add them to the bank
+    # The Teyp Suite's own sounds (out of the firmware since 0.8): the installer and the samples page add them to the bank
     (out / "samples" / "factory.bin").write_bytes(sampleio.user_bank(gen_samples.factory_set()))
     shutil.copytree(SRC / "docs" / "img", out / "img")
     threads = "".join(f'<span style="background:{c}"></span>' for c in TRACKS)

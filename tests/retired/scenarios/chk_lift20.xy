@@ -1,6 +1,0 @@
-# 2026-11-18 lift/drop the paper to the bar: a note mid bar 2, its bar papered whole, no other
-wait 300
-tapenote 1 2 9 C3 100 2
-expect paper1.1 0
-expect paper1.2 1
-expect paper1.3 0

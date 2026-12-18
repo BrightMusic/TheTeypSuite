@@ -1,4 +1,4 @@
-# Allegro Suite demo: house_acid.xy with the 909's cymbals too (2026-10-31): T1's closed and open hats the 909 hat and open
+# The Teyp Suite demo: house_acid.xy with the 909's cymbals too (2026-10-31): T1's closed and open hats the 909 hat and open
 # hat models (9W9's sampler on ER-99's hat, from the resource region). house_acid.xy: the house demo with a 303 on the bass and a 909 kick and clap: T2 the acid
 # engine, an acid line with accents (velocity 112+), slides (a note held into the next) and a glide trick, its cutoff
 # opened by hand through the song; T1's kick and clap the 909 models (9W9's circuits). Everything else as house.xy. Renders with house's bank (build/demos/house.bin: tools/demos/render.sh house

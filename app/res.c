@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* Allegro Suite's resource region (fm1-base device/res.c, plat_res; tools/gen_res.py): its sections by tag, read in place.
+/* The Teyp Suite's resource region (fm1-base device/res.c, plat_res; tools/gen_res.py): its sections by tag, read in place.
  * The region is the installer's to write after an update; until it has, every section is absent (0) and its readers
  * do without: the 909 cymbals are silent, large type falls back to the faces built in. */
 #define RES_MAGIC_LRS 0x3153524Cu                    /* "LRS1" */

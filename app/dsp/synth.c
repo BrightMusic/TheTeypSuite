@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* Allegro Suite voices: sixteen voices playing fifteen engines (synth.h), each with two ADSRs, a filter (six
+/* The Teyp Suite voices: sixteen voices playing fifteen engines (synth.h), each with two ADSRs, a filter (six
  * types), a character stage (five types: drive, fold, crush, ring, tilt), a steal fade and sends; per track an LFO, a mono stack, parameter locks and
  * performance offsets.
  *
@@ -232,7 +232,7 @@ struct synth {
     uint8_t nck, max_voices;
     float load_pred;                  /* the load this block will reach, %: the last block's (synth_load_hint) and the
                                        * voices started since (find_voice); 0: not known (the host) */
-    trk_t t[NTRK_RUN];                  /* (the tracks that run: pattern.h TAPEY_LEGACY) */
+    trk_t t[NTRK_RUN];                  /* (the tracks that run: pattern.h TEYP_LEGACY) */
     voice_t v[NVOICE];
     float goff[NCK];                  /* the shared LFO's offset at each chunk of the block (knob units, +-127) */
     float g_ph, g_sh, g_now;          /* its phase, its random value, its value at the block's end (-1..1) */
@@ -390,7 +390,7 @@ static void eng_init(voice_t *v)
 /* fm6: Melodee's FM6 (dsp/fm6.c), its state beside the voices (a voice index each). A note reaches it as a request in
  * o[] (synth_note_on runs from RAM, fm6.c's code is in the flash: the render applies it): o[0] a note to start, o[1]
  * the note, o[2] the velocity, o[3] the operators from scratch (a fresh voice: eng_init); o[4] the note its operators
- * were keyed for (a legato glides from it: Allegro Suite's pitch, against it). The voice's level is 1 while it sounds (its own
+ * were keyed for (a legato glides from it: The Teyp Suite's pitch, against it). The voice's level is 1 while it sounds (its own
  * envelopes); it ends when the patch's output operators have all gone quiet after the release */
 static inline void fm6_req(voice_t *v, int note, int vel)   /* (from synth_note_on: RAM) */
 {
@@ -971,6 +971,7 @@ static void smp_prep(voice_t *v)
     const uint8_t *us = 0;                       /* (a user sample's own settings: sample.h smp_uset) */
     const smp_t *sm;
     float n, s0, s1, ls, le;
+    int kitreg = 0;                              /* (a sample kit's key: its loop its region, 2026-12-18) */
     if (raw >= smp_slots()) {                    /* a user kit (2026-11-25, R25): the played note's nearest key with a
                                                   * sample (the keyboard's 27 keys from F3, an octave up or down
                                                   * alike), its sample pitched by the distance */
@@ -991,7 +992,10 @@ static void smp_prep(voice_t *v)
         if (us && us[US_ROOT]) {                 /* (a sample's own settings; PITCH TO: the key plays it at that note,
                                                   * from RECORDED AS, 2026-11-27) */
             start = (float)us[US_START] * (1.0f / 127.0f), len = (float)us[US_LEN] * (1.0f / 127.0f),
-            mode = (float)us[US_MODE], lx = (float)us[US_LS], ll = (float)us[US_LL];
+            mode = (float)us[US_MODE];           /* (no loop page on a kit's key: its loop the region it shows, not
+                                                  * the sample's own loop or the Loop page's, which can lie in its quiet
+                                                  * tail: loop was far softer, the user 2026-12-18) */
+            kitreg = 1;
             if (us[US_PT])
                 root -= (float)((int)us[US_PT] - (int)us[US_ROOT]);
         } else
@@ -1016,7 +1020,7 @@ static void smp_prep(voice_t *v)
     s1 = fm_minf(s0 + fm_maxf(fm_floorf(len * (n - s0) + 0.5f), 32.0f), n);
     ls = s0;
     le = s1;
-    if (sm->le > sm->ls && (float)sm->ls >= s0 && (float)sm->le <= s1) {
+    if (!kitreg && sm->le > sm->ls && (float)sm->ls >= s0 && (float)sm->le <= s1) {
         ls = (float)sm->ls;
         le = (float)sm->le;
     }
@@ -2294,7 +2298,7 @@ int synth_voice_cost(const synth_t *s, int vi)
 void synth_duck_trigger(synth_t *s, int src)
 {
     int i;
-    for (i = 0; i < NTRK_RUN; i++)             /* (the tracks that run: pattern.h TAPEY_LEGACY) */
+    for (i = 0; i < NTRK_RUN; i++)             /* (the tracks that run: pattern.h TEYP_LEGACY) */
         if (0 && P(s, i, TP_LTYPE) == LT_PUMP && (src == DUCK_METRO ? P(s, i, TP_LSPEED) >= 6 : P(s, i, TP_LSPEED) == src)) {
             s->t[i].duck = 1.0f;
             s->t[i].duck_hold = env_seconds((float)P(s, i, TP_LDEST) * (1.0f / 127.0f));
@@ -2433,7 +2437,7 @@ void synth_prepare(synth_t *s, uint32_t n)
             v->peak = 0.0f;
         }
     }
-    for (i = 0; i < NTRK_RUN; i++) {           /* (the tracks that run: pattern.h TAPEY_LEGACY; no note
+    for (i = 0; i < NTRK_RUN; i++) {           /* (the tracks that run: pattern.h TEYP_LEGACY; no note
                                                 * reaches the others, synth_note_on) */
         trk_t *t = &s->t[i];
         int type = LT_OFF /* (the tape's own LFO gone, 2026-12-02: the Master LFO only) */, lx = P(s, i, TP_LX), lx2 = P(s, i, TP_LX2), engine = P(s, i, TP_ENGINE);

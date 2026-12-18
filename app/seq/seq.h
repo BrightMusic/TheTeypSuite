@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* Allegro Suite sequencer: runs in the audio interrupt, sample accurate (X0X's shape):
+/* The Teyp Suite sequencer: runs in the audio interrupt, sample accurate (X0X's shape):
  *
  *     while (n) {
  *         k = seq_until_event(&seq, n);        // samples until the next due event (>= 1)
@@ -355,7 +355,7 @@ typedef struct {
     uint8_t punch_tgt[NPUNCH_FX];     /* each held key's target: 0xFF = its octave's group, else one track */
     uint32_t punch_seq;               /* from the punch track's steps */
     /* runtime */
-    seq_trk_t t[NSEQT_RUN];           /* (the tracks that run: pattern.h TAPEY_LEGACY) */
+    seq_trk_t t[NSEQT_RUN];           /* (the tracks that run: pattern.h TEYP_LEGACY) */
     kit_rt_t krt[NTRK_RUN][NDRUM];        /* the kit tracks' sounds' tricks (seq.c kit_step) */
     uint16_t ksub[NTRK_RUN];              /* bit i: sound i of track t has ratchets to come (krt[t][i].sub) */
     lane_rt_t lrt[NLANE];

@@ -1,4 +1,4 @@
-# Allegro Suite demo: modern pop, 110 BPM, C major (C G Am F). (tools/demos/render.sh renders it; its bank is
+# The Teyp Suite demo: modern pop, 110 BPM, C major (C G Am F). (tools/demos/render.sh renders it; its bank is
 # build/demos/pop.bin: the hook sung in a bar and an "oh" to play as an instrument, both made by
 # tools/demos/make_banks.py.)
 #   T1 kit: kick, the clap as a snap (a snare under it in the chorus), eighth hats with rolls

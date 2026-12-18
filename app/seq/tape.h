@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* Allegro Suite's tape: the OP-1's way of working on the FM-1. Four tracks of one long tape (TAPE_BARS bars), recorded live
+/* The Teyp Suite's tape: the OP-1's way of working on the FM-1. Four tracks of one long tape (TAPE_BARS bars), recorded live
  * and cut like tape: LIFT a piece (or the loop) off a track into the clipboard, DROP it at the playhead (on any track,
  * as often as wanted), SPLIT a track at a bar line, JOIN two pieces again, ERASE a piece. The loop's in and out, the
  * playhead and the cuts are on bar lines only: whatever is cut out or dropped keeps the bar's rhythm.

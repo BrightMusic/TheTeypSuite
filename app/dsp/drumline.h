@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* Allegro Suite drumline: the kit engine, a drum synth with eleven keys on the black keys, each a model
+/* The Teyp Suite drumline: the kit engine, a drum synth with eleven keys on the black keys, each a model
  * instance with the model's own four knobs, random, pan, volume and a play mode, its own envelope
  * (attack, hold, decay, lag) and its own filter (low-pass, high-pass or band-pass, cutoff, resonance,
  * the envelope's reach, drive) (synth.h TP_DRUM(key, DP_*)). Eleven models (DP_MODEL, DM_*): kick, snare,

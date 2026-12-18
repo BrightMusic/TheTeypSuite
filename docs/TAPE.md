@@ -1,11 +1,11 @@
-# Allegro Suite: the tape
+# The Teyp Suite: the tape
 
-Allegro Suite is LOOM-8 rebuilt to work like a teenage engineering OP-1: there are no patterns, scenes or song any more. You
+The Teyp Suite is the original firmware rebuilt to work like a teenage engineering OP-1: there are no patterns, scenes or song any more. You
 play into **one long tape with six tracks**, and you edit it by cutting it: **lift** a piece off, **drop** it
 somewhere else, **split** a track, **join** it again, **erase** a piece. The playhead, the loop and every cut sit on
 **bar lines**, so whatever you move keeps the bar's rhythm.
 
-Allegro Suite is not affiliated with teenage engineering.
+The Teyp Suite is not affiliated with teenage engineering.
 
 ## What is on the tape
 
@@ -108,7 +108,7 @@ Typical moves:
 - **Move a part to another track**: LIFT on T1, ALGORITHM to T3, DROP.
 - **Cut out a bar**: SPLIT at its start and its end, head into it, ERASE.
 
-## What changed from LOOM-8
+## What changed from the original firmware
 
 - Gone: the Steps and Bar pages, patterns, step tricks and locks, scenes, the song, Weave, Throws, the conductor
   track. HOME's second page (Song), ARP's Weave page and FX's Throws page are gone with them, and so is their UI code
@@ -122,7 +122,7 @@ Typical moves:
 - Songs (the three project slots, "Song 1" to "Song 3") are format 22 (format 21's load: their tape kept). A song saves itself into its slot, always,
   a few seconds after a change once the transport is stopped and quiet (a flash write would cut the sound); power-on
   opens the song saved or loaded last. NEW SONG takes the first empty slot, or (none empty) replaces the song open,
-  asked first. A project saved by an older LOOM-8 loads its sounds, tempo and mixer settings; its patterns are left
+  asked first. A project saved by an older the original firmware loads its sounds, tempo and mixer settings; its patterns are left
   out, and the slot is saved again in the new format. **Back up first** (Backup page) if you want to keep the old
   patterns.
 - Program Changes and scene notes over MIDI do nothing now.

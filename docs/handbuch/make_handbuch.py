@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Allegro Suite-Handbuch: eine HTML-Seite mit Strichzeichnungen des Bedienfelds.
+"""The Teyp Suite-Handbuch: eine HTML-Seite mit Strichzeichnungen des Bedienfelds.
 
 Die Zeichnungen nutzen die Maße des Web-Emulators (base/web/fm1panel.js, viewBox 1000 x 640). Jede Abbildung hebt die
 Bedienelemente hervor, um die es im Abschnitt geht, und nummeriert sie.
 
-  python docs/handbuch/make_handbuch.py      ->  docs/Allegro Suite-Handbuch.html
+  python docs/handbuch/make_handbuch.py      ->  docs/The Teyp Suite-Handbuch.html
 """
 import html
 import os
 
-OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Allegro Suite-Handbuch.html")
+OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "The Teyp Suite-Handbuch.html")
 
 # ------------------------------------------------------------------ das bedienfeld (fm1panel.js) ---
 KNOBS = {"MASTER": (105, 100, 24), "SELECT": (215, 100, 24), "PRESETS": (105, 205, 24), "ALGORITHM": (215, 205, 24),
@@ -156,7 +156,7 @@ def section(num, title, *body):
 
 # 1 übersicht ----------------------------------------------------------------------------------
 section("01", "übersicht",
-    "<p class='lead'>Allegro Suite ist ein Synthesizer mit Tonband. Sechs Spuren, 256 Takte, zwölf Klangerzeuger. "
+    "<p class='lead'>The Teyp Suite ist ein Synthesizer mit Tonband. Sechs Spuren, 256 Takte, zwölf Klangerzeuger. "
     "Du spielst ein, schneidest wie auf einem Band und mischst. Mehr gibt es nicht und mehr braucht es nicht.</p>",
     fig(panel(marks={"MASTER": 1, "SELECT": 2, "PRESETS": 3, "ALGORITHM": 4, "SCREEN": 5, "KNOB1": 6,
                      "OCT-": 7, "FX": 8, "HOME": 9, "w1": 10, "b1": 11},
@@ -218,7 +218,7 @@ section("03", "das tape",
 section("04", "aufnehmen",
     steps(["Mit ALGORITHM das Tape wählen.",
            f"{k('REC')} tippen (die Taste leuchtet rot).",
-           f"{k('PLAY')}: Allegro Suite zählt ein (1 oder 2 Takte) und nimmt dann auf.",
+           f"{k('PLAY')}: The Teyp Suite zählt ein (1 oder 2 Takte) und nimmt dann auf.",
            "Spielen. Was du schon beim Einzählen hältst, landet ab dem ersten Schlag auf dem Band.",
            f"{k('PLAY')} oder {k('REC')} beendet die Aufnahme."]),
     "<p>Noten erscheinen schon beim Drücken auf dem Band und wachsen mit. Jede Aufnahme ist ein Overdub. Nimmst du "
@@ -318,7 +318,7 @@ section("09", "songs",
         ["3", "KNOB 2 · SONG", "Der Song-Platz (drei Plätze)."],
         ["4", k("SEL"), "Ausführen."],
     ]),
-    "<p>Allegro Suite speichert von selbst, 1,5 Sekunden nach der letzten Änderung. Beim Einschalten öffnet sich der zuletzt "
+    "<p>The Teyp Suite speichert von selbst, 1,5 Sekunden nach der letzten Änderung. Beim Einschalten öffnet sich der zuletzt "
     "gespeicherte oder geladene Song. Halte SAVE auf einer Klangseite und drücke eine weiße Taste: Der Sound wird "
     "zum eigenen Preset.</p>",
 )
@@ -408,17 +408,17 @@ def build():
     nav = "".join(f'<a href="#s{n}"><b>{n}</b>{t}</a>' for n, t, _ in SECTIONS)
     body = "".join(f'<section id="s{n}"><div class="no">{n}</div><div><h2>{t}</h2>{b}</div></section>'
                    for n, t, b in SECTIONS)
-    cover = panel(hi={"HOME", "PLAY", "REC", "SEQ"}, title="Allegro Suite")
+    cover = panel(hi={"HOME", "PLAY", "REC", "SEQ"}, title="The Teyp Suite")
     page = f"""<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Allegro Suite Handbuch</title><style>{CSS}</style></head><body>
+<title>The Teyp Suite Handbuch</title><style>{CSS}</style></head><body>
 <header class="cover"><div class="ver">handbuch · firmware 2026-11</div>
-<h1>tapey</h1>
+<h1>teyp</h1>
 <div style="max-width:880px">{cover}</div>
 <p class="sub">Ein Synthesizer mit Tonband: sechs Spuren, 256 Takte, zwölf Klangerzeuger.</p></header>
 <nav>{nav}</nav>
 <main>{body}</main>
-<footer>Allegro Suite läuft auf dem FM-1. Die Zeichnungen zeigen das Bedienfeld schematisch, Orange markiert die Elemente des
+<footer>The Teyp Suite läuft auf dem FM-1. Die Zeichnungen zeigen das Bedienfeld schematisch, Orange markiert die Elemente des
 Abschnitts.</footer>
 </body></html>"""
     with open(OUT, "w", encoding="utf-8") as f:

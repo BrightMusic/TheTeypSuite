@@ -32,7 +32,10 @@ enum { UH_MSG_NONE, UH_MSG_ON, UH_MSG_OFF, UH_MSG_MIDI, UH_MSG_NOMIDI, UH_MSG_LO
 #define UH_MAX_ERRORS 16u
 
 static uint8_t uh_rx[64 + 4] __attribute__((aligned(4)));
-static uint8_t uh_cfg[320];                                  /* a configuration, cut short if longer */
+static uint8_t uh_cfg[16];                                   /* a configuration's head (the rest is parsed as it comes,
+                                                             * uh_ps: 2026-12-18, it was cut at 320 bytes) */
+static uh_ps_t *uh_ps;                                       /* set: uh_ctl's IN data goes to this parse */
+static uh_midi_t *uh_pm;
 static struct {
     uint8_t want;                                       /* requested mode (main loop) */
     uint8_t on;                                         /* the port is a host */
@@ -131,7 +134,10 @@ static int uh_ctl(uint8_t addr, uint8_t rt, uint8_t rq, uint16_t val, uint16_t i
                 n = 64u;
             fm1_usb_rx_sync();
             for (i = 0; i < n && got + i < len; i++)
-                out[got + i] = ep0buf[i];
+                if (uh_ps)
+                    uh_ps_byte(uh_ps, uh_pm, ep0buf[i]);
+                else
+                    out[got + i] = ep0buf[i];
             sie_wr(S_CSR0, 0);                          /* RxPktRdy done */
             got += n;
             if (n < mps)
@@ -200,18 +206,17 @@ static int uh_probe(uint8_t depth, uh_midi_t *m)
     if (r < 9)
         return 0;
     total = (uint32_t)(uh_cfg[2] | uh_cfg[3] << 8);
-    if (total > sizeof uh_cfg)
-        total = sizeof uh_cfg;
-    if (total > 9u) {
-        r = uh_ctl(addr, 0x80, 6, 0x0200, 0, (uint16_t)total, uh_cfg, mps);
-        if (r < 9)
-            return 0;
-        total = (uint32_t)r;
-    }
     if (cls == 9u)                                      /* a hub */
         return depth == 0u ? uh_hub_probe(addr, mps, uh_cfg[5], m) : 0;
-    if (!uh_parse_midi(uh_cfg, total, m))
-        return 0;
+    {                                                   /* the whole configuration, parsed as it comes */
+        uh_ps_t ps = {{0}};
+        *m = (uh_midi_t){0};
+        uh_ps = &ps, uh_pm = m;
+        r = uh_ctl(addr, 0x80, 6, 0x0200, 0, (uint16_t)(total < 9u ? 9u : total), 0, mps);
+        uh_ps = 0, uh_pm = 0;
+        if (r < 9 || !m->found)
+            return 0;
+    }
     if (uh_ctl(addr, 0x00, 9, m->cfg, 0, 0, 0, mps) < 0)   /* SET_CONFIGURATION */
         return 0;
     if (m->alt && uh_ctl(addr, 0x01, 11, m->alt, m->iface, 0, 0, mps) < 0)   /* SET_INTERFACE */
@@ -359,19 +364,27 @@ static void uh_host_up(void)
 /* a device is on the line: reset the bus and find the MIDI endpoint */
 static void uh_connect(void)
 {
-    uh_midi_t m;
+    uh_midi_t m = {0};
     if (sie_rd(S_DEVCTL) & 0x20u) {                     /* low speed (FSDev is bit 6, LSDev bit 5) */
         if (!uh.tried)
             uh.msg = UH_MSG_LOW;                        /* said once per attach, as NO MIDI is */
         uh.tried = 1;
         return;
     }
-    sie_wr(S_POWER, 0x08u);                             /* bus reset */
-    uh_wait(30);
-    sie_wr(S_POWER, 0);
-    uh_wait(30);
-    uh.next_addr = UH_FIRST_ADDR;
-    if (uh_probe(0, &m)) {
+    for (int k = 0; k < 3; k++) {                       /* (three tries, a slow device given more time after its reset:
+                                                         * The Teyp Suite, 2026-12-18) */
+        sie_wr(S_POWER, 0x08u);                         /* bus reset */
+        uh_wait(30);
+        sie_wr(S_POWER, 0);
+        uh_wait(k ? 150u : 50u);
+        uh.next_addr = UH_FIRST_ADDR;
+        if (uh_probe(0, &m))
+            break;
+        m.found = 0;
+        if (!(sie_rd(S_DEVCTL) & 0x40u) && !(sie_rd(S_DEVCTL) & 0x20u))   /* (gone: no more tries) */
+            break;
+    }
+    if (m.found) {
         uh_start_ep(&m);
         uh.msg = UH_MSG_MIDI;
         uh.tried = 0;

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
-"""Allegro Suite's resource region (fm1-base's device/res.c; fm1.toml resources): what the firmware keeps out of its image,
+"""The Teyp Suite's resource region (fm1-base's device/res.c; fm1.toml resources): what the firmware keeps out of its image,
 written by the installer after an update and read in place. Its sections:
   N9S1  the 909 cymbals' samples (tools/gen_909res.py: dsp/d909.c reads them)
   LFT1  the large type faces (tools/gen_font.py LARGE, blob: app/gfx_thetapesuite.c loom_large_load)

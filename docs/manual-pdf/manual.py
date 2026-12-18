@@ -20,7 +20,7 @@ story = []
 # =============================================================== cover
 def cover(c, doc):
     c.saveState()
-    c.setFillColor(INK); c.setFont("LK", 92); c.drawString(ML - 4, H - 150, "tapey")
+    c.setFillColor(INK); c.setFont("LK", 92); c.drawString(ML - 4, H - 150, "teyp")
     c.setFont("LL", 15); c.drawString(ML, H - 182, "event-tape groovebox")
     c.drawString(ML, H - 200, "für das m-vave fm-1")
     c.setFont("LB", 15); c.drawString(W - MR - 150, H - 182, "bedienungs-")
@@ -49,7 +49,7 @@ def cover(c, doc):
 def body_page(c, doc):
     c.saveState()
     c.setFont("M", 6.6); c.setFillColor(GREY)
-    c.drawString(ML, H - 34, "tapey · bedienungsanleitung")
+    c.drawString(ML, H - 34, "teyp · bedienungsanleitung")
     c.drawRightString(W - MR, H - 34, cur["ch"])
     c.setStrokeColor(LGREY); c.setLineWidth(0.5); c.line(ML, H - 41, W - MR, H - 41)
     c.drawString(ML, 30, VER)
@@ -67,15 +67,15 @@ def notice():
     out = [Mark(""), P(A("((0))"), ps("n0", fontName="M", fontSize=11, spaceAfter=4)),
            P("hinweis. bitte zuerst lesen.", ps("nh", fontName="LK", fontSize=26, leading=30, spaceAfter=18))]
     items = [
-        ("inoffizielle firmware", "tapey ist eine freie firmware für das m-vave fm-1. sie ersetzt die originale "
+        ("inoffizielle firmware", "teyp ist eine freie firmware für das m-vave fm-1. sie ersetzt die originale "
          "firmware des geräts. installieren und benutzen geschieht auf eigene gefahr. der web-installer kann die "
          "firmware von m-vave jederzeit zurückspielen, und ein fm-1, das wiederholt abstürzt, startet in einem "
          "abgesicherten modus – festfahren ist also schwer."),
         ("vorher sichern", "songs, eigene presets und samples lassen sich über die backup-seite auf einen computer "
          "sichern und zurückspielen. vor einem update immer sichern."),
-        ("herkunft", "tapey ist loom-8 von charles vestal, umgebaut zu einem op-1-artigen tape-workflow. es baut auf "
+        ("herkunft", "teyp ist loom-8 von charles vestal, umgebaut zu einem op-1-artigen tape-workflow. es baut auf "
          "fm1-base und felucca-bsp auf (felucca von leo kuroshita, hügelton instruments). die arbeitsweise verdankt "
-         "viel dem op-1 von teenage engineering; tapey ist weder mit teenage engineering noch mit m-vave verbunden."),
+         "viel dem op-1 von teenage engineering; teyp ist weder mit teenage engineering noch mit m-vave verbunden."),
         ("lizenz", "die firmware als ganzes steht unter der gpl-3.0 (wegen der acid-engine und der 909-modelle); "
          "die meisten einzelnen dateien unter der mpl-2.0. eine vollständige liste der quellen steht in kapitel 16."),
         ("lautstärke", "kopfhörer erst aufsetzen, nachdem MASTER leise gedreht ist. presets, resonante filter und "
@@ -121,7 +121,7 @@ story.append(Spacer(1, 1))   # placeholder, replaced below
 # =============================================================== 1 hardware
 story += chapter(1, "hardware-überblick",
     "das fm-1 hat vier drehregler links, ein quadratisches farbdisplay, vier knobs, zwölf tasten und eine tastatur "
-    "mit 27 tasten. tapey gibt jedem bedienelement eine feste aufgabe – die zwei zeilen unten im display sagen "
+    "mit 27 tasten. teyp gibt jedem bedienelement eine feste aufgabe – die zwei zeilen unten im display sagen "
     "immer, was es auf der aktuellen seite tut.",
     [("1.1", "bedienelemente"), ("1.2", "anschlüsse")])
 def panel_fig(c, aw, h):
@@ -167,13 +167,13 @@ story += section("1.2", "anschlüsse", table([
 story += chapter(2, "installieren & einschalten", None, [("2.1", "firmware aufspielen"), ("2.2", "ohne fm-1 ausprobieren"), ("2.3", "einschalten")])
 story += section("2.1", "firmware aufspielen",
     P("schließe das fm-1 per usb an einen computer an und öffne den web-installer in chrome oder edge. "
-      "spiele die datei " + A("<b>thetapesuite.fwsc</b>") + " auf (sie liegt im build-ordner von tapey). "
+      "spiele die datei " + A("<b>thetapesuite.fwsc</b>") + " auf (sie liegt im build-ordner von teyp). "
       "nach dem schreiben der firmware legt der installer noch die ressourcen dazu: die 909-becken und die "
       "große schrift."),
     Note("der installer kann jederzeit die originale m-vave-firmware zurückspielen. songs und presets "
          "vorher über die backup-seite sichern.", "wichtig"))
 story += section("2.2", "ohne fm-1 ausprobieren",
-    P("tapey läuft auch im browser: " + A("<b>Allegro Suite-im-Browser.bat</b>") + " im projektordner startet den emulator. "
+    P("teyp läuft auch im browser: " + A("<b>The Teyp Suite-im-Browser.bat</b>") + " im projektordner startet den emulator. "
       "die tastatur des computers wird zum fm-1:"),
     table([["computer", "fm-1"],
            ["Q W E R T Y U I", "weiße tasten 1–8"], ["A S D F G H J K", "weiße tasten 9–16"],
@@ -181,8 +181,8 @@ story += section("2.2", "ohne fm-1 ausprobieren",
            ["esc (halten)", K("HOME")], ["/ (halten)", K("SEQ")], ["z / x", "oktave runter / hoch"],
            ["pfeil hoch / runter", "SELECT drehen"]], [120, BW - 120]))
 story += section("2.3", "einschalten",
-    P("beim einschalten öffnet tapey den song, der zuletzt gespeichert oder geladen wurde, auf der tape-seite. "
-      "es gibt nichts zu laden und nichts zu speichern: tapey speichert selbst (kapitel 13)."),
+    P("beim einschalten öffnet teyp den song, der zuletzt gespeichert oder geladen wurde, auf der tape-seite. "
+      "es gibt nichts zu laden und nichts zu speichern: teyp speichert selbst (kapitel 13)."),
     P("stürzt das fm-1 mehrmals hintereinander ab, startet es im abgesicherten modus. von dort kannst du über den "
       "installer eine andere firmware aufspielen."))
 
@@ -299,7 +299,7 @@ story += [table([
 
 # =============================================================== 6 workflow
 story += chapter(6, "workflow: das tape",
-    "tapey hat keine patterns. du spielst auf ein langes tape mit sechs spuren und bearbeitest es, indem du es "
+    "teyp hat keine patterns. du spielst auf ein langes tape mit sechs spuren und bearbeitest es, indem du es "
     "schneidest: ein stück abheben, woanders ablegen, teilen, verbinden, löschen. wie am op-1 – nur dass jeder "
     "schnitt auf einem taktstrich sitzt und alles im takt bleibt.",
     [("6.1", "noten statt audio"), ("6.2", "stücke, schnitte, clipboard"), ("6.3", "begriffe"), ("6.4", "grenzen")])
@@ -383,7 +383,7 @@ story += section("6.4", "grenzen", table([
     ["spuren", "6 (T1–T6), jede mit eigenem sound und eigener engine"],
     ["länge", "256 takte (8,5 minuten bei 120 bpm)"],
     ["ereignisse", "4096 auf dem tape (noten und knob-bewegungen, alle spuren); rund 2800 passen beim speichern "
-                   "in einen song-platz, darüber meldet tapey MEMORY FULL"],
+                   "in einen song-platz, darüber meldet teyp MEMORY FULL"],
     ["auflösung", "24 ticks pro sechzehntel (96 pro viertel), ohne quantisierung aufgenommen"],
     ["clipboard", "1024 ereignisse"],
 ], [96, BW - 96], head=False))
@@ -401,7 +401,7 @@ def steps(items):
     return out
 story += section("7.1", "ein beat", *steps([
     "drücke " + K("HOME") + " für die tape-seite. drehe ALGORITHM, bis die tag-zeile <b>T1 kit</b> zeigt.",
-    "halte " + K("REC") + " und drücke " + K("PLAY") + ". tapey zählt einen takt ein, dann läuft die aufnahme.",
+    "halte " + K("REC") + " und drücke " + K("PLAY") + ". teyp zählt einen takt ein, dann läuft die aufnahme.",
     "spiele auf den schwarzen tasten: " + B_(1) + " ist die kick, " + B_(2) + " die snare, " + B_(3) + " die hihat.",
     K("PLAY") + " stoppt. der playhead springt dorthin zurück, wo du gestartet hast.",
     "nicht gut geworden? " + K("HOME") + " + " + K("REC") + " nimmt den ganzen take zurück.",
@@ -415,7 +415,7 @@ story += section("7.2", "ein loop", *steps([
 ]), Note("hältst du schon während des einzählers eine taste, landet die note auf dem ersten schlag des takts."))
 story += section("7.3", "bass und akkorde", *steps([
     "ALGORITHM auf T2. PRESETS blättert durch die sounds, bis dir ein bass gefällt.",
-    "tippe " + K("OCT−") + " zweimal schnell: die tastatur liegt eine oktave tiefer. tapey merkt sich das für diese spur.",
+    "tippe " + K("OCT−") + " zweimal schnell: die tastatur liegt eine oktave tiefer. teyp merkt sich das für diese spur.",
     K("REC") + " + " + K("PLAY") + " und spiele die basslinie in den loop.",
     "ALGORITHM auf T3, ein pad-preset, und nimm akkorde auf – mehrere tasten gleichzeitig.",
 ]))
@@ -526,7 +526,7 @@ story += section("9.1", "die werkzeuge", table([
     [W_(6), "LOOP", "loop an oder aus."],
     [W_(7), "TO START", "playhead an den anfang (des loops, wenn an)."],
     [W_(8), "INSERT", "ein leerer takt am playhead, auf allen spuren: alles danach rückt einen takt nach hinten. "
-                      "fällt dabei etwas aus takt 256, fragt tapey vorher."],
+                      "fällt dabei etwas aus takt 256, fragt teyp vorher."],
     [W_(9), "MEMO", "das lesezeichen: der erste druck setzt es, danach springt der playhead dorthin."],
 ], [52, 58, BW - 110], bold_first=False))
 story += section("9.2", "alle spuren",
@@ -585,7 +585,7 @@ story += section("10.3", "presets",
     P("eigenen sound behalten: auf einer sound-seite " + K("SAVE") + " halten und eine weiße taste drücken – der "
       "sound wird zu diesem user-preset."))
 story += section("10.4", "echte instrumente",
-    P("für akustische klänge hat tapey zwei wege. die " + A("sample") + "-engine spielt aufnahmen der versilian "
+    P("für akustische klänge hat teyp zwei wege. die " + A("sample") + "-engine spielt aufnahmen der versilian "
       "studios chamber orchestra 2 (cc0): klavier, kontrabass, streicher, brass und flöte, dazu ein orchester-hit. "
       "die " + A("fm6") + "-engine bringt klassische dx7-stimmen: e-pianos, nylon-gitarre, harfe, clavinet, "
       "orgeln, brass, streicher, glocken, mallets und flöte."),
@@ -658,7 +658,7 @@ story += section("12.3", "lfo (global)",
       "KNOB 2 rate (16 takte bis 1/16 synchron, dann frei), KNOB 3 amount, KNOB 4 ziel (cutoff, reso, pitch, pan, "
       "volume, FX I, FX II, character). die schwarzen tasten wählen die spuren, die er bewegt."))
 story += section("12.4", "tuning und makam",
-    P("tapey kann jeden notennamen um bis zu ±50 cent verstimmen – in allen oktaven. so spielen sich vierteltöne "
+    P("teyp kann jeden notennamen um bis zu ±50 cent verstimmen – in allen oktaven. so spielen sich vierteltöne "
       "für makam und maqam."),
     table([["knob", "funktion"],
            ["KNOB 1 NOTE", "der notenname (oder einfach die taste drücken)."],
@@ -679,19 +679,19 @@ story += section("12.5", "setup", table([
 
 # =============================================================== 13 songs
 story += chapter(13, "songs & speichern",
-    "tapey hat drei song-plätze, »Song 1« bis »Song 3«. jeder hält ein tape mit allen sounds, dem mix und dem tempo.",
+    "teyp hat drei song-plätze, »Song 1« bis »Song 3«. jeder hält ein tape mit allen sounds, dem mix und dem tempo.",
     [("13.1", "automatisch speichern"), ("13.2", "die songs-seite"), ("13.3", "backup")])
 story += section("13.1", "automatisch speichern",
     P("ein song speichert sich selbst in seinen platz – " + A("1,5 sekunden") + " nach einer änderung, sobald der "
       "transport steht und es still ist (ein schreibvorgang würde den klang unterbrechen). beim einschalten öffnet "
-      "tapey den zuletzt gespeicherten oder geladenen song."))
+      "teyp den zuletzt gespeicherten oder geladenen song."))
 story += section("13.2", "die songs-seite",
     P(K("SAVE") + " speichert sofort und öffnet die songs-seite. KNOB 1 wählt, was " + K("SEL") + " tut, KNOB 2 den "
       "song; " + K("HOME") + " führt zurück."),
     table([["aktion", "was passiert"],
            ["load", "einen anderen song öffnen (der offene ist ja schon gespeichert)."],
            ["save to", "den offenen song in einen anderen platz kopieren."],
-           ["new song", "ein leerer song im ersten freien platz – oder, wenn keiner frei ist, statt des offenen (tapey fragt)."],
+           ["new song", "ein leerer song im ersten freien platz – oder, wenn keiner frei ist, statt des offenen (teyp fragt)."],
            ["random presets", "T2 bis T6 bekommen je ein zufälliges werks-preset für ihre rolle."],
            ["all notes off", "beendet hängende noten."]], [90, BW - 90]),
     P("schneller: " + K("SAVE") + " halten und " + W_("1–3") + " speichert in diesen platz."))
@@ -708,7 +708,7 @@ story += section("14.1", "midi",
       "externen synth. CLOCK (GLO › Setup) empfängt oder sendet den takt; metronom und einzähler laufen mit einem "
       "externen clock weiter."))
 story += section("14.2", "usb",
-    P("als usb-midi-host spielt tapey ein keyboard oder steuert einen synth – über einen aktiven hub (GLO › Setup › "
+    P("als usb-midi-host spielt teyp ein keyboard oder steuert einen synth – über einen aktiven hub (GLO › Setup › "
       "USB PORT). über usb-audio kommen zehn kanäle zum computer: der master auf 1 und 2, jede spur auf einem eigenen "
       "paar danach."))
 story += section("14.3", "bluetooth",
@@ -735,7 +735,7 @@ story += [table([
 
 # =============================================================== 16 credits
 story += chapter(16, "credits & lizenz", None, [])
-cred = ("tapey: loom-8 von charles vestal, umgebaut zum tape. plattform: fm1-base und felucca-bsp (mpl-2.0), aus "
+cred = ("teyp: loom-8 von charles vestal, umgebaut zum tape. plattform: fm1-base und felucca-bsp (mpl-2.0), aus "
         "felucca von leo kuroshita (hügelton instruments). cane und voile: mutable instruments braids von emilie gillet "
         "(mit). fm6: melodees fm6 von kerem kilic (ellic studio), teile von leo kuroshita, nach dexed von pascal "
         "gauthier (gpl-3.0) und msfa (apache-2.0). acid: die 303 von x0x, aus open303 von robin schmidt (mit), mit "
@@ -747,8 +747,8 @@ cred = ("tapey: loom-8 von charles vestal, umgebaut zum tape. plattform: fm1-bas
         "henri david (mpl-2.0), mit dem sbc-encoder von android (apache-2.0) und micro-ecc von kenneth mackay "
         "(bsd-2-clause). schriften: barlow und terminus (sil ofl 1.1).")
 story += [P(cred), Spacer(1, 10),
-          P("tapey ist als ganzes gpl-3.0-only (wegen der acid-engine und der 909-modelle); die meisten dateien stehen "
-            "einzeln unter der mpl-2.0. die arbeitsweise von loom-8 verdankt viel dem op-xy, die von tapey dem op-1 – "
+          P("teyp ist als ganzes gpl-3.0-only (wegen der acid-engine und der 909-modelle); die meisten dateien stehen "
+            "einzeln unter der mpl-2.0. die arbeitsweise von loom-8 verdankt viel dem op-xy, die von teyp dem op-1 – "
             "keines von beiden ist mit teenage engineering verbunden.", "small")]
 
 # =============================================================== the index page
@@ -783,8 +783,8 @@ for f in story:
     fixed.append(f)
 story = fixed
 
-doc = BaseDocTemplate(sys.argv[1], pagesize=A4, title="Allegro Suite – Bedienungsanleitung", author="Allegro Suite",
-                      subject="Bedienungsanleitung für Allegro Suite auf dem M-VAVE FM-1")
+doc = BaseDocTemplate(sys.argv[1], pagesize=A4, title="The Teyp Suite – Bedienungsanleitung", author="The Teyp Suite",
+                      subject="Bedienungsanleitung für The Teyp Suite auf dem M-VAVE FM-1")
 doc.addPageTemplates([
     PageTemplate("cover", [Frame(ML, MB_, W - ML - MR, 40, id="c", leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)], onPage=cover),
     PageTemplate("wide", [Frame(ML, MB_, W - ML - MR, H - MT - MB_, id="w", leftPadding=0, rightPadding=0)], onPageEnd=body_page),

@@ -1,4 +1,4 @@
-# Allegro Suite demo: hip hop, boom bap, 90 BPM swung, C minor (Cm9 Fm9 Bb9 Ebmaj9). (tools/demos/render.sh renders it; its
+# The Teyp Suite demo: hip hop, boom bap, 90 BPM swung, C minor (Cm9 Fm9 Bb9 Ebmaj9). (tools/demos/render.sh renders it; its
 # bank is build/demos/hiphop.bin: a bar of the funky drummer and a horn stab made by tools/demos/make_banks.py,
 # private.)
 #   T1 slice: the funky drummer in 16, mono, re-chopped and swung, its pitch two semitones down (heavier), through

@@ -1,6 +1,6 @@
-# Building Allegro Suite
+# Building The Teyp Suite
 
-Allegro Suite is an app on [fm1-base](https://github.com/charlesvestal/fm1-base) (in `base/`, a git submodule, with
+The Teyp Suite is an app on [fm1-base](https://github.com/charlesvestal/fm1-base) (in `base/`, a git submodule, with
 [felucca-bsp](https://github.com/hugelton/felucca-bsp) inside it as `base/bsp`). Clone with the submodules:
 
 ```
@@ -50,17 +50,17 @@ On Linux x86-64 the toolchain runs natively and Docker is not needed.
 ```
 ./build.sh                    # the firmware: app/build/thetapesuite.fwsc
 ./build.sh --host             # the host simulator: app/build/host/thetapesuite_host
-./build.sh --web              # the browser emulator: app/build/emu/ (fm1-base's page; Allegro Suite's bits: app/web/emu/)
+./build.sh --web              # the browser emulator: app/build/emu/ (fm1-base's page; The Teyp Suite's bits: app/web/emu/)
 ```
 
 `JIELI_TOOLCHAIN` and `AC79_SDK` override the default locations (`~/.jieli/toolchain`, `~/fw-AC79_AIoT_SDK`).
-`./build.sh --release 0.1` makes a release build: the package is `app/build/allegro-0.1.fwsc`, its identity
+`./build.sh --release 0.1` makes a release build: the package is `app/build/teyp-0.1.fwsc`, its identity
 FM-1_10XXYYZZ (a dev build's is FM-1_1000).
 
-The build generates `app/build/gen/` (fm1-base's fonts for its own screens, Allegro Suite's fonts, the wavetables, the
-factory samples, the screen reader's words link, this build's number). It runs Allegro Suite's size pass
+The build generates `app/build/gen/` (fm1-base's fonts for its own screens, The Teyp Suite's fonts, the wavetables, the
+factory samples, the screen reader's words link, this build's number). It runs The Teyp Suite's size pass
 (`tools/size_fns.py`: the code that never runs per sample built with LLVM's `minsize`), and checks: no
-soft-double routine (a `double` crept in), no register access outside felucca-bsp (Allegro Suite's own second core,
+soft-double routine (a `double` crept in), no register access outside felucca-bsp (The Teyp Suite's own second core,
 `app/cpu1/`, aside), nothing in RAM code calling the flash (the second core's loop aside), no 64-bit multiply
 inlined beside a load, and the image, RAM and pool sizes.
 
@@ -80,7 +80,7 @@ against `app/build/thetapesuite.fwsc`; the browser build; and the whole app in f
 and the layout audit. Silent: the audio goes to WAV files. fm1-base's own tests: `base/tests/run_tests.sh`.
 
 `app/build/host/thetapesuite_host SCRIPT OUTDIR` runs one script: fm1-base's commands are at the top of
-`base/host/plat_host.c`, Allegro Suite's own at the top of `app/host.c`. `tools/gen_screens.sh` makes the manual's
+`base/host/plat_host.c`, The Teyp Suite's own at the top of `app/host.c`. `tools/gen_screens.sh` makes the manual's
 screenshots (`tools/manual_screens.xy`).
 
 ## Install
@@ -113,10 +113,10 @@ A release is built on GitHub from its tag, so anyone can check that the package 
 [`zvenson/fm1-build` at `v1`](https://github.com/zvenson/fm1-build/tree/v1) (as X0X and Melodee do). The builder
 checks out the tagged commit, installs JieLi's Linux toolchain and the AC79 SDK at its fixed tag, runs
 `./build.sh --release X.Y` (with fm1-base and felucca-bsp at the commits this one links) and `tests/run_tests.sh`
-(a failing test stops the release), then signs build provenance for `thetapesuite-X.Y.fwsc` and `allegro-X.Y-app.bin`. The
+(a failing test stops the release), then signs build provenance for `thetapesuite-X.Y.fwsc` and `teyp-X.Y-app.bin`. The
 Firmware Hub shows such packages as built from source.
 
-1. Write the notes first, as a draft: `gh release create vX.Y --draft --title "Allegro Suite X.Y" --notes-file NOTES.md`
+1. Write the notes first, as a draft: `gh release create vX.Y --draft --title "The Teyp Suite X.Y" --notes-file NOTES.md`
    (the workflow keeps a draft's notes; without one it makes a draft from the commits).
 2. Push the tag: `git tag vX.Y && git push origin vX.Y`. The workflow builds, tests, attests, checks the SHA-256 sums
    and the signatures against the builder, the tag and the commit, then publishes the draft. A tag with a suffix
@@ -134,7 +134,7 @@ To check a downloaded package yourself (GitHub CLI, signed in):
 tag=vX.Y repo=charlesvestal/fm1-loom
 gh release download "$tag" --repo "$repo" --dir build/verify --pattern '*.fwsc'
 git fetch origin "refs/tags/$tag:refs/tags/$tag"
-gh attestation verify "build/verify/allegro-${tag#v}.fwsc" --repo "$repo" \
+gh attestation verify "build/verify/teyp-${tag#v}.fwsc" --repo "$repo" \
   --signer-workflow zvenson/fm1-build/.github/workflows/build.yml \
   --source-ref "refs/tags/$tag" --source-digest "$(git rev-parse "$tag^{commit}")"
 ```

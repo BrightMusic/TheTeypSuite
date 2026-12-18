@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* Allegro Suite in fm1-base's host simulator (base/host/plat_host.c, which has the common commands): Allegro Suite's platform
+/* The Teyp Suite in fm1-base's host simulator (base/host/plat_host.c, which has the common commands): The Teyp Suite's platform
  * extras as the simulator has them, its checks and its commands. Included by app.c, inside plat_host.c (its statics:
  * now_ms, enc_acc, store, run_ms ...). Tracks, patterns, steps and scenes count from 1 in a script, as the screen
  * shows them; "expect step" reports the playhead 0-based (eng_step).
@@ -56,7 +56,7 @@ unsigned host_smp_mask;                             /* the samples the voices pl
 
 static float meter_avg, meter_peak, host_load;      /* the last "meter", the model's load now (below) */
 
-/* ---- Allegro Suite's platform extras (app.h), simulated */
+/* ---- The Teyp Suite's platform extras (app.h), simulated */
 static uint32_t cpu_peak;
 uint32_t plat_cpu_peak_pct(void)
 {
@@ -425,7 +425,7 @@ static int ieq(const char *a, const char *b);
 static int param_of(const char *s);
 static const char *const MN[NMS] = {"lo", "mid", "hi", "-", "-4", "-5", "-6", "-7", "perc", "mel",
                                     "comp", "pump", "pumpby", "release", "accent", "level"};
-/* fm1-base's expect, for Allegro Suite's own state with one value */
+/* fm1-base's expect, for The Teyp Suite's own state with one value */
 int app_expect(const char *what, int *got)
 {
     if (!strcmp(what, "playing"))
@@ -1282,6 +1282,25 @@ static int song_cmd(const char *cmd)
         if (t < 0 || t >= NTRK || k < 0 || k >= NUSER_PRESETS || !preset_apply(t, NPRESETS + k))
             host_die("no user preset", w[2]);
         run_ms(1);
+    } else if (!strcmp(cmd, "apmeasure")) {         /* Adjust's pictures: ink top/bottom from their middle (h 60, 76) */
+        for (int pic = 1; pic <= AP_SUN; pic++)
+            for (int hh = 60; hh <= 76; hh += 16) {
+                int top = 999, bot = -999;
+                static uint16_t ref[240 * 136];
+                cv_begin(240, 136, K_BG);
+                memcpy(ref, cv_px, sizeof ref);
+                for (int vi = 0; vi <= 10; vi++) {
+                    cv_begin(240, 136, K_BG);
+                    ap_draw(pic, 120.0f, 68.0f, hh == 60 ? 54.0f : 50.0f, (float)hh, (float)vi / 10.0f, vi * 127 / 10, KNOB_C[0]);
+                    for (int y = 0; y < 136; y++)
+                        for (int x = 0; x < 240; x++)
+                            if (cv_px[y * 240 + x] != ref[y * 240 + x]) {
+                                if (y - 68 < top) top = y - 68;
+                                if (y - 68 > bot) bot = y - 68;
+                            }
+                }
+                printf("AP %d h %d top %d bot %d\n", pic, hh, top, bot);
+            }
     } else if (!strcmp(cmd, "preset")) {            /* preset T NAME [ENGINE] (NAME: _ for spaces) */
         int pick = -1;
         t = atoi(w[1]) - 1;

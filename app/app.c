@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* Allegro Suite on fm1-base: the app's unity build (compiled into fm1-base's device/unity.c after the platform, and into its
- * simulator host/plat_host.c) and the glue between fm1-base's contract (app.h) and Allegro Suite's parts: its drawing
+/* The Teyp Suite on fm1-base: the app's unity build (compiled into fm1-base's device/unity.c after the platform, and into its
+ * simulator host/plat_host.c) and the glue between fm1-base's contract (app.h) and The Teyp Suite's parts: its drawing
  * (gfx_thetapesuite.c), the engine (engine.c; the DSP and the sequencer in dsp/ and seq/, their own -O2 units), the project
  * (project.c), the pages (pages.c), the input (ui.c), the user sample bank over USB (samples.c), and on the FM-1 its
  * platform extras (plat_thetapesuite.c: the second core, the profiler's clock, the supplies). */
@@ -51,7 +51,7 @@ static int store_clear_of_bank(void)
     return 1;
 }
 
-/* the lights: Allegro Suite's (the unlit buttons glowing, keys dim, PLAY green or red) on fm1-base's plat_lights */
+/* the lights: The Teyp Suite's (the unlit buttons glowing, keys dim, PLAY green or red) on fm1-base's plat_lights */
 void loom_lights(uint32_t buttons, uint32_t keys, int glow, uint32_t dim_keys, int red)
 {
     uint32_t play = 1u << B_PLAY, b = buttons, dim = glow ? ((1u << NB) - 1u) & ~buttons : 0u;
@@ -191,6 +191,8 @@ static void usb_host_poll(void)
 static int splash_frame(void);
 void app_frame(void)
 {
+    seq.send_notes = midi_out_on;                    /* MIDI OUT (System, 2026-12-18): set where it is read, each frame */
+    seq.clock = midi_out_on ? SEQ_CLK_SEND : SEQ_CLK_INTERNAL;
     plat_usb_audio_full(1);                         /* USB AUDIO: always full (2026-11-21: no knob; proj.usb_full not
                                                       * read): the computer gets the whole level, MASTER the speaker */
     if (splash_frame()) {                            /* (the splash's two seconds and its fade: no page yet) */
@@ -392,7 +394,7 @@ static int splash_frame(void)                        /* 1: the splash still has 
     return 0;
 }
 
-/* backup and restore over USB (fm1-base's backup.c): the slots and the presets as saved (Allegro Suite saves when asked:
+/* backup and restore over USB (fm1-base's backup.c): the slots and the presets as saved (The Teyp Suite saves when asked:
  * what is not saved stays so); no saving while a backup streams; a restore: everything from the flash again */
 int app_backup_playing(void) { return seq.playing != 0; }
 void app_backup_flush(void) {}
@@ -408,7 +410,7 @@ void app_backup_restored(void)
 }
 
 #ifdef PLAT_HOST
-#include "host.c"                                   /* the host simulator's part: Allegro Suite's checks and commands */
+#include "host.c"                                   /* the host simulator's part: The Teyp Suite's checks and commands */
 #endif
 
 /* the platform's own code after this (fm1-base's main_fm1.c) draws with its own fonts again */

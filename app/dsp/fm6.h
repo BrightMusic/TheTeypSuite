@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Allegro Suite's fm6 engine (synth.h EG_FM6): Melodee's FM6, a six-operator DX7-style FM voice (github.com/keremimo/melodee
+/* The Teyp Suite's fm6 engine (synth.h EG_FM6): Melodee's FM6, a six-operator DX7-style FM voice (github.com/keremimo/melodee
  * firmware/src/fm6_core.c and eng_fm6.c, Copyright (C) 2026 Kerem Kilic (Ellic Studio); portions Copyright (C) 2026
  * Leo Kuroshita (@kurogedelic), Hügelton Instruments), itself a restatement in C of MSFA (Copyright 2012 Google Inc.,
- * Apache-2.0) and Dexed (Copyright 2013-2025 Pascal Gauthier, GPL-3.0-or-later). dsp/fm6.c says what Allegro Suite kept.
+ * Apache-2.0) and Dexed (Copyright 2013-2025 Pascal Gauthier, GPL-3.0-or-later). dsp/fm6.c says what The Teyp Suite kept.
  *
  * The engine page: patch (one of the 24 factory voices, FM6_PATCH_N), bright (the modulators' level, about 64),
  * env (the modulators' envelope rates, about 64: lower faster, higher slower), detune (the carriers spread). The

@@ -98,6 +98,14 @@ t('p30_drei', S().a('tapekeep 2 2 9').tools().cut(4).cut(6).cut(8).glue(6).glue(
 # 31 ALL: leeres Papier liften und ablegen (das gemeinsame Stück reicht bis zum letzten leeren Papier)
 t('p31_all_lift_drop', S().a('tapekeep 2 3 4', 'tapekeep 3 3 4').tools().a('turn K2 1', 'wait 50').lift(3).paper(2, [3, 4], 0)
   .paper(3, [3, 4], 0).drop(8).paper(2, [8, 9], 1).paper(3, [8, 9], 1))
+# 32 ALL (2026-12-18, Schritte des Nutzers): Tape I leeres Papier 2-5, Tape II Noten 2-5, Cut bei 3 nur auf Tape I; LIFT ALL in
+# Takt 2 hebt die ganze Scene (bis Takt 5), kein Papier bleibt
+t('p32_all_lift_scene', S().a('tapekeep 1 2 5', 'tapenote 2 2 1 C4 100 1', 'tapenote 2 3 1 C4 100 1', 'tapenote 2 4 1 C4 100 1',
+  'tapenote 2 5 1 C4 100 1', 'turn PRESET -1', 'wait 50', 'expect trk 1').tools().cut(3).cuts(1, [3], 1).cuts(2, [3], 0)
+  .a('turn K2 1', 'wait 50').lift(2).paper(1, [2, 3, 4, 5], 0).paper(2, [2, 3, 4, 5], 0))
+# 33 ONE: ein Stück aus der Mitte eines Notenpapiers liften: dort kein Papier mehr
+t('p33_lift_loch', S().a('tapenote 2 1 1 C4 100 1', 'tapenote 2 6 1 C4 100 1').tools().cut(3).cut(5).lift(3).paper(2, [3, 4], 0)
+  .paper(2, [1, 2, 5, 6], 1))
 for k, v in T.items():
     open(os.path.join(HERE, k + '.xy'), 'w').write('\n'.join(v) + '\n')
 print(len(T))

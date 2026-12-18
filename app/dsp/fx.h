@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* Allegro Suite effects: the two send-effect tracks (fx I, fx II: one of chorus, delay, lofi, phaser, reverb each,
+/* The Teyp Suite effects: the two send-effect tracks (fx I, fx II: one of chorus, delay, lofi, phaser, reverb each,
  * four knobs of its own; the reverb lush or studio (fx II; the other modes gone 2026-11-25), as the SPU
  * reverbs) and the master section (3-band EQ with blend, compressor, limiter, group
  * levels).

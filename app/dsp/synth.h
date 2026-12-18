@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* Allegro Suite synth: a pool of voices playing eight engines (knit, rayon, jacquard, bellows, cane, voile, sample and slice),
+/* The Teyp Suite synth: a pool of voices playing eight engines (knit, rayon, jacquard, bellows, cane, voile, sample and slice),
  * each voice with two ADSRs, a state-variable filter, a character stage, an LFO and sends. (The kit, EG_DRUMLINE, is
  * dsp/drumline.c's.)
  *
@@ -15,11 +15,11 @@
 
 #define SY_SR 44100.0f
 #define NTRK 8                        /* instrument tracks (seq/pattern.h agrees) */
-#ifndef TAPEY_LEGACY                  /* (seq/pattern.h: the LOOM-8 parts off, tracks 7 and 8 among them) */
-#define TAPEY_LEGACY 0
+#ifndef TEYP_LEGACY                  /* (seq/pattern.h: the the original firmware parts off, tracks 7 and 8 among them) */
+#define TEYP_LEGACY 0
 #endif
 #ifndef NTRK_RUN
-#define NTRK_RUN (TAPEY_LEGACY ? NTRK : 5)  /* the instrument tracks that run (6: the tape's) */
+#define NTRK_RUN (TEYP_LEGACY ? NTRK : 5)  /* the instrument tracks that run (6: the tape's) */
 #endif
 #define SY_CHUNK 64                   /* control rate: envelopes, LFO, glides, locks */
 #define NVOICE 16                     /* synth voices, all tracks */
@@ -297,7 +297,7 @@ typedef struct {
 typedef struct synth synth_t;         /* opaque: dsp/synth.c */
 void synth_glfo_restart(synth_t *s);              /* the shared LFO from its start (the transport started) */
 float synth_glfo_now(const synth_t *s);            /* its value now, -1..1 (the page's picture) */
-#define SYNTH_BYTES (TAPEY_LEGACY ? 12288 : 12288)   /* room for the struct (checked at compile time in synth.c; 0: six tracks, ~11990 B on the host with the low cut, 2026-11-18) */
+#define SYNTH_BYTES (TEYP_LEGACY ? 12288 : 12288)   /* room for the struct (checked at compile time in synth.c; 0: six tracks, ~11990 B on the host with the low cut, 2026-11-18) */
 
 void synth_init(synth_t *s, uint8_t (*par)[NTP]);   /* par: the tracks' parameter arrays, NTRK + 1 of them (the conductor's, SY_GLFO_TRK: the shared LFO) */
 void synth_tempo(synth_t *s, float bpm);

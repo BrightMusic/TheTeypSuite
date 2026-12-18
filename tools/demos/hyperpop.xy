@@ -1,4 +1,4 @@
-# Allegro Suite demo: hyperpop, 160 BPM, A minor (F G Am Em). (tools/demos/render.sh renders it; its bank is
+# The Teyp Suite demo: hyperpop, 160 BPM, A minor (F G Am Em). (tools/demos/render.sh renders it; its bank is
 # build/demos/hyperpop.bin: a bar sung high and tuned hard, and an 808, both made by tools/demos/make_banks.py.)
 #   T1 kit: kick, clap and snare, metallic hats with rolls (multiply), the fm drum as a metallic hit, the
 #      kit's bus compressed and driven hard

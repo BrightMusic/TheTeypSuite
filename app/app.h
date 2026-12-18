@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* Allegro Suite: the project (everything that is saved), the app's entry points and its half of the contract with fm1-base
+/* The Teyp Suite: the project (everything that is saved), the app's entry points and its half of the contract with fm1-base
  * (base/device/unity.c, base/host/plat_host.c). Included first by fm1-base's unity build and by its simulator. */
 #pragma once
 #include <stdint.h>
@@ -9,20 +9,20 @@
 #include "dsp/synth.h"
 #include "dsp/fx.h"
 
-#define APP_NAME "THE TEYP SUITE"           /* (2026-11-25: was ALLEGRO SUITE) */
+#define APP_NAME "THE TEYP SUITE"           /* (2026-11-25: was TEYP SUITE) */
 #define APP_BATTERY_RAW                 /* (GLO's header: the battery's percent, plat_battery_raw, 2026-11-21) */
 #if !(defined(PLAT_HOST) && !defined(PLAT_WEB))
 #define ANN_DISABLED                    /* no screen reader on the FM-1 and in the browser (the simulator keeps its
                                          * message log: the tests read what the screen said) */
 #endif
 #define APP_BLOCK 256u                  /* frames a render (5.8 ms): fm1-base's USB audio input takes 256-frame halves
-                                         * at most (felucca-bsp usb.c); Allegro Suite's own platform had 512-frame halves,
+                                         * at most (felucca-bsp usb.c); The Teyp Suite's own platform had 512-frame halves,
                                          * each rendered as two 256-frame calls, which is what the simulator always did */
 #define FM1B_UAC_DEEP 1                 /* the USB audio input a half deeper: a song's busy blocks take most of their
                                          * time, which ran fm1-base's ring dry (holds in a recording; base/device/unity.c) */
 #define APP_CANVAS_PX (240u * 136u)     /* the tallest band, the main one, is 240 x 120; 136: a big card's upper half
                                         * down to row 160, Debug's BUFFER double (pages.c big_pass_begin, 2026-11-21) */
-#define APP_SYS_TEXT                    /* fm1-base's own screens (crash, update, restore, calibration) in Allegro Suite's faces:
+#define APP_SYS_TEXT                    /* fm1-base's own screens (crash, update, restore, calibration) in The Teyp Suite's faces:
                                          * gfx_thetapesuite.c app_sys_*; fm1-base's are then not linked (18 KB) */
 
 /* the store, all in the data area: the panel calibration (the platform's, where every fm1-base firmware keeps it),
@@ -31,8 +31,8 @@
  * beside them, 216 KB in three windows (dsp/sample.h SMP_REG*, plat_data): 0xC1000..0xDBFFF (108 KB, after the
  * projects, up to the calibration), fm1-base's PLAT_XDATA1 0xE5000..0xFBFFF (92 KB, above the update's staging)
  * and PLAT_XDATA0 0x93000..0x96FFF (16 KB, above the app area); app.c checks that no store object lies in them.
- * Nothing of Allegro Suite's is left free in the data area; above it, 0xE0000..0xE4FFF is the update's staging and
- * 0xFC000.. Felucca's settings pair (neither Allegro Suite's). LOOM-8 was never released, so this map did not have to
+ * Nothing of The Teyp Suite's is left free in the data area; above it, 0xE0000..0xE4FFF is the update's staging and
+ * 0xFC000.. Felucca's settings pair (neither The Teyp Suite's). the original firmware was never released, so this map did not have to
  * keep its own platform's (four slots); it does, but for the fourth slot: the same numbers at the same places, so
  * what a development build saved in slots 1 to 3 and the presets carry over (the sample bank moved: upload it
  * again) */
@@ -102,7 +102,7 @@ void app_redraw(void);
 #define APP_SYSEX                       /* the user sample bank over USB-MIDI (samples.c: F0 7D 46 4C) */
 int app_sysex(const uint8_t *p, uint32_t n);
 
-/* the host simulator's part (host.c): Allegro Suite's checks and commands, the screen reader's dump */
+/* the host simulator's part (host.c): The Teyp Suite's checks and commands, the screen reader's dump */
 #ifdef PLAT_HOST
 #define APP_HOST_EXPECT
 int app_expect(const char *what, int *got);
@@ -119,7 +119,7 @@ void app_host_ms(void);
 #define APP_HOST_CPU2                   /* the second core simulated in host.c (its work counted apart) */
 #endif
 
-/* Allegro Suite's own platform extras, beyond fm1-base's plat.h (its second core too: fm1.toml cpu2 = true): on the FM-1 in
+/* The Teyp Suite's own platform extras, beyond fm1-base's plat.h (its second core too: fm1.toml cpu2 = true): on the FM-1 in
  * plat_thetapesuite.c (felucca-bsp's helpers), in the simulator in host.c */
 uint32_t plat_cpu_peak_pct(void);       /* the render's peak load since the last call, % */
 uint32_t plat_cycles(void);             /* a cycle counter for the profiler (ISR) */
@@ -242,6 +242,7 @@ extern uint8_t proj_slot;               /* the slot loaded */
 
 void project_defaults(void);
 extern uint8_t tools_all;               /* the tape tools ONE (0) / ALL (1): the FM-1's own, kept (2026-12-13) */
+extern uint8_t midi_out_on;             /* System's MIDI OUT (2026-12-18) */
 void project_device_get(void);         /* the FM-1's own settings (Setup's, the theme) noted, and put back */
 void project_device_put(void);         /* into proj: a project loaded keeps them */
 void project_random_any(uint32_t seed);     /* (an erased song: tape 1 a random kit, the others a random engine's preset)

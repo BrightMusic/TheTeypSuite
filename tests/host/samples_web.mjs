@@ -213,8 +213,8 @@ print(json.dumps([[c, a] for c, a, _, _ in ls.frames(img)]))`));
   };
   const cases = [
     ["macOS: an earlier firmware's name", [["IAC Driver Bus 1", "IAC Driver Bus 1"], ["X0X FM-1", "X0X FM-1", 1]], true],
-    ["Windows: the ends named apart", [["Tapey FM-1", "MIDIOUT2 (Tapey FM-1)", 1], ["loopMIDI", "loopMIDI"]], true],
-    ["Windows: numbered", [["Tapey FM-1 0", "Tapey FM-1 1", 1], ["Digital Piano", "Digital Piano"]], true],
+    ["Windows: the ends named apart", [["The Teyp Suite FM-1", "MIDIOUT2 (The Teyp Suite FM-1)", 1], ["loopMIDI", "loopMIDI"]], true],
+    ["Windows: numbered", [["The Teyp Suite FM-1 0", "The Teyp Suite FM-1 1", 1], ["Digital Piano", "Digital Piano"]], true],
     ["Windows: USB-MIDI", [["USB-MIDI", "USB-MIDI", 1]], true],
     ["other gear only", [["Digital Piano", "Digital Piano"]], false],
   ];
@@ -224,7 +224,7 @@ print(json.dumps([[c, a] for c, a, _, _ in ls.frames(img)]))`));
     check(`findLink: ${what}`, !!l === found && !probed.some((n) => /IAC|Piano|loopMIDI/.test(n)));
     if (l) l.close();
   }
-  const { midi } = fm1([["Tapey FM-1", "Tapey FM-1", 1]], { busy: true });
+  const { midi } = fm1([["The Teyp Suite FM-1", "The Teyp Suite FM-1", 1]], { busy: true });
   check("findLink: a port another app holds is passed over", (await L.findLink(midi, 50)) === null);
 }
 console.log(bad ? "SAMPLES WEB FAILED" : "samples web: as thetapesuite_samples.py");

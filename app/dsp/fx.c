@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* Allegro Suite effects (fx.h): the send slots and the master section.
+/* The Teyp Suite effects (fx.h): the send slots and the master section.
  *
  * Send slots: each takes a mono send and adds a stereo return. The reverb is lush (Dattorro's plate) or
  * studio (the PlayStation SPU's small studio); 9W9's comb plate and the SPU's other modes are gone

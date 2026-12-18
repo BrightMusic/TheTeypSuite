@@ -71,27 +71,41 @@ static void sr_cols_clear(void)
 }
 static void sr_prev_stop(void) { eng_prev_smp = 0; }
 static int sr_prev_on(void) { return eng_prev_smp == &sr.ps && eng_prev_pos >= 0; }
-static uint32_t sr_room(uint32_t *v0, uint32_t *vend)
+/* the flash banks (2026-12-18, the user): A the rest of the window the bank ends in, B the windows after it (a take may
+ * cross one seam there); the user picks one (KNOB 3) before a take. A rest under 8 KB: no A */
+static uint8_t sr_bank;                          /* 0 A, 1 B */
+static void sr_banks(uint32_t *a0, uint32_t *ae, uint32_t *b0, uint32_t *be)
 {
     const uint8_t *h = plat_data(SMP_BANK_BASE);
     uint32_t end = SMP_BANK_HDR, off;
     int r;
+    *a0 = *ae = *b0 = *be = 0;
     if (h && sb_rd32(h) == SMP_BANK_MAGIC && SMP_BANK_VER_OK(h[4]) && h[6])
         end = SMP_BANK_HDR + sb_rd32(h + 8);
     end = (end + 0xFFFu) & ~0xFFFu;
     if (end >= SMP_BANK_SIZE || (r = smp_reg_of(end, &off)) < 0)
-        return 0;
-    *v0 = end;
-    if (smp_reg_v(r) + smp_reg_size(r) - end < 0x2000u && r + 1 < SMP_NREG)   /* (a rest too small for a take's
-                                                  * checkpoints: the next window's start) */
-        *v0 = smp_reg_v(++r);
-    *vend = smp_reg_v(r) + smp_reg_size(r);
-    if (r + 1 < SMP_NREG)                        /* (2026-12-18, the user: one room, never more after a save. The take
-                                                  * runs on from the rest of this window into the next (a sample may
-                                                  * cross one seam: smp_t adp2). No more moving on to a bigger later
-                                                  * window, which left this one's rest unused and showed more room
-                                                  * after a take was saved) */
-        *vend = smp_reg_v(r + 1) + smp_reg_size(r + 1);
+        return;
+    *a0 = end;
+    *ae = smp_reg_v(r) + smp_reg_size(r);
+    if (*ae - *a0 < 0x2000u)                     /* (too small for a take's checkpoints: no A) */
+        *ae = *a0;
+    if (r + 1 < SMP_NREG) {
+        *b0 = smp_reg_v(r + 1);
+        *be = *b0 + smp_reg_size(r + 1);
+        if (r + 2 < SMP_NREG)                    /* (one seam crossed: smp_t adp2) */
+            *be = smp_reg_v(r + 2) + smp_reg_size(r + 2);
+    }
+}
+static uint32_t sr_room(uint32_t *v0, uint32_t *vend)   /* the picked bank's room (none: 0) */
+{
+    uint32_t a0, ae, b0, be;
+    sr_banks(&a0, &ae, &b0, &be);
+    if (ae == a0 && be > b0)                     /* (no A: B) */
+        sr_bank = 1;
+    if (be == b0)
+        sr_bank = 0;
+    *v0 = sr_bank ? b0 : a0;
+    *vend = sr_bank ? be : ae;
     return *vend - *v0;
 }
 static uint32_t sr_ram_bytes(void)               /* the RAM a take may use (the effects' lines) */
@@ -113,14 +127,26 @@ static uint32_t sr_room_secs10(void)             /* the room now, tenths of a se
         room = sr.ram;
     return room / 68u * 128u * 10u / SR_RATE;    /* (68 bytes hold 128 samples: 64 of ADPCM, 4 of checkpoint) */
 }
-static void sr_room_snap(void)
+static uint32_t sr_room_all;                     /* A + B, bytes */
+static void sr_room_snap(void)                   /* (the picked bank's time left over the line; A + B beside) */
 {
-    uint32_t v0, ve;
+    uint32_t a0, ae, b0, be, v0, ve;
+    sr_banks(&a0, &ae, &b0, &be);
+    sr_room_all = (ae - a0) + (be - b0);
     sr_room_b = sr_room(&v0, &ve);
-    if (sr_room_b > sr_ram_bytes())
-        sr_room_b = sr.ram;
 }
 static uint32_t sr_room_shown10(void) { return sr_room_b / 68u * 128u * 10u / SR_RATE; }   /* (at the rate now) */
+static uint32_t sr_room_all10(void) { return sr_room_all / 68u * 128u * 10u / SR_RATE; }
+static uint32_t sr_play_end;                     /* (PLAY ended by itself: when; the switch still a moment, 2026-12-18) */
+static int sr_live(void)                         /* (audio comes in: the packets still counting; unplugged, a config can
+                                                  * linger, 2026-12-18) */
+{
+    static uint32_t lp, lt;
+    const uint32_t p = plat_usb_in_pkts();
+    if (p != lp)
+        lp = p, lt = plat_ms() | 1u;
+    return plat_usb_in_live() && lt && plat_ms() - lt < 500u;
+}
 extern volatile uint8_t eng_lend_req, eng_lent;   /* (engine.c: the effects' lines lent) */
 uint8_t *eng_lines(int i, uint32_t *bytes);
 static int sr_erase(uint32_t v)
@@ -491,6 +517,13 @@ static void sampler_service(void)
     uint32_t t0 = plat_ms();
     if (!sr.on)
         return;
+    {
+        static int was;
+        const int on = sr_prev_on();
+        if (was && !on)
+            sr_play_end = plat_ms() | 1u;
+        was = on;
+    }
     plat_usb_play_gain(sr.state == SR_DONE || sr.state == SR_FLUSH ? 0u : 4096u);   /* (the take there: the computer's
                                                   * audio muted, 2026-11-19) */
     if (sr.state == SR_FLUSH) {
@@ -501,7 +534,8 @@ static void sampler_service(void)
         sr_start();
     if (sr.state != SR_REC)
         return;
-    if (!plat_usb_in_live() || sr.full)          /* the computer stopped playing, the room is full: the take ends */
+    if (!sr_live() || sr.full)                   /* the computer stopped playing (or unplugged), the room is full: the
+                                                  * take ends */
         sr_stop();
     (void)t0;
 }
@@ -1008,6 +1042,9 @@ static void sampler_knob(int k, int32_t e)
         k ^= 1;
     if (k == 0) {                                /* the switch: one place a turn */
         int pos = sr_pos();
+        if (sr_play_end && plat_ms() - sr_play_end < 500u)   /* (PLAY just ended: a turn meant to stop it does not
+                                                  * erase the take, 2026-12-18) */
+            return;
         if (!sr_once(0))
             return;
         if (pos == 0 && d < 0) {                 /* to RECORD; a take there: ERASE (2026-11-19: the take forgotten, the
@@ -1035,6 +1072,16 @@ static void sampler_knob(int k, int32_t e)
     if (k == 1) {                                /* RATE: before a take (a take's rate is its own) */
         if (sr.state == SR_READY)
             sr.rate_i = (uint8_t)clampi(sr.rate_i + d, 0, NSR_RATE - 1);
+        return;
+    }
+    if (k == 2 && sr.state == SR_READY) {        /* KNOB 3 before a take: the flash bank, A or B (2026-12-18) */
+        uint32_t a0, ae, b0, be;
+        sr_banks(&a0, &ae, &b0, &be);
+        if (d > 0 && be > b0)
+            sr_bank = 1;
+        else if (d < 0 && ae > a0)
+            sr_bank = 0;
+        sr_room_snap();
         return;
     }
     if (sr.state != SR_DONE)
@@ -1071,9 +1118,12 @@ static void sampler_knobs(knob_t *k)
     sr_secs((uint32_t)((uint64_t)sr.ts * 10u / SR_RATE), st);
     sr_secs((uint32_t)((uint64_t)sr.te * 10u / SR_RATE), en);
     kv(&k[2], "START", sr.state == SR_DONE ? st : "-", (int32_t)sr.ts, (int32_t)(sr.n ? sr.n : 1u));
+    if (sr.state == SR_READY)                    /* (before a take: the flash bank) */
+        kv(&k[2], "BANK", sr_bank ? "B" : "A", sr_bank, 1);
     kv(&k[3], "END", sr.state == SR_DONE ? en : "-", (int32_t)sr.te, (int32_t)(sr.n ? sr.n : 1u));
     k[0].off = sr.state != SR_READY;
-    k[2].off = k[3].off = sr.state != SR_DONE;
+    k[2].off = sr.state != SR_DONE && sr.state != SR_READY;
+    k[3].off = sr.state != SR_DONE;
 }
 /* the slide switch (KNOB 1's colour), its knob at kx (-1 RECORD .. 1 PLAY, moving: animated), its three pictures
  * (the one under the knob in the paper's colour); recording, the dot red, blinking. Its look being tried (the host's
@@ -1161,12 +1211,12 @@ static void sr_switch(float cx, float cy, float kx, int rec_on)
 static void sr_rate_pic(float x0, float cy, int ri, uint16_t c)
 {
     static const uint8_t NST[NSR_RATE] = {3, 4, 6, 8, 10};
-    const float w = 46.0f, a = 10.0f;
+    const float w = 56.0f, a = 13.0f;           /* (larger, 2026-12-18) */
     const int n = NST[ri % NSR_RATE], st = sr_rate_style;
     const uint16_t cl = c565_mix(K_BG, c, 120);
     float px = x0, py = cy;
     if (st == 0 || st == 3 || st == 2)
-        for (int i = 1; i <= 46; i++) {          /* (the wave, thin) */
+        for (int i = 1; i <= (int)w; i++) {      /* (the wave, thin) */
             float x = x0 + (float)i, y = cy - a * fm_sin_turns((float)i / w);
             cv_linef(px, py, x, y, st == 2 ? cl : c565_mix(K_BG, c, 150), 1.2f);
             px = x, py = y;
@@ -1240,8 +1290,9 @@ static void sr_clip_draw(float x, float y)       /* a red warning triangle, "cli
 static void draw_sampler(void)
 {
     const int pos = sr_pos(), down = (int)(ui.btn >> B_SEL & 1u), rec_on = 0;   /* (recording: nothing blinks, 2026-11-18) */
-    const int hint = sr.state != SR_REC && !(sr.state == SR_DONE && sr.n) && !plat_usb_in_live();
-    const int blink = hint && (plat_ms() / 400u & 1u);   /* (the hint's first line blinks till audio comes in) */
+    const int hint = sr.state != SR_REC && !(sr.state == SR_DONE && sr.n) && !sr_live();
+    const int blink = 0;                         /* (the hint steady since 2026-12-18) */
+    (void)hint;
     static float kx;                             /* (the switch's knob, sliding to its place) */
     const int tgt = sr_bin_anim() && plat_ms() - sr_bin_t < 220u ? -1 : pos;   /* (erased: to the bin a moment) */
     kx += ((float)tgt - kx) * 0.35f;
@@ -1250,7 +1301,7 @@ static void draw_sampler(void)
     int done = sr.state == SR_DONE && sr.n;
     int32_t ph = -1;
     uint32_t cs = done ? (uint32_t)((uint64_t)sr.ts * SR_COLS / sr.n) : 0u, ce = done ? (uint32_t)((uint64_t)sr.te * SR_COLS / sr.n) : 0u;
-    uint32_t h = hash_u(hash_u(2166136261u, 0x5A3Du), (uint32_t)sr.state | (uint32_t)plat_usb_in_live() << 4 |
+    uint32_t h = hash_u(hash_u(2166136261u, 0x5A3Du), (uint32_t)sr.state | (uint32_t)sr_live() << 4 |
                                                           (uint32_t)sr.rate_i << 5 | (uint32_t)(pos + 1) << 8 | (uint32_t)down << 10 |
                                                           (uint32_t)rec_on << 11 | (uint32_t)blink << 31 |
                                                           (sr.state == SR_REC || sr.state == SR_FLUSH ? plat_ms() / 100u : sr.n / 2205u) << 12);
@@ -1261,7 +1312,8 @@ static void draw_sampler(void)
                                                       * stuttered with it, 2026-11-18) */
     if (done && sr_prev_on())
         ph = (int32_t)((uint64_t)(uint32_t)eng_prev_pos * SR_COLS / sr.n);
-    h = hash_u(hash_u(hash_u(h, sr.ts ^ sr.te << 12), (uint32_t)ph), (uint32_t)MAIN_H | sr_room_shown10() << 8);
+    h = hash_u(hash_u(hash_u(h, sr.ts ^ sr.te << 12), (uint32_t)ph), (uint32_t)MAIN_H | sr_room_shown10() << 8 | (uint32_t)sr_bank << 30);
+    h = hash_u(h, sr_room_all10());
     h = hash_u(h, (uint32_t)sr_bin_anim());
     h = hash_u(h, (uint32_t)(int32_t)(kx * 64.0f) + 1000u + (uint32_t)(sr_sw_style << 12 | sr_rate_style << 16));
     if (!big_begin(h))
@@ -1277,34 +1329,46 @@ static void draw_sampler(void)
             text_c(120, cy - hh - 18, &FONT_18, d, K_DIM);   /* (twice as large, 2026-11-20; over the waveform since
                                                   * the switch went down left, 2026-12-18) */
         }
-        {                                        /* (2026-12-18: the take's length over the time left, the rate
-                                                  * and its arrow beside, together in the top's middle, larger) */
+        {                                        /* (2026-12-18: the take's length over the picked bank's time left, its
+                                                  * letter beside; the rate and an arrow left of it; top right the
+                                                  * banks together, not while a take runs) */
             const int rate = sr.state != SR_DONE && sr.state != SR_FLUSH;
-            const felucca_font_t *F = &FONT_31;
-            const uint16_t rc = sr.state == SR_READY ? KNOB_C[0] : c565_mix(K_BG, KNOB_C[0], 110);   /* (KNOB 1's) */
-            const char *rn = SR_RATE_N[sr.rate_i % NSR_RATE];
+            const felucca_font_t *F = &FONT_31, *RF = &FONT_21, *BF = &FONT_23;
+            const uint16_t rc = sr.state == SR_READY ? KNOB_C[0] : c565_mix(K_BG, K_DIM, 120);   /* (KNOB 1's; while
+                                                  * it cannot change: grey) */
+            const uint16_t bc = sr.state == SR_READY ? KNOB_C[2] : K_DIM;   /* (the bank: KNOB 3's while it can) */
+            const char *rn = SR_RATE_N[sr.rate_i % NSR_RATE], *bl = sr_bank ? "(B)" : "(A)";
             char dn[16];
             t[0] = dn[0] = 0;
             sr_secs(sr.state == SR_DONE ? (sr.te > sr.ts ? sr.te - sr.ts : 0u) * 10u / SR_RATE   /* (the part kept:
                                                   * as it is trimmed, 2026-11-20) */
                     : sr.state == SR_REC || sr.state == SR_FLUSH ? sr.n * 10u / SR_RATE : 0u, t);
             sr_secs(sr_room_shown10(), dn);   /* (the room as the sampler opened: not counted down live) */
-            const int32_t fw = (text_w(F, t) > text_w(F, dn) ? text_w(F, t) : text_w(F, dn)) + 12,
-                          rw = rate ? text_w(F, rn) + 26 : 0, x0 = 120 - (rw + fw) / 2, fx = x0 + rw + fw / 2,
+            const int32_t fw = (text_w(F, t) > text_w(F, dn) ? text_w(F, t) : text_w(F, dn)) + 10,
+                          rx0 = 4, rw = text_w(RF, rn), fx0 = rx0 + 60 + 22, fx = fx0 + fw / 2,
                           ly = 4 + F->h + 3, ry = ly + 4;
+            const float dm = (float)ry + 14.0f;  /* (the denominator's capitals' middle: cap_y's c2 / 2) */
             text_c(fx, 4, F, t, K_TEXT);
-            cv_linef((float)(fx - fw / 2), (float)ly + 0.5f, (float)(fx + fw / 2), (float)ly + 0.5f, K_TEXT, 1.5f);
+            cv_linef((float)fx0, (float)ly + 0.5f, (float)(fx0 + fw), (float)ly + 0.5f, K_TEXT, 1.5f);
             text_c(fx, ry, F, dn, K_DIM);
-            if (rate) {                          /* the rate, level with the time left, an arrow to it: it changes it */
-                const float tip = (float)(x0 + rw) - 2.0f, ay = (float)ry + (float)F->h * 0.5f + 0.5f,
-                            rx = (float)x0 + (float)text_w(F, rn) * 0.5f;
-                sr_rate_pic(rx - 23.0f, (float)ry - 16.0f, sr.rate_i, rc);
-                text_c((int32_t)rx, ry, F, rn, rc);
-                cv_linef(tip - 16.0f, ay, tip - 6.0f, ay, K_DIM, 1.8f);
-                {
-                    const float hd[6] = {tip, ay, tip - 7.0f, ay - 4.0f, tip - 7.0f, ay + 4.0f};
-                    cv_poly(hd, 3, K_DIM);
+            cv_text(fx0 + fw + 3, cap_y(ry, 30, BF) - 1, BF, bl, bc);
+            if (rate) {                          /* the rate under its picture, an arrow from it to the time left */
+                const float tip = (float)fx0 - 3.0f, tail = (float)(rx0 + rw) + 4.0f;
+                sr_rate_pic((float)rx0 + (float)rw * 0.5f - 28.0f, (float)ry - 18.0f, sr.rate_i, rc);
+                cv_text(rx0, cap_y((int32_t)dm - 15, 30, RF), RF, rn, rc);
+                if (tip - tail > 12.0f) {
+                    cv_linef(tail, dm, tip - 8.0f, dm, K_DIM, 2.4f);
+                    {
+                        const float hd[6] = {tip, dm, tip - 10.0f, dm - 6.0f, tip - 10.0f, dm + 6.0f};
+                        cv_poly(hd, 3, K_DIM);
+                    }
                 }
+            }
+            if (sr.state != SR_REC && sr.state != SR_FLUSH) {   /* the banks together, top right */
+                char ab[24];
+                s_cat(num_s(sr_room_all10() / 10u, s_cat(ab, "A + B = ")), " s");
+                text_r(234, 6, &FONT_12, "FLASH BANKS", K_DIM);
+                text_r(234, 21, &FONT_12, ab, K_DIM);
             }
         }
         if (done && ce > cs)                     /* the part kept: tinted */
@@ -1327,18 +1391,17 @@ static void draw_sampler(void)
             if (sr.chi[c] || sr.clo[c])
                 cv_rect(x0 + (int32_t)c, yl, 1, yh - yl + 1, col);
         }
-        if (!done && sr.state != SR_REC && !plat_usb_in_live())   /* (nothing yet: why) */
+        if (!done && sr.state != SR_REC && !sr_live())   /* (nothing yet, or unplugged: why) */
         {
-            {                               /* (how: two steps, two lines each, half as large again, 2026-11-19) */
-                if (!blink) {
-                    text_c(120, cy - 34, &FONT_18, "1. Connect phone/PC via USB-C", K_DIM);
-                    text_c(120, cy - 17, &FONT_18, "and set its audio out to FM-1.", K_DIM);
-                }
-                text_c(120, cy + 4, &FONT_18, "2. Start recording.", K_DIM);   /* (the user's words, 2026-12-15) */
+            {                               /* (one step, as large as it fits; the user's words, 2026-12-18) */
+                static const char *const L1 = "Connect phone/PC via USB-C", *const L2 = "and set its Audio Out to FM-1.";
+                const felucca_font_t *f = fit_big(text_w(&FONT_31, L1) > text_w(&FONT_31, L2) ? L1 : L2, 228);
+                text_c(120, cy - f->h - 2, f, L1, K_DIM);   /* (steady: no blinking with one step) */
+                text_c(120, cy + 2, f, L2, K_DIM);
             }
         }
-        if (ph >= 0 && ph < SR_COLS)             /* where PLAY is */
-            cv_rect(x0 + ph, cy - hh, 1, 2 * hh + 1, K_TEXT);
+        if (ph >= 0 && ph < SR_COLS)             /* where PLAY is (3 px, dark, clear of the waveform, 2026-12-18) */
+            cv_round(x0 + ph - 1, cy - hh - 3, 3, 2 * hh + 7, 1, K_TEXT);
         if (done)                                /* START, END: as the tape's loop ends, a line and a ring on it */
             for (int e = 0; e < 2; e++) {
                 float x = (float)(x0 + (int32_t)(e ? ce : cs)) + 0.5f;
@@ -1350,7 +1413,8 @@ static void draw_sampler(void)
         sr_switch(62.0f, (float)MAIN_H - 22.0f, kx, rec_on);   /* (down left, by SEL, 2026-12-18) */
         if (sr_clip_on(ph))
             sr_clip_draw(79.0f, (float)(cy - hh - 24));   /* (over the waveform: the time left took its place, 2026-12-18) */
-        sel_key(128, (float)MAIN_H - 22.0f, down, "DONE");   /* (the corner, down right) */
+        if (sr.state == SR_DONE || sr.state == SR_REC)   /* (only with a take to keep, 2026-12-18) */
+            sel_key(128, (float)MAIN_H - 22.0f, down, "DONE");   /* (the corner, down right) */
         big_pass_end();
     }
 }

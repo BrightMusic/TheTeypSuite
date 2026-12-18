@@ -1,4 +1,4 @@
-# Allegro Suite demo: 90s jungle / drum and bass, 170 BPM, A minor. (tools/demos/render.sh renders it; its bank, the amen
+# The Teyp Suite demo: 90s jungle / drum and bass, 170 BPM, A minor. (tools/demos/render.sh renders it; its bank, the amen
 # and think breaks, is build/demos/jungle.bin: private, never committed.)
 #   T1 slice "chop": the amen, one bar in 16 slices, mono, crushed a little (a sampler's twelve bits); re-cut per
 #      section, rolls by multiply, its pitch turned up by hand through the build

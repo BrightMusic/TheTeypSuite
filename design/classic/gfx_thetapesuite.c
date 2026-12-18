@@ -2,7 +2,7 @@
  * Copyright (C) 2026 Charles Vestal. Its text drawing (loom_glyph, loom_text_w, loom_text_box, loom_text's blending)
  * is fm1-base's device/gfx.c, Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments, under MPL-2.0
  * as there (felucca-bsp#4) */
-/* Allegro Suite's drawing over fm1-base's canvas (base/device/gfx.c: cv_px, cv_begin, cv_rect, cv_blit, the palette):
+/* The Teyp Suite's drawing over fm1-base's canvas (base/device/gfx.c: cv_px, cv_begin, cv_rect, cv_blit, the palette):
  * its own fonts in a compact format (each glyph its ink box only, the big faces run-length coded: tools/gen_font.py,
  * a third of fm1-base's), anti-aliased lines and dots, and on the host the layout audit (GFX_AUDIT). Included first by
  * app.c; from its end on, the app's FONT_*, cv_text, text_w, draw_text_box, cv_begin and cv_line are these (the
@@ -351,7 +351,7 @@ static void loom_text_box(uint32_t x, uint32_t y, uint32_t w, const loom_font_t 
     lcd_sync();
 }
 
-/* fm1-base's own screens in Allegro Suite's faces (base/device/sys_text.c, APP_SYS_TEXT): the body, a heading, the big
+/* fm1-base's own screens in The Teyp Suite's faces (base/device/sys_text.c, APP_SYS_TEXT): the body, a heading, the big
  * one (the panel's screens: the heading's face, as before) */
 static const loom_font_t *const SYS_FACE[3] = {&LFONT_S, &LFONT_B, &LFONT_B};
 static int32_t app_sys_h(int face) { return SYS_FACE[face]->h; }

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* Allegro Suite samples: the factory bank compiled into the image (build/gen/samples.h, tools/gen_samples.py, mono IMA
+/* The Teyp Suite samples: the factory bank compiled into the image (build/gen/samples.h, tools/gen_samples.py, mono IMA
  * ADPCM at 22050 Hz) and the user bank in flash (216 KB over three windows, uploaded over USB with
  * tools/thetapesuite_samples.py), mono IMA ADPCM at each sample's own rate (4000..48000 Hz: the tool offers 11025, 16000,
  * 22050 and 32000), read in place (the user bank through the XIP plaintext window). One index space:

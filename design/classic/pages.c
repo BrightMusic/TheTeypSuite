@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* Allegro Suite's pages: the state the input layer (ui.c) and the screen share, and the drawing. Part of the unity
+/* The Teyp Suite's pages: the state the input layer (ui.c) and the screen share, and the drawing. Part of the unity
  * build, after project.c and before ui.c; the host simulator includes it too. Polly's framework: a header
  * (the page, the tempo, REC, unsaved; messages and questions in an alert box), the main band (the page's
  * picture), the tag (where you are: track > pattern > scene, the page dots), the four knobs' strip (with
@@ -54,7 +54,7 @@ static void large_type_set(int on)
 }
 static const theme_t *theme = &THEMES[THEME_BW];
 #define THEME_OF_PROJ() (&THEMES[theme_ix()])
-#define AUTOSAVE_OFF 4u                              /* proj.rsv[2]: Allegro Suite saves only when SAVE is pressed */
+#define AUTOSAVE_OFF 4u                              /* proj.rsv[2]: The Teyp Suite saves only when SAVE is pressed */
 #define LOOP_FREE 8u                                  /* proj.rsv[2]: a loop throw let go drifts (seq.loop_free) */
 #define SCENES_AT_END 2u                              /* proj.rsv[2]: a scene's key waits for T1's pattern's end (bit 0: REC's mode) */
 #define CC_OUT_OFF 16u                                /* proj.rsv[2]: no MIDI CCs out (midicc.c; on by default) */
@@ -451,7 +451,7 @@ static struct {
     uint32_t t;
     union {
         struct { tpat_t pat; lane_t lane[UNDO_LANES]; } p;
-        trk_t s[NTRK_RUN - 1];          /* (T2-T6 at once: the tracks that run, pattern.h TAPEY_LEGACY) */
+        trk_t s[NTRK_RUN - 1];          /* (T2-T6 at once: the tracks that run, pattern.h TEYP_LEGACY) */
         uint8_t master[NMS];
         struct { song_t song; scene_t scene[NSCENE]; } a;
     } u;
@@ -2520,7 +2520,7 @@ static void page_footer(char *t)
         else if (ui.page >= P_PLAYERS && ui.page <= P_PLAYERS3 && pl_type(trk) == PL_ARP)
             s_cat(t, "KEYS hold notes: they arpeggiate");
         else if (ui.page >= P_PLAYERS && ui.page <= P_PLAYERS3 && pl_type(trk) == PL_RAND)
-            s_cat(t, TAPEY_LEGACY ? "POOL on Steps: hold a step, SEQ|steps on or off" : "KEYS held: random notes");
+            s_cat(t, TEYP_LEGACY ? "POOL on Steps: hold a step, SEQ|steps on or off" : "KEYS held: random notes");
         else if (is_drum(trk) && ui.page == P_FILTER)
             s_cat(t, "PRESET type|KEYS pick a key");
         else if (is_drum(trk) && (ui.page == P_ENV2 || ui.page == P_KITF))
@@ -3163,7 +3163,7 @@ static void list_sound(int trk)
             num_s((uint32_t)sc + 1u, s_cat(from_t, "from T"));
             list_add(ACTION_NAME[A_PASTE_SOUND], from_t, LK_ACTION, A_PASTE_SOUND);
         }
-        if (TAPEY_LEGACY) {                          /* (the conductor: pattern.h TAPEY_LEGACY) */
+        if (TEYP_LEGACY) {                          /* (the conductor: pattern.h TEYP_LEGACY) */
             s_cat(fol_t, FOLLOW_NAME[proj.trk[trk].par[TP_BRAIN] % NBM]);
             list_add(ACTION_NAME[A_FOLLOW], fol_t, LK_PICK, A_FOLLOW);
         }
@@ -3225,12 +3225,12 @@ static void list_setup(int g)
     list_page_knobs(P_SETUP, 6u);                    /* CLOCK, NOTES */
     list_add(ACTION_NAME[A_CC_IN], proj.rsv[3] & CC_IN_ENDLESS ? "endless" : "absolute", LK_PICK, A_CC_IN);
     list_add(ACTION_NAME[A_CC_OUT], proj.rsv[2] & CC_OUT_OFF ? "off" : "on", LK_PICK, A_CC_OUT);
-    if (TAPEY_LEGACY)                                /* (the scenes, the throws: pattern.h TAPEY_LEGACY) */
+    if (TEYP_LEGACY)                                /* (the scenes, the throws: pattern.h TEYP_LEGACY) */
         list_add(ACTION_NAME[A_SCENES_OUT], proj.rsv[2] & SCENES_OUT ? "on" : "off", LK_PICK, A_SCENES_OUT);
-    list_head("Allegro Suite");
+    list_head("The Teyp Suite");
     list_page_knobs(P_SETUP, 9u);                    /* LIGHTS, THEME */
     list_add(ACTION_NAME[A_LARGE_TYPE], !large_type() ? "off" : lt_ok ? "on" : "on: reinstall", LK_PICK, A_LARGE_TYPE);
-    if (TAPEY_LEGACY)
+    if (TEYP_LEGACY)
         list_add(ACTION_NAME[A_LOOP_FREE], proj.rsv[2] & LOOP_FREE ? "drift" : "in time", LK_PICK, A_LOOP_FREE);
     {
         static char bt_t[8];
@@ -5389,7 +5389,7 @@ static void draw_setup(void)
     if (LARGE) {                                     /* large type: the rows the knobs under them do not show (clock,
                                                       * notes, theme: their values right there), at 15 px */
         setup_f = &LFONT_S;
-        setup_row(1, "tempo from", seq.ext ? "MIDI clock in" : "Allegro Suite");
+        setup_row(1, "tempo from", seq.ext ? "MIDI clock in" : "The Teyp Suite");
         setup_row(17, "USB audio", USBA_NAME[proj.usb_full & 1u]);
         setup_row(33, "song", song_t);
         setup_row(49, "BT audio", ta);
@@ -5398,7 +5398,7 @@ static void draw_setup(void)
         cv_blit(0, MAIN_Y);
         return;
     }
-    setup_row(2, "tempo from", seq.ext ? "MIDI clock in" : "Allegro Suite");
+    setup_row(2, "tempo from", seq.ext ? "MIDI clock in" : "The Teyp Suite");
     setup_row(16, "clock", CLOCK_ROW[proj.clock % SEQ_NCLK]);
     setup_row(30, "sends notes", proj.send_notes ? "yes" : "no");
     setup_row(44, "USB audio", USBA_NAME[proj.usb_full & 1u]);

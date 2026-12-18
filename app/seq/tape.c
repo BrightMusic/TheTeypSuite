@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* Allegro Suite's tape: the plain-data side of tape.h (main loop; the caller locks the interrupt out around a change). */
+/* The Teyp Suite's tape: the plain-data side of tape.h (main loop; the caller locks the interrupt out around a change). */
 #include "tape.h"
 uint8_t tape_bar16 = 16;
 

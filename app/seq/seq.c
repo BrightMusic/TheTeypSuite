@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* Allegro Suite sequencer; see seq.h for the model.
+/* The Teyp Suite sequencer; see seq.h for the model.
  *
  * Time. Every timer is a count of samples left in Q8 (a 24.8 fixed point: the fraction keeps the
  * tempo exact across steps, X0X's trick), counted down by seq_advance and due when under SEQ_DUE. NEVER
@@ -47,7 +47,7 @@
 #define TAG_KEY 0x100u                /* live keys: TAG_KEY | note */
 #define TAG_ARP 0x200u
 #define TAG_PLAYER 0x300u             /* maestro / hold: TAG_PLAYER | note */
-#define SEQ_TAPE 1                    /* the tape plays the tracks, always (the LOOM-8 patterns: gone) */
+#define SEQ_TAPE 1                    /* the tape plays the tracks, always (the the original firmware patterns: gone) */
 #define TAG_FILL 0x400u               /* punch fills: TAG_FILL | note */
 #define TAG_STEP (1u << 16)            /* steps: TAG_STEP | step * 16 + note index + ratchet * 1024 */
 #define FILL_VEL 100
@@ -264,7 +264,7 @@ static void midi_on(seq_t *s, int t, int note, int vel, const seq_sink_t *o)
 {
     uint32_t *w, b = 1u << (note & 31);
     if (t >= NTRK_RUN || s->quiet ||
-        ((!s->send_notes || !s->par[t][TP_CHAN])))
+        !s->send_notes)                          /* (MIDI OUT: every tape, 2026-12-18; a track's own switch gone) */
         return;
     for (int i = 0; i < SEQ_PENDING; i++) {      /* the same note's off pending: it no longer ends the new one */
         seq_off_t *e = &s->t[t].off[i];
@@ -365,8 +365,8 @@ static int low_note(const uint8_t *nt, int n)   /* the lowest of n notes (0s ski
 /* the track the conductor takes its chords from (FOLLOW), -1 none */
 static int brain_src(const seq_t *s) { return s->brain_src >= 1 && s->brain_src <= NTRK_RUN ? s->brain_src - 1 : -1; }
 /* a track follows: routed, and not the track the chords come from (it would move itself) */
-static int brain_follows(const seq_t *s, int t) { return TAPEY_LEGACY && t < NTRK_RUN && s->par[t][TP_BRAIN] && t != brain_src(s); }
-/* (TAPEY_LEGACY 0, pattern.h: the conductor does not run - no track follows it) */
+static int brain_follows(const seq_t *s, int t) { return TEYP_LEGACY && t < NTRK_RUN && s->par[t][TP_BRAIN] && t != brain_src(s); }
+/* (TEYP_LEGACY 0, pattern.h: the conductor does not run - no track follows it) */
 
 /* ------------------------------------------------------- the chord --- */
 static uint32_t chord_word(const uint8_t *nt, int n)   /* ascending, no duplicates, packed (a write's whole value) */
@@ -479,7 +479,7 @@ static void brain_follow_par(seq_t *s)
     const uint8_t *e = &s->par[AUX_BRAIN][TP_E1];
     uint16_t route = 0;
     int t;
-    if (!TAPEY_LEGACY) {                      /* (pattern.h: the conductor does not run) */
+    if (!TEYP_LEGACY) {                      /* (pattern.h: the conductor does not run) */
         s->brain_src = s->brain_link = 0;
         s->brain_route = 0;
         return;
@@ -1191,7 +1191,7 @@ static void step_roll_fire(seq_t *s, int t, const seq_sink_t *o)
 static void players_follow_par(seq_t *s, const seq_sink_t *o)
 {
     int t, w, i;
-    for (t = 0; t < NTRK_RUN; t++) {          /* (the tracks that run: pattern.h TAPEY_LEGACY) */
+    for (t = 0; t < NTRK_RUN; t++) {          /* (the tracks that run: pattern.h TEYP_LEGACY) */
         player_t *pl = &s->player[t];
         int ty = s->par[t][TP_PLAYER], la = s->par[t][TP_P4] != 0;
         if (ty != pl->type_seen) {
@@ -1442,7 +1442,7 @@ static void keys_play(seq_t *s, const seq_sink_t *o)
         s->kq_r = (uint8_t)((s->kq_r + 1) & 31);
         switch (kind) {
         case KQ_KEY: case KQ_MIDI:    /* (a key from MIDI in: quiet, and its player too till the FM-1's own key) */
-            if (trk >= NTRK_RUN && !TAPEY_LEGACY)   /* (a track that does not run, pattern.h: nothing) */
+            if (trk >= NTRK_RUN && !TEYP_LEGACY)   /* (a track that does not run, pattern.h: nothing) */
                 break;
             if (on && trk < NTRK_RUN)
                 s->player[trk].quiet = kind == KQ_MIDI;
@@ -2229,7 +2229,7 @@ void seq_tape_attach(seq_t *s, tape_rt_t *rt)
     rt->to_next = NEVER;
     rt->last = TAPE_END;
     s->tp = rt;
-    s->tape_mode = 1;                 /* (the field stays: Allegro Suite always plays the tape, SEQ_TAPE) */
+    s->tape_mode = 1;                 /* (the field stays: The Teyp Suite always plays the tape, SEQ_TAPE) */
 }
 
 int seq_tape_drain(seq_t *s) { return seq_tape_drain_n(s, 1 << 30); }
@@ -2716,11 +2716,11 @@ void seq_advance(seq_t *s, uint32_t k, const seq_sink_t *o)
     }
     if (s->ext_pending)
         ext_ticks(s);
-    players_follow_par(s, o);         /* (always: a player switched off stops its arp; it hung on the throws' TAPEY_LEGACY
+    players_follow_par(s, o);         /* (always: a player switched off stops its arp; it hung on the throws' TEYP_LEGACY
                                        * guard, whose own call was gone: the arp ran on for ever, 2026-11-25) */
     stp_follow(s, o);
     keys_play(s, o);
-    if (TAPEY_LEGACY)
+    if (TEYP_LEGACY)
     if (s->playing)                   /* a scale or length changed: back in phase */
         for (t = 0; t < NSEQT_RUN; t++)
             resync(s, t);
@@ -2811,10 +2811,10 @@ void seq_advance(seq_t *s, uint32_t k, const seq_sink_t *o)
             fired = 1;
         }
         for (i2 = 0; i2 < NSEQT_RUN; i2++) {   /* the aux tracks first, then the FOLLOW track: their steps set what
-                                                * the others hear (TAPEY_LEGACY 0: the tape's six, in order) */
+                                                * the others hear (TEYP_LEGACY 0: the tape's six, in order) */
             seq_trk_t *tr;
             int src = brain_src(s), k = i2 - (NSEQT - NTRK);
-            if (TAPEY_LEGACY)
+            if (TEYP_LEGACY)
                 t = k < 0 ? NTRK + i2 : src < 0 ? k : k == 0 ? src : k <= src ? k - 1 : k;
             else
                 t = i2;
@@ -2888,7 +2888,7 @@ void seq_advance(seq_t *s, uint32_t k, const seq_sink_t *o)
         bend_tick(s, t, k, o);
     cap |= locks_tick(s, k, o);
     lane_masks_ok = lane_in_call = 0;
-    if (TAPEY_LEGACY)
+    if (TEYP_LEGACY)
     s->chunk_cap = (uint8_t)cap;
     if (!s->playing && !s->ext)
         s->clk_to_next = 0;

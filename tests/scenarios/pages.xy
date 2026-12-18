@@ -131,7 +131,7 @@ turn ALGO 1
 expect page System
 wait 40
 shot setup.png
-expect clock 2
+expect clock 0
 shot status.png
 # the help cards
 tap HOME

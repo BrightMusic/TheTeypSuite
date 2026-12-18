@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* Allegro Suite's input: the panel's buttons, keys and encoders, what they do on each page (no screen reader: removed).
+/* The Teyp Suite's input: the panel's buttons, keys and encoders, what they do on each page (no screen reader: removed).
  * Part of the unity build, after pages.c; the host simulator includes it too. The gestures are the OP-XY
  * notebook's, with HOME as shift and a held step as "what is on it":
  *
@@ -680,9 +680,13 @@ static int tape_range_of(int trk, int *a, int *b, int loop)   /* ERASE's: the lo
                 on |= (trk < 0 || k == trk) && tape_cut_has(&pats.tape, k, line);
         if (on)
             bar = line;
-        if (trk < 0)
+        if (trk < 0) {
             tape_piece_all(&pats.tape, bar, a, b);
-        else
+            scene_scan();                        /* (ALL: the scene there, a cut on one tape alone not its end; the
+                                                  * user 2026-12-18) */
+            if (scene_at(bar) >= 0)
+                *a = sc_a[scene_at(bar)], *b = sc_b[scene_at(bar)];
+        } else
             tape_piece(&pats.tape, trk, bar, a, b);
     }
     return 0;
@@ -914,6 +918,16 @@ static void tape_lift_do(int all)
                                                   * which asks the paper) */
                     tape_keep_set(&pats.tape, k, q, 0);
                 tape_cut_tidy(k, a, b);
+                if (a > 0 && b < TAPE_BARS) {        /* (paper drawn on over the hole, notes either side: cut it out,
+                                                  * lifted paper is gone, 2026-12-18) */
+                    uint32_t ps[TP_NSEG], pe[TP_NSEG];
+                    const int np = tape_paper_list(&pats.tape, k, ps, pe, TP_NSEG);
+                    for (int j = 0; j < np; j++)
+                        if (ps[j] < (uint32_t)a * TAPE_TPB && pe[j] > (uint32_t)b * TAPE_TPB) {
+                            tape_cut_set(&pats.tape, k, a, 1);
+                            tape_cut_set(&pats.tape, k, b, 1);
+                        }
+                }
             }
     plat_unlock(f);
     if (n < 0) {
@@ -3045,6 +3059,13 @@ static void status_knob(int k, int32_t e)        /* System Settings (2026-12-02)
         plat_usb_host(e < 0), usb_want = (int8_t)(e < 0);   /* (MIDI over computer: up MIDI, down the computer; not saved: every start MIDI, 2026-12-13) */
 #endif
         return;
+    } else if (k == 3) {                         /* MIDI OUT (2026-12-18): saved with the device's settings */
+        const int was = midi_out_on;
+        midi_out_on = (uint8_t)(e > 0);
+        if (was && !midi_out_on)                 /* (no note left hanging out there) */
+            for (int t = 0; t < NTRK; t++)
+                engine_keys_off(t);
+        return;
     } else
         return;
     mark_dirty();
@@ -3408,7 +3429,7 @@ static void refine_knob(int k, int32_t e)
     const int eg = trk < NTRK ? proj.trk[trk].par[TP_ENGINE] % NENGINE : -1;
     if (trk >= NTRK || is_aux(trk))
         return;
-    if (k == 2) {
+    if (k == 1) {                                /* (the heart on KNOB 2, 2026-12-18) */
         heart_turn(trk, d);
         return;
     }
@@ -3424,15 +3445,7 @@ static void refine_knob(int k, int32_t e)
         }
         return;
     }
-    if (k == 0) {
-        int at = 0;
-        for (int i = 0; i < 8; i++)
-            if (SYN_ENG[i] == eg)
-                at = i;
-        at = clampi(at + d, 0, 7);
-        if (SYN_ENG[at] != eg)
-            eng_swap(trk, SYN_ENG[at]);
-    } else if (k == 1 && model_param(eg) >= 0) {
+    if (k == 0 && model_param(eg) >= 0) {        /* (KNOB 1 the model; the engine no longer turned, 2026-12-18) */
         const int mp = model_param(eg), was = proj.trk[trk].par[mp];
         set_tp(trk, mp, was + d);
         if (proj.trk[trk].par[mp] != was)
@@ -3951,7 +3964,7 @@ static void knob_do(int k, int32_t e)
                 K[w] = (uint8_t)v;
                 uset_touch();
             }
-        } else if ((k == 2 || k == 3) && K[w] >= 1 && K[w] <= SMP_NSET) {   /* RECORDED, PITCH TO of the key's sample
+        } else if ((k == 1 || k == 2) && K[w] >= 1 && K[w] <= SMP_NSET) {   /* (KNOB 2, 3 since 2026-12-18) */   /* RECORDED, PITCH TO of the key's sample
                                                   * (2026-12-04, as on the sample's Adjust once) */
             const int u = K[w] - 1;
             const smp_t *sm = smp_get(u);
@@ -3960,7 +3973,7 @@ static void knob_do(int k, int32_t e)
                 return;
             sound_default(d, EG_SAMPLE);
             uset_init(u, sm, d);
-            if (k == 2)
+            if (k == 1)
                 smp_uset[u][US_ROOT] = (uint8_t)clampi(smp_uset[u][US_ROOT] + (int)e, 12, 120);
             else {
                 if (!smp_uset[u][US_PT])
@@ -3988,6 +4001,9 @@ static void knob_do(int k, int32_t e)
             us[KP[k]] = (uint8_t)(k == 2 ? clampi(us[US_MODE] + (int)e, 0, NSM - 1)
                                   : k == 3 ? clampi(us[US_LV] - (int)e, 0, 127)   /* (counted down: right louder) */
                                            : clampi(us[KP[k]] + (int)e, 0, 127));
+            if (k == 2 && (us[US_MODE] == SM_LOOP || us[US_MODE] == SM_PINGPONG))
+                us[US_S] = 127;                  /* (looping: held at the sustain, a low one made it far softer than
+                                                  * one-shot, where the sample dies away first; the user 2026-12-18) */
             for (int t = 0; t < NTRK; t++)       /* (a track on that sample: the same settings) */
                 if (uslot_of(t) == u && uset_onto(proj.trk[t].par))
                     engine_set_all(t);
@@ -4011,6 +4027,8 @@ static void knob_do(int k, int32_t e)
         if (ACT_ROW == 1)
             k++;
     }
+    if (adjust_card(ui.page) && (k = adj_slot(trk, k)) < 0)   /* (Adjust: the knobs closed up, 2026-12-18) */
+        return;
     p = tp_page_param(ui.page, k, trk);
     if (p < 0 || (ui.page == P_ENGINE && !is_aux(trk) && proj.trk[trk].par[TP_ENGINE] % NENGINE == EG_FM6 && fm6_hidden(p)))
         return;                                  /* (fm6's patch, env, detune: hidden, 2026-11-27) */

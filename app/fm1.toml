@@ -1,5 +1,5 @@
-# Allegro Suite's build settings (fm1-base's tools/build.py: ./build.sh)
-name = "thetapesuite"                  # the build's files: thetapesuite.fwsc, thetapesuite-X.Y.fwsc, thetapesuite_host (APP_NAME, TAPEY, is in app.h)
+# The Teyp Suite's build settings (fm1-base's tools/build.py: ./build.sh)
+name = "thetapesuite"                  # the build's files: thetapesuite.fwsc, thetapesuite-X.Y.fwsc, thetapesuite_host (APP_NAME, TEYP, is in app.h)
 id_prefix = "FM-1_10"          # package identity: dev FM-1_1000, releases FM-1_10XXYYZZ (every single digit was taken)
 usb_manufacturer = "The Teyp Suite"
 usb_product = "The Teyp Suite FM-1"
@@ -19,12 +19,12 @@ pool_spare = 2048              # the SRAM's margin (fm1-base insists on 8 KB): s
 ram_layout = "packed"            # one SRAM budget (the RAM code's unused 12 KB): the USB audio input's 10-channel ring
 headphones = true              # the jack read: the speaker gets the mix mono (app.c app_render, 2026-11-18)
 cpu2 = true                    # the second core: fm1-base's (felucca-bsp's chip/fm1_cpu1.h, Melodee's), plat_cpu2_*
-# the DSP and the sequencer at -O2, apart (as Allegro Suite's own build had them); bench.c: the profiler, empty unless XY_BENCH=1
+# the DSP and the sequencer at -O2, apart (as The Teyp Suite's own build had them); bench.c: the profiler, empty unless XY_BENCH=1
 o2 = ["dsp/synth.c", "dsp/drumline.c", "dsp/digisophie.c", "dsp/sample.c", "dsp/fx.c", "dsp/fm6.c", "dsp/d909.c", "dsp/bench.c", "seq/pattern.c", "seq/seq.c", "seq/tape.c"]
 unity_opt = "z"                                   # the UI and the platform at -Oz (11 KB; the DSP and the sequencer stay -O2)
 # the code that never runs per sample built for size (LLVM's minsize: Melodee's idea; tools/size_fns.py)
 ir_pass = "../tools/size_fns.py"
-# the generated headers: Allegro Suite's fonts, the wavetables, the factory samples, this build's number, the presets
+# the generated headers: The Teyp Suite's fonts, the wavetables, the factory samples, this build's number, the presets
 gen = ["../tools/gen_font.py {gen}/thetapesuite_font.h", "../tools/gen_wavetables.py {gen}/wavetables.h",
        "../tools/gen_samples.py {gen}/samples.h", "../tools/gen_build.py {gen}/thetapesuite_build.h",
        "../tools/gen_presets.py {gen}/presets.h", "../tools/gen_kits.py {gen}/kits.h",
@@ -42,7 +42,7 @@ credits = "Based on LOOM-8 by Charles Vestal. Built on fm1-base and felucca-bsp,
 
 # firmware.json, for firmware hubs (fm1-base docs/FIRMWARE-JSON.md)
 author = "Charles Vestal"
-description = "Allegro Suite turns the M-VAVE FM-1 into a six-track tape for composed, linear music. Play each part onto one long tape, bar by bar, then lift, drop, split, join and erase passages on bar lines, and shape them in the piano roll. Chords follow a key and mode, players arpeggiate and strum, punch-in effects colour a passage live. Eleven engines, two send effects, a mixer and a master; MIDI over USB and the TRS jack. Based on LOOM-8 by Charles Vestal."
+description = "The Teyp Suite turns the M-VAVE FM-1 into a five-track tape for composed, linear music. Play each part onto one long tape, bar by bar, then lift, drop, split, join and erase passages on bar lines, and shape them in the piano roll. Chords follow a key and mode, players arpeggiate and strum, punch-in effects colour a passage live. Eleven engines, two send effects, a mixer and a master; MIDI over USB and the TRS jack."
 tags = ["sequencer", "chords", "arranger", "synth", "midi"]
 install = "https://charlesvestal.github.io/fm1-loom/install/"
 site = "https://charlesvestal.github.io/fm1-loom/"

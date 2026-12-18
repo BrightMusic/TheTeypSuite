@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* Allegro Suite project: the settings (tempo, tracks' sounds and mix, master), the patterns, lanes, scenes
+/* The Teyp Suite project: the settings (tempo, tracks' sounds and mix, master), the patterns, lanes, scenes
  * and song, and the user presets; three slots in flash.
  *
  * The settings are one storage object, stored raw (small, validated on load). The patterns, lanes,
@@ -216,7 +216,7 @@ void project_random_sounds(uint32_t seed)
         {RL_LEAD, RL_LEAD, RL_LEAD}, {RL_KEYS, RL_KEYS, RL_KEYS}, {RL_FX, RL_FX, RL_FX}, {RL_PLUCK, RL_BELL, RL_VOICE}};
     static const uint8_t VMODE[NTRK - 1] = {VM_MONO, VM_POLY, VM_POLY, VM_MONO, VM_POLY, 0xFF, 0xFF};   /* 0xFF: its own */
     uint32_t r = seed ? seed : 0x9E3779B9u;
-    for (int t = 1; t < NTRK_RUN; t++) {          /* (the tracks that run: pattern.h TAPEY_LEGACY) */
+    for (int t = 1; t < NTRK_RUN; t++) {          /* (the tracks that run: pattern.h TEYP_LEGACY) */
         int n = 0, k, pick = -1;
         const uint8_t *rl;
         r ^= r << 13, r ^= r >> 17, r ^= r << 5;
@@ -295,6 +295,9 @@ static void bright_apply(void)
     plat_backlight(10);
     plat_screen_level(bright_real());
 }
+uint8_t midi_out_on;                                  /* (System's MIDI OUT, 2026-12-18: every tape's notes on its
+                                                      * channel, the clock and start/stop; kept with the device's settings,
+                                                      * dev.notes 0x81) */
 uint8_t tools_all;                                    /* (kept in the device's settings: dev.lights, unused since
                                                       * 2026-11-21: 0x80 | ALL; an old 1: ONE) */
 void project_device_get(void)
@@ -304,7 +307,7 @@ void project_device_get(void)
     dev.bits3 = (uint8_t)(proj.rsv[3] & DEV_BITS3);
     dev.lights = (uint8_t)(0x80u | (tools_all ? 1u : 0u));
     dev.clock = proj.clock;                               /* (Setup sets them and seq's together) */
-    dev.notes = proj.send_notes;
+    dev.notes = (uint8_t)(midi_out_on ? 0x81u : 0u);
     dev.usb = proj.usb_full;
     dev.bright = proj.tune_rsv[2];
 }
@@ -316,7 +319,7 @@ void project_device_put(void)
     proj.lights = 1;                                 /* (always on: no knob, 2026-11-21) */
     tools_all = (uint8_t)(dev.lights == 0x81u);
     proj.clock = dev.clock;
-    proj.send_notes = dev.notes;
+    midi_out_on = (uint8_t)(dev.notes == 0x81u);
     proj.usb_full = 1;                               /* (always full, 2026-11-21) */
     (void)dev.usb;
     proj.tune_rsv[2] = dev.bright;
@@ -441,7 +444,7 @@ static int settings_valid(settings_t *s)
     if (s->scene >= NSCENE)                       /* (a song saved with 32 scenes: the one left) */
         s->scene = 0;
     if (s->trk_sel >= TAPE_N && s->trk_sel != AUX_FX1 && s->trk_sel != AUX_FX2)
-        s->trk_sel = 0;                           /* (a track the tape has not: LOOM-8's conductor, throws, weave) */
+        s->trk_sel = 0;                           /* (a track the tape has not: the original firmware's conductor, throws, weave) */
     if (s->groove >= NGROOVE)
         s->groove = GR_SWING;
     s->name[NAME_LEN - 1] = 0;

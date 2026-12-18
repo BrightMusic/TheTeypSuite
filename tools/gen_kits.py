@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
-"""Allegro Suite's factory kits after Loom: each kit eleven keys, written here in each model's own terms
+"""The Teyp Suite's factory kits after Loom: each kit eleven keys, written here in each model's own terms
 (MACHINEDRUM's 0..100, Sophie's and digisophie's controls), into the GKIT table app/pages.c and app/ui.c use (kit_factory).
   tools/gen_kits.py OUT.h           (run by the build: app/fm1.toml gen; the host tests run it too)
   tools/gen_kits.py --xy NAME       a kit as the host simulator's knob lines (track 1), for renders and checks
@@ -64,7 +64,7 @@ def n9(model, *knobs, **key):
 
 
 def loom(model, k1, k2, k3, k4, **key):
-    """one of Allegro Suite's own models (kick, snare, hat, clap, shaker, conga, tom, fm ...), its four knobs as they are"""
+    """one of The Teyp Suite's own models (kick, snare, hat, clap, shaker, conga, tom, fm ...), its four knobs as they are"""
     return dict(model=M[model], knobs=[k1, k2, k3, k4], **key)
 
 
@@ -164,7 +164,7 @@ KITS = [
         sophie("stack", 49, 1.2, 78, 92, 72, -12, 60, db=-13, pan=40),
         clang("pipe", 60, 0.6, 60, 64, 0, 20, 40, db=-3, pan=84),
     ]),
-    # the mixed kits: the factory bank's 909 samples or the x models as the core, the new models as color (Allegro Suite's own
+    # the mixed kits: the factory bank's 909 samples or the x models as the core, the new models as color (The Teyp Suite's own
 # models stay in the Loom kit)
     ("Linen", [                                   # short and dry: a tight kick, ticking hats, clicks, a small clap
         x("xkick", 38, 22, 40, 60, 10, 0, drive=20, db=4),

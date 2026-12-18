@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: MPL-2.0
-# Allegro Suite's tape tests: build and run tests/host/tape_test.c against tape.c and the sequencer that plays it (seq.c,
+# The Teyp Suite's tape tests: build and run tests/host/tape_test.c against tape.c and the sequencer that plays it (seq.c,
 # pattern.c; no libm, no synth: the sequencer only needs synth.h's enums).
 #   sh tests/host/tape_test.sh
 set -eu

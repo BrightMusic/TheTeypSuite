@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* Allegro Suite audio engine; see engine.h. The shape is X0X's: a command queue from the main loop, the
+/* The Teyp Suite audio engine; see engine.h. The shape is X0X's: a command queue from the main loop, the
  * sequencer stepped sample-accurately between renders, one stretch of frames rendered as the first
  * core's part plus the second core's job, summed in one fixed order so a device with one core and a
  * device with two produce the same samples, then the sends, the two FX tracks, the master.
@@ -62,8 +62,8 @@ static uint8_t mst_mem[MASTER_BYTES] __attribute__((aligned(8)));
 #define DL(t) ((drumline_t *)(void *)dl_mem[dl_slot[t]])
 static int dl_take(int t)                                  /* a free unit for track t: 1 = got one */
 {
-    if (t >= NTRK_RUN)                                      /* (a track that does not run, pattern.h TAPEY_LEGACY: no
-                                                            * unit: T7, T8 kits of a LOOM-8 song keep none from T1-T6) */
+    if (t >= NTRK_RUN)                                      /* (a track that does not run, pattern.h TEYP_LEGACY: no
+                                                            * unit: T7, T8 kits of a the original firmware song keep none from T1-T6) */
         return 0;
     int k;
     if (dl_slot[t] != 0xFFu)
@@ -1050,7 +1050,7 @@ static void perf_tick(uint32_t n)
         pf_scr_ph = 0.0f;
     pf_rise = pf >> PF_RISER & 1u ? fm_minf(pf_rise + (float)n * (1.0f / (4.0f * 44100.0f)), 1.0f)
                                   : fm_maxf(pf_rise - (float)n * (1.0f / (0.25f * 44100.0f)), 0.0f);
-    for (t = 0; t < NTRK_RUN; t++)                 /* (the tracks that run: pattern.h TAPEY_LEGACY) */
+    for (t = 0; t < NTRK_RUN; t++)                 /* (the tracks that run: pattern.h TEYP_LEGACY) */
         if (kb_cur[t] != kb_to[t]) {               /* the octave buttons' bend: its ramp */
             float st = kb_rate[t] * (float)n;
             if (kb_rate[t] <= 0.0f || (kb_to[t] > kb_cur[t] ? kb_to[t] - kb_cur[t] : kb_cur[t] - kb_to[t]) <= st)
@@ -1092,7 +1092,7 @@ static int midi_track(int ch)                      /* the track a channel plays:
                                                     * (T1 until the first UI frame); FX and the master none (-1) */
 {
     if (ch < NTRK)
-        return ch < NTRK_RUN ? ch : -1;            /* (7, 8: tracks that do not run, pattern.h TAPEY_LEGACY: none) */
+        return ch < NTRK_RUN ? ch : -1;            /* (7, 8: tracks that do not run, pattern.h TEYP_LEGACY: none) */
     if (ch <= CH_MASTER)
         return -1;
     return eng_midi_trk % NTRK;
@@ -1239,7 +1239,7 @@ static float mix_l[256] POOL, mix_r[256] POOL;
 #if PLAT_USB_CH >= NTRK
 #define TRK_TAP 1
 static float tap_k;                                     /* this block's scale: MASTER's gain, as the master's 16 bits */
-static int16_t c2_trk[STRETCH_MAX][NTRK_RUN] POOL;   /* (the tracks that run: pattern.h TAPEY_LEGACY) */
+static int16_t c2_trk[STRETCH_MAX][NTRK_RUN] POOL;   /* (the tracks that run: pattern.h TEYP_LEGACY) */
 static void tap_set(uint32_t n, uint32_t at)            /* a stretch's sinks (render_sub, before either core renders) */
 {
     uint32_t run, run2;
