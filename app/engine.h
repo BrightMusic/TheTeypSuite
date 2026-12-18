@@ -68,7 +68,9 @@ void engine_key_after(int trk, int note, int key, int ms);   /* (Chords' STRUM: 
                                                            */
 void engine_ratchet(int trk, int note, int r, int step_ms);   /* (the step preview's RATCHET hits, 2026-12-05) */
 void engine_ratchet_cancel(void);
-void engine_strum_cancel(int key);                   /* (KEY's strummed notes not played yet: none) */     /* a key through the sequencer's player and brain */
+void engine_strum_cancel(int key);
+void engine_choke(int trk);
+int engine_smp_pos(int trk, int idx);             /* a sample's playing place on a track (samples), -1 none */                       /* a track's voices out at once (~5 ms; Sample Parameters) */                   /* (KEY's strummed notes not played yet: none) */     /* a key through the sequencer's player and brain */
 void engine_keys_off(int trk);
 void engine_master(int p, int val);
 void engine_fx(int slot, int pick, const uint8_t knob[4], int hp, int lp, int width);   /* pick: fx.h (effect, reverb

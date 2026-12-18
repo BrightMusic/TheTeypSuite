@@ -80,6 +80,7 @@ const uint16_t smp_nslots = SMP_NFACT + SMP_NUSER;
 uint8_t smp_uset[SMP_NSET][SMP_USET];
 _Static_assert(SMP_NFACT + SMP_NUSER == SMP_NSET, "every sample its settings (sample.h smp_uset)");    /* (sample.h; the main loop writes, the note start reads) */
 uint8_t smp_ukit[SMP_NUKIT][SMP_KITW];
+uint8_t smp_kkey[SMP_NUKIT][SMP_KITW][3];
 volatile uint8_t smp_ukit_white;
 volatile uint8_t smp_ukit_chord;
 int smp_factory(void) { return SMP_NFACT; }

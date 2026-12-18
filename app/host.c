@@ -441,6 +441,9 @@ int app_expect(const char *what, int *got)
         *got = uslot_of(sel_trk()) >= 0 ? smp_uset[uslot_of(sel_trk())][US_PT] : -1;
     else if (!strcmp(what, "ukey"))                 /* user kit 1: the picked key's sample (slot + 1, R25) */
         *got = smp_ukit[0][ui.ukey % SMP_KITW];
+    else if (!strncmp(what, "kk", 2) && what[2] >= '0' && what[2] <= '2')   /* kkF: user kit 1's picked key's own START,
+                                                    * LENGTH, MODE + 1 (0: the sample's) */
+        *got = smp_kkey[0][ui.ukey % SMP_KITW][what[2] - '0'];
     else if (!strcmp(what, "ukeysel"))              /* the picked key */
         *got = ui.ukey;
     else if (!strcmp(what, "sampler"))              /* the sampler (sampler.c): its state (0 closed .. 4 a take kept) */
@@ -458,6 +461,8 @@ int app_expect(const char *what, int *got)
         *got = sr_prev_on();
     else if (!strcmp(what, "smp_bytes"))            /* the user bank's data, bytes */
         *got = (int)smp_user_bytes();
+    else if (!strcmp(what, "smp_fac"))              /* the first user sample's number (smp_factory) */
+        *got = smp_factory();
     else if (!strcmp(what, "smp_count"))            /* the user bank's entries */
         *got = smp_user_count();
     else if (!strcmp(what, "pfx"))                  /* HOME's punch-in FX held: the engine's mask */
@@ -760,7 +765,12 @@ int app_expect(const char *what, int *got)
         *got = (int)(cc_out_last >> 8 & 0xFFu);
     else if (!strcmp(what, "ccd2"))
         *got = (int)(cc_out_last & 0xFFu);
-    else if (!strncmp(what, "par", 3) && strchr(what, '.')) {   /* parT.P: parameter P of track T */
+    else if (!strncmp(what, "rsv", 3) && strchr(what, '.')) {   /* rsvT.N: track T's reserved byte N (Scale, Chords) */
+        int t = atoi(what + 3) - 1, n = atoi(strchr(what, '.') + 1);
+        if (t < 0 || t >= NTRK || n < 0 || n >= (int)sizeof proj.trk[0].rsv)
+            return 0;
+        *got = proj.trk[t].rsv[n];
+    } else if (!strncmp(what, "par", 3) && strchr(what, '.')) {   /* parT.P: parameter P of track T */
         int t = atoi(what + 3) - 1, p = param_of(strchr(what, '.') + 1);
         if (t < 0 || t >= NALLTRK || p < 0 || p >= NTP)
             return 0;
@@ -1681,9 +1691,9 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
                                                      * factory sample S (1..), the rest empty */
         int t = atoi(a) - 1;
         if (atoi(c) < 0)                            /* (S -1: the kit emptied first) */
-            memset(smp_ukit[0], 0, sizeof smp_ukit[0]);
+            memset(smp_ukit[0], 0, sizeof smp_ukit[0]), memset(smp_kkey[0], 0, sizeof smp_kkey[0]);
         else
-            smp_ukit[0][atoi(b) % SMP_KITW] = (uint8_t)atoi(c);
+            smp_ukit[0][atoi(b) % SMP_KITW] = (uint8_t)atoi(c), memset(smp_kkey[0][atoi(b) % SMP_KITW], 0, 3);
         proj.trk[t].par[TP_ENGINE] = EG_SAMPLE;
         proj.trk[t].par[TP_E1] = (uint8_t)smp_slots();
         engine_set_all(t);

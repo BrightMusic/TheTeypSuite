@@ -505,9 +505,16 @@ static void sr_flush_all(void)
             ;
 }
 /* main loop: the erasing a sector at a time, the take (up to ~12 ms of input and pages a frame) */
+static uint32_t sr_mute_t;                      /* (after SAVE: the computer's audio still muted a while, the bank's
+                                                  * writes done first; it stuttered, the user 2026-12-18) */
 static void sampler_service(void)
 {
     uint32_t t0 = plat_ms();
+    if (sr_mute_t && t0 - sr_mute_t >= 1500u) {
+        sr_mute_t = 0;
+        if (!sr.on)
+            plat_usb_play_gain(4096u);
+    }
     if (!sr.on)
         return;
     {
@@ -517,7 +524,7 @@ static void sampler_service(void)
             sr_play_end = plat_ms() | 1u;
         was = on;
     }
-    plat_usb_play_gain(sr.state == SR_DONE || sr.state == SR_FLUSH ? 0u : 4096u);   /* (the take there: the computer's
+    plat_usb_play_gain(sr.state == SR_DONE || sr.state == SR_FLUSH || sr_mute_t ? 0u : 4096u);   /* (the take there: the computer's
                                                   * audio muted, 2026-11-19) */
     if (sr.state == SR_FLUSH) {
         sr_flush_step(8u);                       /* (a part a pass: the card stays alive) */
@@ -747,8 +754,9 @@ static void sr_save(void)                        /* SAVE: the trimmed take into 
     say("SAMPLE SAVED", e.name);
     sr.state = SR_IDLE;
     sr.on = 0;
-    plat_usb_play_gain(4096u);                   /* (the computer's audio back: it stayed muted after a take saved,
-                                                  * 2026-11-20) */
+    sr_mute_t = plat_ms() | 1u;                  /* (the computer's audio back 1.5 s after the save, sampler_service:
+                                                  * it stayed muted after a take saved, 2026-11-20; heard while saving
+                                                  * it stuttered, 2026-12-18) */
 }
 static uint8_t sr_drop_fact;                     /* (sr_drop_entry: a factory sample's entry, not a user one) */
 static int sr_drop_entry(uint8_t *h, void *arg)  /* a sample's entry taken out (its data stays: a full upload tidies
@@ -1353,41 +1361,48 @@ static void draw_sampler(void)
                                                   * as it is trimmed, 2026-11-20) */
                     : sr.state == SR_REC || sr.state == SR_FLUSH ? sr.n * 10u / SR_RATE : 0u, t);
             sr_secs(sr_room_shown10(), dn);   /* (the room as the sampler opened: not counted down live) */
-            const int32_t fw = (text_w(F, t) > text_w(F, dn) ? text_w(F, t) : text_w(F, dn)) + 10,
+            const felucca_font_t *NF = F;        /* (the times: smaller when B would come under FLASH BANK, 2026-12-18) */
+            {
+                const int32_t w0 = (text_w(F, t) > text_w(F, dn) ? text_w(F, t) : text_w(F, dn)) + 10;
+                if (82 + w0 + 6 + text_w(BF, "A") + 8 + text_w(F, "B") > 234 - text_w(&FONT_12B, "FLASH") + 2)
+                    NF = &FONT_23;
+            }
+            const int32_t fw = (text_w(NF, t) > text_w(NF, dn) ? text_w(NF, t) : text_w(NF, dn)) + 10,
                           rx0 = 4, rw = text_w(RF, rn), fx0 = rx0 + 60 + 22, fx = fx0 + fw / 2,
                           ly = 4 + F->h + 3, ry = ly + 4;
             const float dm = (float)ry + 14.0f;  /* (the denominator's capitals' middle: cap_y's c2 / 2) */
-            text_c(fx, 4, F, t, K_TEXT);
+            text_c(fx, NF == F ? 4 : cap_y(4, F->h, NF), NF, t, K_TEXT);
             cv_linef((float)fx0, (float)ly + 0.5f, (float)(fx0 + fw), (float)ly + 0.5f, K_TEXT, 1.5f);
-            (void)bc;
-            text_c(fx, ry, F, dn, KNOB_C[1]);    /* (the bank's time: KNOB 2's, 2026-12-18) */
+            text_c(fx, NF == F ? ry : cap_y(ry, F->h, NF), NF, dn, bc);   /* (the bank's time: KNOB 2's while the bank can change,
+                                                  * before a take; grey while and after, 2026-12-18) */
             {                                    /* A and B side by side (no brackets), KNOB 2's; over them, top right,
                                                   * FLASH / BANK justified, a swinging dashed arrow from it to the
                                                   * picked one (as FX Sends'), 2026-12-18 */
                 const felucca_font_t *FA = sr_bank ? BF : F, *FB = sr_bank ? F : BF;   /* (the picked one larger) */
                 const int32_t ax = fx0 + fw + 6, aw = text_w(FA, "A"), bx = ax + aw + 8, bw = text_w(FB, "B");
-                cv_text(ax, cap_y(ry, 30, FA) - 1, FA, "A", KNOB_C[1]);
-                cv_text(bx, cap_y(ry, 30, FB) - 1, FB, "B", KNOB_C[1]);
+                cv_text(ax, cap_y(ry, 30, FA) - 1, FA, "A", bc);
+                cv_text(bx, cap_y(ry, 30, FB) - 1, FB, "B", bc);
                 if (sr.state != SR_REC && sr.state != SR_FLUSH) {
                     const felucca_font_t *LF = &FONT_12B;
                     static const char W1[] = "FLASH", W2[] = "BANK";
                     const int32_t w1 = text_w(LF, W1), x1 = 234 - w1;
                     int32_t lw = 0, gap;
                     char ch[2] = {0, 0};
-                    cv_text(x1, 4, LF, W1, KNOB_C[1]);
+                    cv_text(x1, 4, LF, W1, bc);
                     for (int i = 0; i < 4; i++)
                         ch[0] = W2[i], lw += text_w(LF, ch);
                     gap = (w1 - lw) / 3;
                     for (int i = 0, x = x1; i < 4; i++) {   /* (justified: as wide as FLASH) */
                         ch[0] = W2[i];
-                        cv_text(i == 3 ? 234 - text_w(LF, ch) : x, 18, LF, ch, KNOB_C[1]);
+                        cv_text(i == 3 ? 234 - text_w(LF, ch) : x, 18, LF, ch, bc);
                         x += text_w(LF, ch) + gap;
                     }
                     {
                         const float tx = (float)(sr_bank ? bx + bw / 2 : ax + aw / 2), ty = (float)ry - 7.0f,
-                                    sx = (float)x1 - 4.0f, sy = 24.0f;   /* (from left of the words, down onto
+                                    sx = (float)x1 - 4.0f, sy = 24.0f;   /* (B never under the words: the
+                                                  * times smaller then, NF; the arrow ran over BANK, 2026-12-18) */   /* (from left of the words, down onto
                                                   * the letter's top) */
-                        sr_swoop(sx, sy, tx, ty, KNOB_C[1]);
+                        sr_swoop(sx, sy, tx, ty, bc);
                     }
                 }
             }
@@ -1426,12 +1441,31 @@ static void draw_sampler(void)
         }
         if (!done && sr.state != SR_REC && !sr_live())   /* (nothing yet, or unplugged: why) */
         {
-            {                               /* (one step, as large as it fits; the user's words, 2026-12-18) */
-                static const char *const L1 = "Connect phone/PC via USB-C", *const L2 = "and set its Audio Out to FM-1.";
-                const felucca_font_t *f = fit_big(text_w(&FONT_31, L1) > text_w(&FONT_31, L2) ? L1 : L2, 228);
+            {                               /* (the user's words, as large as they fit, in two lines or three,
+                                                  * in the middle between the times and the switch, 2026-12-18) */
+                static const char *const L2[2] = {"Connect phone/PC via USB-C", "and set its Audio Out to FM-1."};
+                static const char *const L3[3] = {"Connect phone/PC", "via USB-C and set", "its Audio Out to FM-1."};
+                const felucca_font_t *const FS[8] = {&FONT_31, &FONT_23, &FONT_21, &FONT_20, &FONT_19, &FONT_18,
+                                                            &FONT_15, &FONT_12};
+                const int32_t top = 4 + 2 * (31 + 3) + 6, bot = (int32_t)MAIN_H - 22 - 16, gap = 1;
+                const char *const *L = L2;
+                const felucca_font_t *f = &FONT_12;
+                int n = 2;
+                for (int i = 0; i < 8; i++) {
+                    int ok2 = 2 * FS[i]->h + gap <= bot - top, ok3 = 3 * FS[i]->h + 2 * gap <= bot - top;
+                    for (int j = 0; j < 2; j++)
+                        ok2 = ok2 && text_w(FS[i], L2[j]) <= 228;
+                    for (int j = 0; j < 3; j++)
+                        ok3 = ok3 && text_w(FS[i], L3[j]) <= 228;
+                    if (ok2 || ok3) {
+                        f = FS[i], n = ok2 ? 2 : 3, L = ok2 ? L2 : L3;
+                        break;
+                    }
+                }
                 if (!blink) {
-                    text_c(120, cy - f->h - 2, f, L1, K_DIM);
-                    text_c(120, cy + 2, f, L2, K_DIM);
+                    const int32_t bh = n * f->h + (n - 1) * gap, y0 = top + (bot - top - bh) / 2;
+                    for (int j = 0; j < n; j++)
+                        text_c(120, y0 + j * (f->h + gap), f, L[j], K_DIM);
                 }
             }
         }

@@ -1301,11 +1301,14 @@ static void presets_image(void)
 
 /* every sample's settings (2026-11-26, OBJ_SSET in the projects' pool): the format, then smp_uset whole; none saved
  * yet: the presets object's user samples' (presets_load0) */
-#define SSET_FORMAT 5u                   /* 5: the FM-1's own settings after them (dev: the theme, brightness, HARDCORE,
+#define SSET_FORMAT 6u                   /* 6: a sample kit key's own slice and mode after the device's (smp_kkey,
+                                          * 2026-12-18); 5: the FM-1's own settings after them (dev: the theme, brightness, HARDCORE,
                                           * the metronome's sound ...: the device's, not a project's, 2026-11-28);
                                           * 4: the level (US_LV, 2026-11-28); 3: a sample kit's key's low cut, high cut (US_LC, US_HC) after PITCH TO
                                           * (2026-11-27); 2: PITCH TO (US_PT) after each sample's 13 (1) */
-#define SSET_LEN (4u + (uint32_t)sizeof smp_uset + (uint32_t)sizeof dev)
+#define SSET_LEN5 (4u + (uint32_t)sizeof smp_uset + (uint32_t)sizeof dev)
+#define SSET_LEN (SSET_LEN5 + (uint32_t)sizeof smp_kkey)
+typedef char sset_fits[SSET_LEN <= PLAT_STORE_MAX ? 1 : -1];
 static void sset_load(void)
 {
     int n = plat_store_load(OBJ_SSET, io_buf, sizeof io_buf), w = 0;
@@ -1321,8 +1324,10 @@ static void sset_load(void)
         memset(smp_uset, 0, sizeof smp_uset);
         for (int i = 0; i < SMP_NSET; i++)
             memcpy(smp_uset[i], io_buf + 4 + i * w, (uint32_t)w);
-    } else if (n == (int)SSET_LEN && get32(io_buf) == SSET_FORMAT) {
+    } else if ((n == (int)SSET_LEN && get32(io_buf) == SSET_FORMAT) || (n == (int)SSET_LEN5 && get32(io_buf) == 5u)) {
         memcpy(smp_uset, io_buf + 4, sizeof smp_uset);
+        if (n == (int)SSET_LEN)
+            memcpy(smp_kkey, io_buf + SSET_LEN5, sizeof smp_kkey);   /* (format 5: none, every key the sample's) */
         memcpy(&dev, io_buf + 4 + sizeof smp_uset, sizeof dev);   /* (the device's settings over the project's) */
         project_device_put();
         bright_apply();
@@ -1336,6 +1341,7 @@ int sset_save(void)
     memcpy(io_buf + 4, smp_uset, sizeof smp_uset);
     project_device_get();                        /* (the device's settings as they are now) */
     memcpy(io_buf + 4 + sizeof smp_uset, &dev, sizeof dev);
+    memcpy(io_buf + SSET_LEN5, smp_kkey, sizeof smp_kkey);
     return save_buf(OBJ_SSET, SSET_LEN);
 }
 /* the factory samples' first settings (2026-11-27: their presets gone with the EDIT rework, the sound they had kept as

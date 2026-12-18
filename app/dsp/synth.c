@@ -1000,6 +1000,12 @@ static void smp_prep(voice_t *v)
                 root -= (float)((int)us[US_PT] - (int)us[US_ROOT]);
         } else
             mode = 0.0f;                         /* (a factory sample: once, the whole of it) */
+        {                                        /* (the key's own slice and mode over the sample's, 2026-12-18) */
+            const uint8_t *kk = smp_kkey[(raw - smp_slots()) % SMP_NUKIT][best];
+            if (kk[2])
+                start = (float)kk[0] * (1.0f / 127.0f), len = (float)kk[1] * (1.0f / 127.0f),
+                mode = (float)(kk[2] - 1), kitreg = 1;
+        }
     } else {
         root = -1.0f;
         if (idx >= 0 && idx < SMP_NSET && smp_uset[idx][US_ROOT])   /* (its own root, R22; any sample's, 2026-11-26) */
@@ -2232,6 +2238,30 @@ void synth_cut(synth_t *s)
         eng_init(v);                             /* (o[]: the engine's state; a crossfade's cache free) */
     }
 }
+void synth_choke(synth_t *s, int trk)           /* (a key on Sample Parameters: the one-shot playing stops, the user
+                                                  * 2026-12-18) */
+{
+    for (int i = 0; i < NVOICE; i++) {
+        voice_t *v = &s->v[i];
+        if (v->trk != trk || v->amp.stage == ENV_OFF)
+            continue;
+        voice_release(v);
+        v->c.amp_rc = env_coef(0.005f), v->env_in[3] = -1.0f;   /* (the next note's own release again) */
+        if (v->steal_phase == 1)
+            v->pend_held = 0;
+    }
+}
+int synth_smp_pos(const synth_t *s, int trk, int idx)   /* (Sample Parameters' playhead, 2026-12-18; read from the
+                                                  * main loop: a moment old at worst) */
+{
+    for (int i = 0; i < NVOICE; i++) {
+        const voice_t *v = &s->v[i];
+        if (v->trk == trk && v->engine == EG_SAMPLE && v->amp.stage != ENV_OFF && (int)v->c.ex[6] == idx &&
+            v->o[4] > 0.5f)
+            return (int)v->o[0];
+    }
+    return -1;
+}
 void synth_all_off(synth_t *s, int trk)
 {
     int i;
@@ -2917,6 +2947,9 @@ static void voice_chunk(synth_t *s, voice_t *v)
                    : (i & 3) == 2 ? x : env_coef(env_seconds(x));
         }
     }
+    if (v->engine == EG_SAMPLE && (int)c->ex[7] == SM_ONESHOT && c->ex[0] > 0.0f)
+        c->amp_sl = 1.0f, v->env_in[2] = -1.0f;  /* (a one-shot sample: the whole of it at full, no decay to a low
+                                                  * sustain; a choke or its end stops it; the user 2026-12-18) */
     /* the filter: 50 Hz .. 20 kHz over the knob, the performance offset, keytrack, velocity */
     {   /* the cutoff and the resonance glide too (~10 ms), as the engine knobs */
         float co = (pf(s, trk, TP_CUT, dest, off) + (float)t->perf.cut + (gd == GD_CUT ? g : 0.0f)) * (8.64385619f / 127.0f)

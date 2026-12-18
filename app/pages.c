@@ -1382,7 +1382,7 @@ static int group_n(int g)
         return 2;                                    /* (Sends, Character last; FX I, II, Background Noise: GLO's,
                                                       * 2026-11-25) */
     if (b == B_GLO)
-        return 5 + 2 * dbg_on;                                    /* (Global: Setup, 2026-12-02: grp_page's GLOP) */
+        return 6 + dbg_on;                                    /* (Global: Setup, 2026-12-02: grp_page's GLOP) */
     return PAGE_BTN[g].n;
 }
 /* a button's i-th page now (ARP's depend on the player: the arp has Hold before Weave; the conductor and the
@@ -1456,11 +1456,12 @@ static int grp_page(int g, int i)
     }
     if (PAGE_BTN[g].btn == B_GLO) {                  /* GLO (2026-11-25): the effects, the mix, the master, then the
                                                       * tempo, tuning, bend and the settings */
-        static const uint8_t GLOP[7] = {P_CHAIN, P_METRO, P_TUNE, P_TEMPO, P_STATUS, P_DEBUG, P_MIDIDBG};   /* (MIDI after DEBUG, unlocked with it, 2026-12-18) */   /* (Scene Remix first, the user 2026-12-18) */   /* (Debug: unlocked, 2026-12-18) */   /* (Scene Chain after Pitch
+        static const uint8_t GLOP[7] = {P_CHAIN, P_METRO, P_TUNE, P_TEMPO, P_STATUS, P_MIDIDBG, P_DEBUG};   /* (MIDI always, after System; DEBUG last,
+                                                      * unlocked, 2026-12-18) */   /* (MIDI after DEBUG, unlocked with it, 2026-12-18) */   /* (Scene Remix first, the user 2026-12-18) */   /* (Debug: unlocked, 2026-12-18) */   /* (Scene Chain after Pitch
                                                       * Bend, 2026-12-14) */   /* (the metronome on Tempo again,
                                                       * 2026-12-13) */   /* (the sound's pages: LFO's,
                                                       * 2026-12-02) */
-        return GLOP[(i % (5 + 2 * dbg_on) + 5 + 2 * dbg_on) % (5 + 2 * dbg_on)];
+        return GLOP[(i % (6 + dbg_on) + 6 + dbg_on) % (6 + dbg_on)];
     }
     return PAGE_BTN[g].first + i;
 }
@@ -2876,17 +2877,14 @@ static void page_knobs(knob_t *k)
         bt[0] = 0;
         s_cat(num_s((uint32_t)bright_pct(), bt), "%");
         kv(&k[1], "BRIGHT", bt, bright_level() - 1, 9);
-#if FM1B_USB_HOST
-        kv(&k[2], "USB PORT", plat_usb_host_state() ? "MIDI" : "computer", plat_usb_host_state() ? 1 : 0, 1);
-#endif
-        kname(&k[3], "MIDI OUT", ONOFF, midi_out_on != 0, 2);   /* (2026-12-18) */
-        break;
+        break;                                       /* (USB PORT, MIDI OUT: the page MIDI, the user 2026-12-18) */
     }
     case P_DEBUG:                                    /* (DEBUG: KNOB 1 clears the counts, 2026-12-18) */
         kv(&k[0], "RESET", "turn", 0, 1);
         break;
     case P_MIDIDBG:                                  /* (MIDI: KNOB 1 the USB port's role, 2026-12-18) */
         kv(&k[0], "USB", plat_usb_host_state() ? "HOST" : "DEVICE", plat_usb_host_state() ? 1 : 0, 1);
+        kname(&k[1], "MIDI OUT", ONOFF, midi_out_on != 0, 2);   /* (from System, 2026-12-18) */
         break;
     case P_PLAYERS:                                  /* the Arpeggiator: on/off, its pattern, range, speed (off: greyed) */
         if (is_aux(trk) || is_drum(trk))
@@ -6687,6 +6685,7 @@ static uint32_t keys_row_hash(int trk, uint32_t h)
     return h;
 }
 static void keys_row_h(int trk, int32_t ky, int32_t kh);
+static void ukit_keys(int trk, int32_t ky, int32_t kh);
 static void keys_row(int trk, int32_t ky) { keys_row_h(trk, ky, MAIN_H - ky - 6); }
 static void keys_row_h(int trk, int32_t ky, int32_t kh)
 {
@@ -6699,16 +6698,9 @@ static void keys_row_h(int trk, int32_t ky, int32_t kh)
             text_up(x + 17 / 2 - 1, ky + kh - 4, &FONT_15, kit_key_nm(i, P0[TP_DRUM(i, DP_MODEL)] % NDM), kh - 8,   /* (15, 2026-12-02) */
                     on ? K_BG : K_TEXT);
         }
-    } else if (ukit_of(trk) >= 0) {
-        const uint8_t *K = smp_ukit[ukit_of(trk) % SMP_NUKIT];
-        for (int i = 0; i < SMP_KITW; i++) {
-            const int32_t x = 8 + i * 14, on = i == ui.ukey % SMP_KITW;
-            const int sm = K[i];
-            cv_round(x, ky, 12, kh, 4, on ? K_TEXT : sm ? K_PANEL2 : c565_mix(K_BG, K_PANEL2, 110));
-            if (sm >= 1 && sm <= smp_slots())
-                text_up(x + 12 / 2 - 1, ky + kh - 4, &FONT_12, smp_name(sm - 1), kh - 8, on ? K_BG : K_TEXT);
-        }
-    }
+    } else if (ukit_of(trk) >= 0)
+        ukit_keys(trk, ky, kh);                      /* (as on Sample Parameters: the picked key wide, the black keys
+                                                      * between, the user 2026-12-18) */
 }
 static void draw_kit_env_card(int trk)
 {
@@ -6956,7 +6948,8 @@ static void ukit_keys(int trk, int32_t ky, int32_t kh)
         bent_key(x, ky, w, kh, 0.0f, K_BG);
         bent_key(x + 1, ky, w - 2, kh, 0.0f, s ? K_PANEL : c565_mix(K_BG, K_PANEL, 110));
         if (s >= 1 && s <= smp_slots() && w - 2 >= 8)
-            text_up(x + w / 2 - 1, ky + kh - 4, &FONT_12, smp_name(s - 1), kh - bh - 8, K_TEXT);
+            text_up(x + w / 2 - 1, ky + kh - 4, &FONT_12, smp_name(s - 1), kh - 8, K_TEXT);   /* (the whole name:
+                                                      * the black bars sit at the seams, "rec" alone before, 2026-12-18) */
     }
     for (int i = 0; i + 1 < SMP_KITW; i++)           /* the black keys: narrow bars at the seams */
         if (BLK[i % 7]) {
@@ -6975,20 +6968,15 @@ static void ukit_staff(float cx, float top, int note, uint16_t c)   /* a treble 
     const float sp = 7.0f, w = 80.0f, x0 = cx - w / 2, yb = top + 4.0f * sp;
     const uint16_t lc = c565_mix(K_BG, K_DIM, 170);
     const int n = ((note % 12) + 12) % 12, oct = note / 12 - 1;
-    int pos = oct * 7 + DEG[n] - (4 * 7 + 2), sh = 0;   /* (steps over E4: 0 the bottom line, 8 the top) */
-    while (pos > 10 && sh < 2)
-        pos -= 7, sh++;
-    while (pos < -2 && sh > -2)
-        pos += 7, sh--;
+    const int pos = (DEG[n] + 4) % 7 + 1;        /* (steps over the bottom line, E: F the first space ... E the top
+                                                  * space; the next F from below again, every octave alike: no
+                                                  * ledger lines, no octave signs, the user 2026-12-18) */
+    (void)oct;
     {
         const float y = yb - (float)pos * sp * 0.5f, x = cx + 10.0f;
         for (int l = 0; l < 5; l++)
             cv_linef(x0, yb - (float)l * sp, x0 + w, yb - (float)l * sp, lc, 1.2f);
         comic_clef_in(x0 + 10.0f, yb - sp, 0.62f, lc, 0);   /* (its G line: the second from below) */
-        for (int l = -2; l >= pos; l -= 2)           /* ledger lines under, over */
-            cv_linef(x - 9.0f, yb - (float)l * sp * 0.5f, x + 9.0f, yb - (float)l * sp * 0.5f, lc, 1.4f);
-        for (int l = 10; l <= pos; l += 2)
-            cv_linef(x - 9.0f, yb - (float)l * sp * 0.5f, x + 9.0f, yb - (float)l * sp * 0.5f, lc, 1.4f);
         for (int i = 0; i <= 20; i++) {              /* the head: a slanted oval, filled */
             const float a = (float)i / 20.0f;
             cv_linef(x - 5.0f * fm_sin_turns(0.25f + a * 0.5f) - 1.2f * fm_sin_turns(a * 0.5f), y - 3.4f * fm_sin_turns(a * 0.5f) + 1.5f * fm_sin_turns(0.25f + a * 0.5f),
@@ -7011,10 +6999,6 @@ static void ukit_staff(float cx, float top, int note, uint16_t c)   /* a treble 
                 const float a = (float)i / 10.0f;
                 cv_dotf(ax - 2.5f + 4.5f * fm_sin_turns(a * 0.5f), y + 0.5f + 3.5f * (a - 0.5f) * 2.0f * (1.0f - a) + 3.5f * a - 1.5f, 0.9f, c);
             }
-        }
-        if (sh) {                                    /* the octave sign: over the stave up, under it down */
-            const char *t = sh == 1 ? "8va" : sh == 2 ? "15ma" : sh == -1 ? "8vb" : "15mb";
-            text_c((int32_t)(x0 + w - 12.0f), sh > 0 ? (int32_t)(top - 16.0f) : (int32_t)(yb + 4.0f), &FONT_12, t, c);
         }
     }
 }
@@ -7080,14 +7064,18 @@ static void draw_ukit_card(int trk)
     const smp_t *sm = s >= 1 && s <= smp_slots() ? smp_get(s - 1) : 0;
     const uint8_t *us = s >= 1 && s <= SMP_NSET ? smp_uset[s - 1] : 0;
     const int r = us && us[US_ROOT] ? us[US_ROOT] : sm ? sm->root : 60, pt = us && us[US_PT] ? us[US_PT] : r;
-    const int st = us && us[US_ROOT] ? us[US_START] : 0, ln = us && us[US_ROOT] ? us[US_LEN] : 127;
-    const int md = us && us[US_ROOT] ? us[US_MODE] % NSM : 0, lv = us ? 127 - us[US_LV] : 127;
+    const uint8_t *kk = smp_kkey[ukit_of(trk) % SMP_NUKIT][w];   /* (the key's own slice, 2026-12-18) */
+    const int st = kk[2] ? kk[0] : us && us[US_ROOT] ? us[US_START] : 0, ln = kk[2] ? kk[1] : us && us[US_ROOT] ? us[US_LEN] : 127;
+    const int md = kk[2] ? (kk[2] - 1) % NSM : us && us[US_ROOT] ? us[US_MODE] % NSM : 0, lv = us ? 127 - us[US_LV] : 127;
     uint32_t h = hash_u(hash_u(2166136261u, 0x0C4Du), (uint32_t)kit | (uint32_t)w << 4 | (uint32_t)s << 8);
     h = hash_u(h, (uint32_t)r | (uint32_t)pt << 8 | (uint32_t)st << 16 | (uint32_t)ln << 24);
     h = hash_u(h, (uint32_t)md | (uint32_t)lv << 8 | (uint32_t)MAIN_H << 16);
     h = keys_row_hash(trk, h);
     if (sm)
         h = hash_u(h, (uint32_t)smp_user_count() << 16 ^ smp_user_bytes());
+    const int pp = !kit && sm ? engine_smp_pos(trk, s - 1) : -1;   /* (the playhead while it sounds, 2026-12-18) */
+    const int32_t px = pp >= 0 && sm->n ? (int32_t)((float)pp * 200.0f / (float)sm->n) : -1;
+    h = hash_u(h, (uint32_t)(px + 1));
     if (!big_begin(h))
         return;
     for (int pass = 0; pass < 2; pass++) {
@@ -7136,6 +7124,8 @@ static void draw_ukit_card(int trk)
                 cv_dotf(x, (float)(wy - 7), 5.5f, KNOB_C[2 + e]);
                 cv_dotf(x, (float)(wy - 7), 2.6f, K_BG);
             }
+            if (px >= 0 && px < ww)                  /* (the playhead: dark, past the waveform, as the Sample Recorder's) */
+                cv_rect(x0 + px - 1, wy - 4, 3, wh + 8, K_TEXT);
             {
                 static const char *const MN[NSM] = {"one-shot", "loop", "reverse", "ping-pong", "steady"};
                 ukit_mode_pic(70.0f, 82.0f, md, KNOB_C[0]);   /* (MODE KNOB 1, LEVEL KNOB 2, 2026-12-18) */
@@ -7727,7 +7717,7 @@ static void draw_filter_card(int trk)
             }
         }
         if (keys)
-            keys_row(trk, 118);
+            keys_row(trk, ukit_of(trk) >= 0 ? 126 : 118);   /* (a sample kit's keys clear of low / high, 2026-12-18) */
         big_pass_end();
     }
 #undef FX_OF
@@ -8935,9 +8925,13 @@ static void draw_adjust(void)
                 const tp_info_t *in = tp_info_par(par, p);
                 lab[i] = a[i].pic == AP_INSTR && in && in->names ? tc(in->names[p[par] % 3]) : a[i].nm;
                 {
+                    const float c0 = 4.0f + cw * ((float)i + 0.5f),
+                                lb = i > 0 ? c0 - cw + pw2 * 0.5f + 5.0f : 6.0f,
+                                rb = i < nv - 1 ? c0 + cw - pw2 * 0.5f - 5.0f : 234.0f;
                     const felucca_font_t *g = fit_big(lab[i], (int32_t)cw - 4),
-                                         *g2 = fit_big(lab[i], (int32_t)(2.0f * cw - pw2) - 6);   /* (clear of the
-                                                      * neighbours' pictures) */
+                                         *g2 = fit_big(lab[i], (int32_t)(rb - lb));   /* (clear of the neighbours'
+                                                      * pictures, also at the card's edge: vosim's "Formant 1" ran
+                                                      * into "Formant 2"'s picture, 2026-12-18) */
                     if (g->h < f1->h) f1 = g;
                     if (g2->h < f2->h) f2 = g2;
                 }
@@ -8958,8 +8952,11 @@ static void draw_adjust(void)
                     ap_draw(a[i].pic, cx, cy, stag ? pw2 : pw1, ph, v, raw, KNOB_C[i]);
                 {
                     int32_t lx = (int32_t)cx, lw = text_w(lf, lab[i]);
-                    if (lx - lw / 2 < 6) lx = 6 + lw / 2;          /* (a wide name kept on the card) */
-                    if (lx + lw / 2 > 234) lx = 234 - lw / 2;
+                    const int32_t lb = stag && i > 0 ? (int32_t)(cx - cw + pw2 * 0.5f + 5.0f) : 6,
+                                  rb = stag && i < nv - 1 ? (int32_t)(cx + cw - pw2 * 0.5f - 5.0f) : 234;
+                    if (lx - lw / 2 < lb) lx = lb + lw / 2;        /* (a wide name kept on the card, clear of the
+                                                      * neighbours' pictures) */
+                    if (lx + lw / 2 > rb) lx = rb - lw / 2;
                     text_c(lx, cap_y(ly, 24, lf), lf, lab[i], KNOB_C[i]);
                 }
             }
@@ -9548,7 +9545,8 @@ static void draw_mididbg(void)
 #else
     const char *nm = "";                             /* (the device's name read only with APP_USB_HOST_NAME) */
 #endif
-    uint32_t h = hash_u(hash_u(2166136261u, 0x3D1Du), (uint32_t)hs | (uint32_t)host << 4 | (uint32_t)MAIN_H << 8);
+    uint32_t h = hash_u(hash_u(2166136261u, 0x3D1Du), (uint32_t)hs | (uint32_t)host << 4 | (uint32_t)MAIN_H << 8 |
+                        (uint32_t)midi_out_on << 30 | (uint32_t)dbg_on << 31);
     for (int i = 0; i < 8; i++)
         h = hash_u(h, dg[i]);
     h = hash_s(hash_u(hash_u(h, ni), no), nm);
@@ -9564,12 +9562,25 @@ static void draw_mididbg(void)
                 cv_frame(cx - fw / 2, 4, fw, 30, 6, c, K_BG);
             text_c(cx, cap_y(4, 29, &FONT_21), &FONT_21, r ? "DEVICE" : "HOST", pk ? c : c565_mix(K_BG, c, 120));
         }
-        {
+        if (!dbg_on) {                               /* (the plug, MIDI's arrows out of and into it: out KNOB 2's,
+                                                      * faint while MIDI OUT is off; from System, 2026-12-18) */
+            const float cx = 74.0f, cy = 107.0f;   /* (the group in the card's middle, measured) */
+            pic_usb(cx, cy, K_DIM);
+            for (int a = 0; a < 2; a++) {
+                const uint16_t oc = a ? K_DIM : midi_out_on ? KNOB_C[1] : c565_mix(K_BG, KNOB_C[1], 90);
+                const float ay = a ? cy + 20.0f : cy - 20.0f, x0 = cx + 26.0f, x1 = cx + 66.0f,
+                            tip = a ? x0 : x1, bk = a ? x0 + 14.0f : x1 - 14.0f;
+                const float hd[6] = {tip, ay, bk, ay - 9.0f, bk, ay + 9.0f};
+                cv_linef(a ? bk - 1.0f : x0, ay, a ? x1 : bk + 1.0f, ay, oc, 5.0f);
+                cv_poly(hd, 3, oc);
+                cv_text((int32_t)x1 + 10, cap_y((int32_t)ay - 14, 29, &FONT_23), &FONT_23, a ? "in" : "out", oc);
+            }
+        } else {
             static const char *const HS[3] = {"off", "looking", "connected"};
             char v[12][24];
             const char *L[12] = {"host", "device", "probe", "VID:PID", "config bytes", "device class", "interfaces",
-                                 "MIDI ep in/out", "probes", "MIDI in, USB", "MIDI out, USB", ""};
-            const int32_t rh = 13, y0 = 38;
+                                 "MIDI ep in/out", "probes", "MIDI in, USB", "MIDI out, USB", "MIDI OUT"};
+            const int32_t rh = 12, y0 = 38;
             for (int i = 0; i < 12; i++)
                 v[i][0] = 0;
             s_cat(v[0], HS[hs < 3 ? hs : 0]);
@@ -9586,9 +9597,10 @@ static void draw_mididbg(void)
             num_s(dg[5], v[8]);
             num_s(ni, v[9]);
             num_s(no, v[10]);
-            for (int i = 0; i < 11; i++) {
+            s_cat(v[11], midi_out_on ? "on" : "off");
+            for (int i = 0; i < 12; i++) {
                 cv_text(8, y0 + i * rh, &FONT_12, L[i], K_TEXT);
-                text_r(232, y0 + i * rh, &FONT_12, v[i], i == 2 ? KNOB_C[0] : K_DIM);
+                text_r(232, y0 + i * rh, &FONT_12, v[i], i == 2 ? KNOB_C[0] : i == 11 ? KNOB_C[1] : K_DIM);
             }
         }
         big_pass_end();
@@ -9599,28 +9611,23 @@ static void draw_status(void)
 {
     const uint32_t peak = plat_cpu_peak_pct();
     const int hc = (proj.rsv[3] & HARDCORE) != 0, lv = bright_level();
-#if FM1B_USB_HOST
-    const int usb = usb_want >= 0 ? 1 + usb_want : plat_usb_host_state() ? 2 : 1, nc = 3;   /* (the pick at once,
-                                                      * as Preset's; the port follows a moment later, 2026-12-13) */
-#else
-    const int usb = 0, nc = 2;
-#endif
+    const int usb = 0, nc = 2;                       /* (the USB port, MIDI OUT: the page MIDI, 2026-12-18) */
     if (peak > status_peak)
         status_peak = peak;
     uint32_t h = hash_u(2166136261u, 0x57A01u);   /* (no load line: the page still between turns, 2026-12-18) */
     const float hp = hc_pulse();
     h = hash_u(h, (uint32_t)hc | (uint32_t)lv << 1 | (uint32_t)usb << 5 | (uint32_t)d909_res_ok() << 7 | (uint32_t)MAIN_H << 8);
-    h = hash_u(h, (uint32_t)hc_fill | (uint32_t)(hp * 64.0f) << 8 | (uint32_t)midi_out_on << 30);
+    h = hash_u(h, (uint32_t)hc_fill | (uint32_t)(hp * 64.0f) << 8 | 0u);
     if (!big_begin(h))
         return;
     /* (no "909 cymbals missing": no factory samples asked for, 2026-12-18) */
     for (int pass = 0; pass < 2; pass++) {
         big_pass_begin(pass);
         for (int q = 0; q < nc; q++) {
-            const int32_t cx = nc == 3 ? (q == 0 ? 44 : 40 + q * 74) : q ? 172 : 68;   /* ("hardcore" clear of the edge) */   /* (a little left: room for the USB list's frame, 2026-12-13) */
+            const int32_t cx = q ? 172 : 68;   /* ("hardcore" clear of the edge) */   /* (a little left: room for the USB list's frame, 2026-12-13) */
             const uint16_t c = KNOB_C[q];
             char v[12];
-            const char *nm = q == 0 ? "hardcore" : q == 1 ? "bright" : "usb port";
+            const char *nm = q == 0 ? "hardcore" : "bright";
             v[0] = 0;
             if (q == 0) {                            /* (the three pictures' middles level, measured 2026-12-13) */
                 /* (as the heart, 2026-12-13: off, faint, turned it fills from below; full, on, three pulses) */
@@ -9638,39 +9645,12 @@ static void draw_status(void)
             } else if (q == 1) {
                 pic_sun((float)cx, 65.0f, lv, c);
                 s_cat(num_s((uint32_t)bright_pct(), v), "%");
-            } else {
-                pic_usb((float)cx, 62.0f, c);
-                if (usb == 2)                        /* MIDI (2026-12-18): an arrow out of the plug, "out" under it
-                                                      * (KNOB 4's, faint while MIDI OUT is off), an arrow into it, "in" */
-                    for (int a = 0; a < 2; a++) {
-                        const uint16_t oc = a ? c : midi_out_on ? KNOB_C[3] : c565_mix(K_BG, KNOB_C[3], 90);
-                        const float ay = a ? 76.0f : 38.0f, x0 = (float)cx + 18.0f, x1 = (float)cx + 46.0f,
-                                    tip = a ? x0 : x1, bk = a ? x0 + 12.0f : x1 - 12.0f;
-                        const float hd[6] = {tip, ay, bk, ay - 8.0f, bk, ay + 8.0f};
-                        cv_linef(a ? bk - 1.0f : x0, ay, a ? x1 : bk + 1.0f, ay, oc, 4.0f);
-                        cv_poly(hd, 3, oc);
-                        text_c(cx + 32, (int32_t)ay + 7, &FONT_18, a ? "in" : "out", oc);
-                    }
-                s_cat(v, usb == 2 ? "MIDI" : "computer");
             }
             if (q == 0)                              /* (HARDCORE: its name alone, a face larger, faint when off;
                                                       * BRIGHT: its percent alone, in the knob's colour, 2026-12-02) */
                 text_c(cx, 116, &FONT_21, nm, hc ? c : c565_mix(K_BG, c, 90));
             else if (q == 1)
                 (void)v;                             /* (no percent: the sun says it, the user 2026-12-13) */
-            else {
-                (void)nm;                            /* (2026-12-13: computer over MIDI, the pick framed as
-                                                      * Preset's lists, the other faint; no name, the picture says it) */
-                for (int r = 0; r < 2; r++) {
-                    const int pk = (usb == 2) == (r == 0);   /* (MIDI on top, 2026-12-13) */
-                    const int32_t fw = text_w(&FONT_21, "computer") + 12,
-                                  fy = 116 - cap_y(0, 29, &FONT_21) + r * 32;   /* (computer level with "hardcore",
-                                                      * 2026-12-13) */
-                    if (pk)
-                        cv_frame(cx - fw / 2, fy, fw, 30, 6, c, K_BG);
-                    text_c(cx, cap_y(fy, 29, &FONT_21), &FONT_21, r ? "computer" : "MIDI", pk ? c : c565_mix(K_BG, c, 120));
-                }
-            }
         }
         big_pass_end();
     }

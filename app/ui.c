@@ -204,7 +204,9 @@ static void uset_service(void)
         uset_touch();
     memcpy(dev_was, &dev, sizeof dev);
     dev_ok = 1;
-    if (uset_dirty && (left || plat_ms() - uset_t >= 10000u) && !sampler_busy()) {
+    if (uset_dirty && (left || plat_ms() - uset_t >= 10000u) && !sampler_busy() && !eng_voices) {   /* (not while
+                                                  * something sounds: the flash's write stalls it, a long sample
+                                                  * broke off, the user 2026-12-18) */
         uset_dirty = 0;
         if (presets_save() != 0 || sset_save() != 0)   /* (the user kits; every sample's settings: OBJ_SSET) */
             say_no("NOT SAVED", "flash error");
@@ -2419,6 +2421,9 @@ static void key_down(int k)
         w >= 0 && ukit_of(sel_trk()) >= 0 && ukit_key(w) >= 0)   /* a user kit's Kit page: the white
                                                   * key picked (and played), KNOB 1 its sample (R25) */
         ui.ukey = (uint8_t)ukit_key(w);          /* (the kit's key it plays: the octave moved, 2026-11-26) */
+    if (p == P_ENGINE && ukit_of(sel_trk()) >= 0 && !seq.rec)   /* (Sample Parameters: a key stops the sample
+                                                  * playing, a one-shot too, then plays its own; the user 2026-12-18) */
+        engine_choke(sel_trk());
     if (lst.open) {                              /* (the keys play under a list: a preset auditioned as it is picked) */
         keyboard_down(k);
         return;
@@ -3054,19 +3059,7 @@ static void status_knob(int k, int32_t e)        /* System Settings (2026-12-02)
         proj.tune_rsv[2] = (uint8_t)clampi(bright_level() + (int)e, 1, 10);
         bright_apply();
         ui_redraw_all();
-    } else if (k == 2) {
-#if FM1B_USB_HOST
-        plat_usb_host(e < 0), usb_want = (int8_t)(e < 0);   /* (MIDI over computer: up MIDI, down the computer; not saved: every start MIDI, 2026-12-13) */
-#endif
-        return;
-    } else if (k == 3) {                         /* MIDI OUT (2026-12-18): saved with the device's settings */
-        const int was = midi_out_on;
-        midi_out_on = (uint8_t)(e > 0);
-        if (was && !midi_out_on)                 /* (no note left hanging out there) */
-            for (int t = 0; t < NTRK; t++)
-                engine_keys_off(t);
-        return;
-    } else
+    } else                                       /* (USB PORT, MIDI OUT: the page MIDI, 2026-12-18) */
         return;
     mark_dirty();
 }
@@ -3329,6 +3322,7 @@ static void sound_knob(int k, int32_t e)
         if (c == CAT_SAMPLER) {                  /* a sample kit emptied; a sample erased, its room free (2026-11-27) */
             if (it < SMP_NUKIT) {
                 memset(smp_ukit[it], 0, sizeof smp_ukit[it]);
+                memset(smp_kkey[it], 0, sizeof smp_kkey[it]);
                 uset_touch();
             } else if (cat_smp(it - SMP_NUKIT) >= 0)
                 erase_sample_ix(cat_smp(it - SMP_NUKIT));
@@ -3667,6 +3661,12 @@ static void knob_do(int k, int32_t e)
 #if FM1B_USB_HOST
             plat_usb_host(e > 0), usb_want = (int8_t)(e > 0);
 #endif
+        } else if (k == 1 && e) {                /* MIDI OUT (from System, 2026-12-18): saved with the device's settings */
+            const int was = midi_out_on;
+            midi_out_on = (uint8_t)(e > 0);
+            if (was && !midi_out_on)             /* (no note left hanging out there) */
+                for (int t = 0; t < NTRK; t++)
+                    engine_keys_off(t);
         }
         return;
     case P_PLAYERS:                              /* the Arpeggiator: KNOB 1 on/off, 2 pattern, 3 range, 4 speed */
@@ -3969,6 +3969,7 @@ static void knob_do(int k, int32_t e)
             }
             if (v != K[w]) {
                 K[w] = (uint8_t)v;
+                memset(smp_kkey[ukit_of(trk)][w], 0, 3);   /* (another sample: its own slice again) */
                 uset_touch();
             }
         } else if ((k == 1 || k == 2) && K[w] >= 1 && K[w] <= SMP_NSET) {   /* (KNOB 2, 3 since 2026-12-18) */   /* RECORDED, PITCH TO of the key's sample
@@ -3997,7 +3998,6 @@ static void knob_do(int k, int32_t e)
         uint8_t *K = smp_ukit[ukit_of(trk)];
         const int w = ui.ukey % SMP_KITW;
         if (K[w] >= 1 && K[w] <= SMP_NSET) {     /* (the sample's own settings: a factory one's too, 2026-11-26) */
-            static const uint8_t KP[4] = {US_START, US_LEN, US_MODE, US_LV};
             const int u = K[w] - 1;
             k = (k + 2) & 3;                     /* (KNOB 1 MODE, 2 LEVEL, 3 START, 4 END, 2026-12-18) */
             uint8_t *us = smp_uset[u];
@@ -4006,15 +4006,27 @@ static void knob_do(int k, int32_t e)
                 sound_default(d, EG_SAMPLE);
                 uset_init(u, smp_get(K[w] - 1), d);
             }
-            us[KP[k]] = (uint8_t)(k == 2 ? clampi(us[US_MODE] + (int)e, 0, NSM - 1)
-                                  : k == 3 ? clampi(us[US_LV] - (int)e, 0, 127)   /* (counted down: right louder) */
-                                           : clampi(us[KP[k]] + (int)e, 0, 127));
-            if (k == 2 && (us[US_MODE] == SM_LOOP || us[US_MODE] == SM_PINGPONG))
-                us[US_S] = 127;                  /* (looping: held at the sustain, a low one made it far softer than
-                                                  * one-shot, where the sample dies away first; the user 2026-12-18) */
+            if (k == 3)
+                us[US_LV] = (uint8_t)clampi(us[US_LV] - (int)e, 0, 127);   /* (counted down: right louder) */
+            else {                               /* START, END, MODE: the key's own (one recording on several keys,
+                                                  * each its slice; the user 2026-12-18), begun from the sample's */
+                uint8_t *kk = smp_kkey[ukit_of(trk)][w];
+                if (!kk[2])
+                    kk[0] = us[US_START], kk[1] = us[US_LEN], kk[2] = (uint8_t)(us[US_MODE] % NSM + 1);
+                if (k == 2)
+                    kk[2] = (uint8_t)(clampi(kk[2] - 1 + (int)e, 0, NSM - 1) + 1);
+                else
+                    kk[k] = (uint8_t)clampi(kk[k] + (int)e, 0, 127);
+            }
+            if (k == 2 && (smp_kkey[ukit_of(trk)][w][2] - 1 == SM_LOOP || smp_kkey[ukit_of(trk)][w][2] - 1 == SM_PINGPONG))
+                us[US_S] = 127, us[US_R] = (uint8_t)(us[US_R] < 32 ? us[US_R] : 32);   /* (looping: held at the
+                                                  * sustain, a low one made it far softer than one-shot, where the sample
+                                                  * dies away first; the user 2026-12-18; and stopped at the key's
+                                                  * release, ~10 ms: the sample engine's 90 rang on ~2 s) */
             for (int t = 0; t < NTRK; t++)       /* (a track on that sample: the same settings) */
                 if (uslot_of(t) == u && uset_onto(proj.trk[t].par))
                     engine_set_all(t);
+            engine_set_all(trk);
             uset_touch();
         }
         return;

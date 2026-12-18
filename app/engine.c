@@ -305,6 +305,8 @@ void engine_key_after(int trk, int note, int key, int ms)
     ms = ms < 0 ? 0 : ms > 310 ? 310 : ms;
     cq_put(C_STRUM, (uint32_t)trk, (uint32_t)note, (uint32_t)(key & 31) << 5 | (uint32_t)((ms + 5) / 10));
 }
+int engine_smp_pos(int trk, int idx) { return synth_smp_pos(SY, trk, idx); }
+void engine_choke(int trk) { cq_put(C_STRUM, (uint32_t)trk, 0, 0x800u | 31u << 5); }   /* (synth_choke) */
 void engine_strum_cancel(int key) { cq_put(C_STRUM, 0, 0, 0x800u | (uint32_t)(key & 31) << 5); }
 /* the Sequencer's step preview with RATCHET (2026-12-05): NOTE on now, then off half way and on again, R hits over
  * STEP_MS; timed by the samples (the main loop's frames bunched them up behind a big card: two hits heard of four) */
@@ -336,6 +338,10 @@ static void strum_put(uint32_t trk, uint32_t note, uint32_t v)
         return;
     }
     if (v & 0x800u) {
+        if (key == 31u) {                            /* (a choke: engine_choke) */
+            synth_choke(SY, (int)(trk & 15u));
+            return;
+        }
         for (int i = 0; i < NSTRUM; i++)
             if (strum_p[i].used && strum_p[i].key == key)
                 strum_p[i].used = 0;

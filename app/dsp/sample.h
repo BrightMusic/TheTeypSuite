@@ -102,6 +102,8 @@ extern uint8_t smp_uset[SMP_NSET][SMP_USET];
 #define SMP_NUKIT 8
 #define SMP_KITW 16
 extern uint8_t smp_ukit[SMP_NUKIT][SMP_KITW];
+extern uint8_t smp_kkey[SMP_NUKIT][SMP_KITW][3];   /* a sample kit key's own START, LENGTH, MODE + 1 (0: the sample's own):
+                                          * one recording on several keys, each its slice (the user 2026-12-18) */
 extern volatile uint8_t smp_ukit_chord;  /* bit t: track t a sample kit with Chords on: a chord's notes on its first's
                                           * sample (synth.c voice_take, 2026-11-28; ui_frame sets it) */
 extern volatile uint8_t smp_ukit_white;   /* bit k: user kit k on a tape with a Scale (not chromatic): its nearest
