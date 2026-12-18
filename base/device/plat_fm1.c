@@ -156,6 +156,7 @@ void plat_backlight(int level)
     (void)level;
     fm1_backlight_level(FM1_BL_STEPS);
 }
+void plat_screen_on(int on) { lcd_cmd(on ? 0x29u : 0x28u); }   /* (the app's sleep, 2026-12-18) */
 void plat_screen_level(int pct) { lcd_dim_set(pct < 1 ? 1u : (uint32_t)pct); }   /* lcd_dim.h: the colours, % */
 void plat_lights_mid(uint32_t buttons, uint32_t keys)   /* felucca-bsp's steady mid level (fm1_led_mid) */
 {

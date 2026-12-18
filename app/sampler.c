@@ -137,8 +137,13 @@ static uint32_t sr_play_end;                     /* (PLAY ended by itself: when;
 static int sr_live(void)                         /* (audio comes in: the packets still counting; unplugged, a config can
                                                   * linger, 2026-12-18) */
 {
-    return plat_usb_in_live();                   /* (back as before 2026-12-18: the packet count stopped takes at
-                                                  * once on the device, and made the hint come and go) */
+    static uint32_t lw, lt;                      /* (2026-12-18: the ring's write index moving, as a take reads it;
+                                                  * unplugged, the config lingers on the device: the hint never came
+                                                  * back. Runde 48's packet count stopped takes: not that one) */
+    const uint32_t w = plat_usb_in_w(), now = plat_ms();
+    if (w != lw || !lt)
+        lw = w, lt = now | 1u;
+    return plat_usb_in_live() && now - lt < 800u;
 }
 extern volatile uint8_t eng_lend_req, eng_lent;   /* (engine.c: the effects' lines lent) */
 uint8_t *eng_lines(int i, uint32_t *bytes);
@@ -1308,7 +1313,7 @@ static void sr_clip_draw(float x, float y)       /* a red warning triangle, "cli
 static void draw_sampler(void)
 {
     const int pos = sr_pos(), down = (int)(ui.btn >> B_SEL & 1u), rec_on = 0;   /* (recording: nothing blinks, 2026-11-18) */
-    const int hint = sr.state != SR_REC && !(sr.state == SR_DONE && sr.n) && !sr_live();
+    const int hint = sr.state != SR_REC && sr.state != SR_FLUSH && !(sr.state == SR_DONE && sr.n) && !sr_live();
     const int blink = hint && (plat_ms() / 400u & 1u);   /* (the hint blinks till audio comes in, again 2026-12-18) */
     static float kx;                             /* (the switch's knob, sliding to its place) */
     const int tgt = sr_bin_anim() && plat_ms() - sr_bin_t < 220u ? -1 : pos;   /* (erased: to the bin a moment) */
@@ -1349,7 +1354,8 @@ static void draw_sampler(void)
         {                                        /* (2026-12-18: the take's length over the picked bank's time left, its
                                                   * letter beside; the rate and an arrow left of it; top right the
                                                   * banks together, not while a take runs) */
-            const int rate = sr.state != SR_DONE && sr.state != SR_FLUSH;
+            const int rate = sr.state != SR_DONE && sr.state != SR_FLUSH && sr.state != SR_REC;   /* (not while a
+                                                  * take runs, nor the bank's letters: the user 2026-12-18) */
             const felucca_font_t *F = &FONT_31, *RF = &FONT_21, *BF = &FONT_23;
             const uint16_t rc = sr.state == SR_READY ? KNOB_C[0] : c565_mix(K_BG, K_DIM, 120);   /* (KNOB 1's; while
                                                   * it cannot change: grey) */
@@ -1380,8 +1386,10 @@ static void draw_sampler(void)
                                                   * picked one (as FX Sends'), 2026-12-18 */
                 const felucca_font_t *FA = sr_bank ? BF : F, *FB = sr_bank ? F : BF;   /* (the picked one larger) */
                 const int32_t ax = fx0 + fw + 6, aw = text_w(FA, "A"), bx = ax + aw + 8, bw = text_w(FB, "B");
-                cv_text(ax, cap_y(ry, 30, FA) - 1, FA, "A", bc);
-                cv_text(bx, cap_y(ry, 30, FB) - 1, FB, "B", bc);
+                if (sr.state != SR_REC) {
+                    cv_text(ax, cap_y(ry, 30, FA) - 1, FA, "A", bc);
+                    cv_text(bx, cap_y(ry, 30, FB) - 1, FB, "B", bc);
+                }
                 if (sr.state != SR_REC && sr.state != SR_FLUSH) {
                     const felucca_font_t *LF = &FONT_12B;
                     static const char W1[] = "FLASH", W2[] = "BANK";
@@ -1439,7 +1447,7 @@ static void draw_sampler(void)
             if (sr.chi[c] || sr.clo[c])
                 cv_rect(x0 + (int32_t)c, yl, 1, yh - yl + 1, col);
         }
-        if (!done && sr.state != SR_REC && !sr_live())   /* (nothing yet, or unplugged: why) */
+        if (!done && sr.state != SR_REC && sr.state != SR_FLUSH && !sr_live())   /* (nothing yet, or unplugged: why) */
         {
             {                               /* (the user's words, as large as they fit, in two lines or three,
                                                   * in the middle between the times and the switch, 2026-12-18) */

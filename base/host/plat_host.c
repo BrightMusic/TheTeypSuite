@@ -336,6 +336,8 @@ void plat_lights_mid(uint32_t b, uint32_t k)
 }
 int plat_backlight_level = 10;          /* plat_backlight: the device's backlight (1..10; host: kept, not shown) */
 void plat_backlight(int level) { plat_backlight_level = level < 1 ? 1 : level > 10 ? 10 : level; }
+int host_screen_on = 1;
+void plat_screen_on(int on) { host_screen_on = on; }
 void plat_screen_level(int pct) { lcd_dim_set(pct < 1 ? 1u : (uint32_t)pct); }
 static int glow_on = 1;                 /* the device's button glow (plat_glow) */
 void plat_glow(int on) { glow_on = on; }

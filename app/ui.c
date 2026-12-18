@@ -2403,13 +2403,8 @@ static void key_down(int k)
             ask_end(0);
         return;
     }
-    if (p == P_STATUS && (ui.keys & 1u) && (ui.keys >> (NKEYS - 1) & 1u)) {   /* (System: the lowest and the highest
-                                                  * key together: DEBUG for this boot, opened, 2026-12-18) */
-        dbg_on = 1;
-        ui.page = P_DEBUG;
-        ui_redraw_all();
+    if (p == P_STATUS && (ui.keys & 1u) && (ui.keys >> (NKEYS - 1) & 1u))   /* (DEBUG's keys: ui_frame opens it) */
         return;
-    }
     if (ui.btn >> B_SAVE & 1u) {
         ui.kmode[k] = KM_SAVE;
         ui.knote[k] = (uint8_t)(w < 0 ? 255 : w);
@@ -2421,8 +2416,9 @@ static void key_down(int k)
         w >= 0 && ukit_of(sel_trk()) >= 0 && ukit_key(w) >= 0)   /* a user kit's Kit page: the white
                                                   * key picked (and played), KNOB 1 its sample (R25) */
         ui.ukey = (uint8_t)ukit_key(w);          /* (the kit's key it plays: the octave moved, 2026-11-26) */
-    if (p == P_ENGINE && ukit_of(sel_trk()) >= 0 && !seq.rec)   /* (Sample Parameters: a key stops the sample
-                                                  * playing, a one-shot too, then plays its own; the user 2026-12-18) */
+    if (p == P_ENGINE && ukit_of(sel_trk()) >= 0 && !seq.rec && w >= 0)   /* (Sample Parameters: a key stops the
+                                                  * sample sounding, then plays its own; every mode as long as held,
+                                                  * the user 2026-12-18) */
         engine_choke(sel_trk());
     if (lst.open) {                              /* (the keys play under a list: a preset auditioned as it is picked) */
         keyboard_down(k);
@@ -3981,9 +3977,12 @@ static void knob_do(int k, int32_t e)
                 return;
             sound_default(d, EG_SAMPLE);
             uset_init(u, sm, d);
-            if (k == 1)
+            if (k == 1) {
+                if (!smp_uset[u][US_PT])         /* (PITCH TO kept where it plays: RECORDED moves the pitch at the
+                                                  * first turn; before, only after PITCH TO was turned, 2026-12-18) */
+                    smp_uset[u][US_PT] = smp_uset[u][US_ROOT];
                 smp_uset[u][US_ROOT] = (uint8_t)clampi(smp_uset[u][US_ROOT] + (int)e, 12, 120);
-            else {
+            } else {
                 if (!smp_uset[u][US_PT])
                     smp_uset[u][US_PT] = smp_uset[u][US_ROOT];
                 smp_uset[u][US_PT] = (uint8_t)clampi(smp_uset[u][US_PT] + (int)e, 12, 120);
@@ -4018,11 +4017,7 @@ static void knob_do(int k, int32_t e)
                 else
                     kk[k] = (uint8_t)clampi(kk[k] + (int)e, 0, 127);
             }
-            if (k == 2 && (smp_kkey[ukit_of(trk)][w][2] - 1 == SM_LOOP || smp_kkey[ukit_of(trk)][w][2] - 1 == SM_PINGPONG))
-                us[US_S] = 127, us[US_R] = (uint8_t)(us[US_R] < 32 ? us[US_R] : 32);   /* (looping: held at the
-                                                  * sustain, a low one made it far softer than one-shot, where the sample
-                                                  * dies away first; the user 2026-12-18; and stopped at the key's
-                                                  * release, ~10 ms: the sample engine's 90 rang on ~2 s) */
+            /* (loop, ping-pong: held at full, a short release: dsp/synth.c, not stored, 2026-12-18) */
             for (int t = 0; t < NTRK; t++)       /* (a track on that sample: the same settings) */
                 if (uslot_of(t) == u && uset_onto(proj.trk[t].par))
                     engine_set_all(t);
@@ -4885,8 +4880,11 @@ static void keys_take(uint32_t keys, uint32_t btn)   /* the keys pressed and let
 }
 /* (2026-11-21) the keys looked at between a big card's halves too: a card drawn again at every key (Scale, Chords,
  * Arp, Tuning) took long enough for a quick press and release to fall between two looks */
+static uint8_t scr_off;                          /* the display asleep (2026-12-18) */
 static void ui_keys_poll(void)
 {
+    if (scr_off)
+        return;
     keys_take(plat_keys(), ui.btn);
 }
 /* the step picked heard (2026-12-02): its notes on while it is picked, off as another is (or the page left) */
@@ -4918,6 +4916,25 @@ static void input(void)
 {
     uint32_t btn = plat_buttons(), keys = plat_keys(), ch, i;
     int32_t e, ev[NE];
+    if (scr_off) {                               /* asleep: the first key, button or knob wakes it, does nothing
+                                                  * else (its release neither) */
+        int any = (btn & ~ui.btn) || (keys & ~ui.keys);
+        for (i = 0; i < NE; i++)
+            any |= ui_enc((int)i) != 0;
+        ui.btn = btn, ui.btn_used |= btn, ui.keys = keys;
+        if (any) {
+            scr_off = 0;
+            plat_screen_on(1);
+            ui.act_t = plat_ms();
+            ui_redraw_all();
+        }
+        return;
+    }
+    if (plat_ms() - ui.act_t >= 600000u) {     /* (ten minutes untouched: the display off, the user 2026-12-18) */
+        scr_off = 1;
+        plat_screen_on(0);
+        return;
+    }
     if (stp_pv_n && (ui.page != P_STEP || ui.keys))   /* (the step's notes off: the page left, a key played) */
         stp_preview(-1, 0);
 #ifndef PLAT_HOST                                /* (the host's buttons: the logical ones) */
@@ -4985,6 +5002,7 @@ static void input(void)
         if ((ev[i] = ui_enc((int)i)) != 0) {
             ui.card = 0;
             ui.btn_used |= btn;
+            ui.act_t = plat_ms();               /* (a knob is a touch too: the display's sleep) */
         }
     if (btn || keys || ch)
         ui.act_t = plat_ms();
@@ -5243,6 +5261,13 @@ static void capture_frame(void)
 }
 void ui_frame(void)
 {
+    if (ui.page == P_STATUS && (ui.keys & 1u) && (ui.keys >> (NKEYS - 1) & 1u) && !ui.ask) {   /* (System: the lowest
+                                                  * and the highest key held: DEBUG and MIDI for this boot, DEBUG
+                                                  * opened; every frame: both in one scan came apart, 2026-12-18) */
+        dbg_on = 1;
+        ui.page = P_DEBUG;
+        ui_redraw_all();
+    }
     {                                            /* (the user kits on a tape with a Scale: dsp/sample.h smp_ukit_white) */
         uint8_t m = 0;
         for (int t = 0; t < TAPE_N; t++)

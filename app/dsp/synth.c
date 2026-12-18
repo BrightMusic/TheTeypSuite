@@ -111,7 +111,7 @@ static const char *const FLTP_N[4] = {"cutoff", "reso", "env", "keytrack"};
 static const char *const AMPP_N[4] = {"level", "pitch", "pan", "character"};
 static const char *const OCT_N[5] = {"-2", "-1", "0", "+1", "+2"};
 static const char *const CTYPE_N[NCT] = {"off", "drive", "fold", "crush", "ring", "tilt", "tape", "sampler"};
-static const char *const SMODE_N[NSM] = {"one-shot", "loop", "reverse", "ping-pong", "steady"};
+static const char *const SMODE_N[NSM] = {"one-shot", "loop", "reverse", "ping-pong", "warp"};
 static const char *const DFTYPE_N[NDF] = {"off", "lp", "hp", "bp", "cuts"};
 static const char *const CANE_N[NCANE] = {"pluck", "bow", "reed", "flute", "bell", "drum"};   /* (dsp/braids.h) */
 static const char *const VOILE_N[NVOILE] = {"vosim", "vowel", "choir", "whisper"};
@@ -1701,6 +1701,9 @@ static void eng_run(voice_t *v, float *xl, float *xr, int m)
     case EG_BELLOWS: organ_run(v, xl, xr, m); break;
     case EG_SAMPLE:
         smp_run(v, xl, xr, m);
+#ifdef PLAT_HOST
+        { extern float host_smp_peak; for (int j = 0; j < m; j++) host_smp_peak = fm_maxf(host_smp_peak, xl[j] < 0.0f ? -xl[j] : xl[j]); }
+#endif
         {
             float g = (int)v->c.ex[6] >= smp_slots() - SMP_NUSER ? 40.0f : 1.0f;   /* (a user's sample: taken at the
                                                   * computer's level, not normalised as the factory set is; a note at
@@ -2162,13 +2165,9 @@ static void voice_release(voice_t *v)
     }
 }
 
-static void key_release(voice_t *v)             /* a key let go: the release; a one-shot sample plays to its end
-                                                  * (it frees its voice there, smp_run's done; the user 2026-12-18) */
+static void key_release(voice_t *v)             /* a key let go: the release (a sample kit's key: ~10 ms, every mode,
+                                                  * the user 2026-12-18) */
 {
-    if (v->engine == EG_SAMPLE && (int)v->c.ex[7] == SM_ONESHOT && v->c.ex[0] > 0.0f) {
-        v->held = 0;
-        return;
-    }
     voice_release(v);
 }
 
@@ -2256,7 +2255,7 @@ int synth_smp_pos(const synth_t *s, int trk, int idx)   /* (Sample Parameters' p
 {
     for (int i = 0; i < NVOICE; i++) {
         const voice_t *v = &s->v[i];
-        if (v->trk == trk && v->engine == EG_SAMPLE && v->amp.stage != ENV_OFF && (int)v->c.ex[6] == idx &&
+        if (v->trk == trk && v->engine == EG_SAMPLE && v->amp.stage != ENV_OFF && (idx < 0 || (int)v->c.ex[6] == idx) &&   /* (idx -1: any) */
             v->o[4] > 0.5f)
             return (int)v->o[0];
     }
@@ -2947,9 +2946,17 @@ static void voice_chunk(synth_t *s, voice_t *v)
                    : (i & 3) == 2 ? x : env_coef(env_seconds(x));
         }
     }
-    if (v->engine == EG_SAMPLE && (int)c->ex[7] == SM_ONESHOT && c->ex[0] > 0.0f)
-        c->amp_sl = 1.0f, v->env_in[2] = -1.0f;  /* (a one-shot sample: the whole of it at full, no decay to a low
-                                                  * sustain; a choke or its end stops it; the user 2026-12-18) */
+    if (v->engine == EG_SAMPLE && c->ex[0] > 0.0f && fm_floorf(c->ek[0] + 0.5f) >= (float)smp_slots()) {
+        static float rc10;                       /* (a sample kit's key, every mode: held at full, stopped ~10 ms after
+                                                  * the key's release, as long as it is held at most; here, not in the
+                                                  * sample's settings: turning MODE past loop shortened warp's release
+                                                  * for good; the user 2026-12-18) */
+        if (rc10 == 0.0f)
+            rc10 = env_coef(0.01f);
+        c->amp_sl = 1.0f, v->env_in[2] = -1.0f;
+        if (c->amp_rc > rc10)
+            c->amp_rc = rc10, v->env_in[3] = -1.0f;
+    }
     /* the filter: 50 Hz .. 20 kHz over the knob, the performance offset, keytrack, velocity */
     {   /* the cutoff and the resonance glide too (~10 ms), as the engine knobs */
         float co = (pf(s, trk, TP_CUT, dest, off) + (float)t->perf.cut + (gd == GD_CUT ? g : 0.0f)) * (8.64385619f / 127.0f)

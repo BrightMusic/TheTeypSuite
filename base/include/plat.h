@@ -84,6 +84,8 @@ void plat_lights(uint32_t buttons, uint32_t keys, uint32_t dim_buttons, uint32_t
 void plat_lights_mid(uint32_t buttons, uint32_t keys);
 void plat_backlight(int level);          /* the screen's backlight: always full since 2026-11-26 (PA2 is the key matrix's
                                           * rail too); the level is ignored */
+void plat_screen_on(int on);            /* the panel's output on/off (ST7789 DISPON/DISPOFF; the light, PA2, stays:
+                                          * it powers the keys) */
 void plat_screen_level(int pct);         /* the screen dimmed by its colours, 1..100 % (the app draws everything again) */
 /* the dim ones at any brightness, not the glow's two (an app with APP_DIM_LEVELS): ns is the pulse each scan frame, in
  * nanoseconds (a lit LED is lit ~95 us a frame, plat_lights' glow 2 is 3,200 ns and glow 1 1,600 ns); the FM-1 takes

@@ -206,7 +206,7 @@
   }
   document.getElementById('prev').onclick = () => go(i - 1);
   document.getElementById('next').onclick = () => go(i + 1);
-  addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); });
+  addEventListener('keydown', e => { if (e.target.isContentEditable) return; if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); });
   let tx = null;
   addEventListener('touchstart', e => tx = e.touches[0].clientX, { passive: true });
   addEventListener('touchend', e => { if (tx === null) return; const d = e.changedTouches[0].clientX - tx;
@@ -214,6 +214,9 @@
   addEventListener('resize', () => fit(S[i]));
   S.forEach(s => { s.style.visibility = 'visible'; fit(s); s.style.visibility = ''; });
   go((parseInt(location.hash.slice(1)) || 1) - 1);
+  if (/[?&]edit\b/.test(location.search)) {   /* the edit mode: edit.js */
+    const e = document.createElement('script'); e.src = 'edit.js'; document.body.appendChild(e);
+  }
 </script>
 </body>
 </html>

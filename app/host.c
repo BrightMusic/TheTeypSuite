@@ -51,6 +51,7 @@
  *                                "stats reset", which every song has before its "wav")
  * LOOM_THEME=N: the screenshots in theme N (ui.c). The layout audit (gfx_thetapesuite.c): its findings fail the run. */
 float host_smp_rate;
+float host_smp_peak;                                  /* the sample voices' loudest raw sample since the last "expect smp_peak" */
 unsigned host_smp_mask;                             /* the samples the voices played since the last "expect smp_mask" */
 #include <time.h>
 
@@ -651,6 +652,8 @@ int app_expect(const char *what, int *got)
     else if (!strcmp(what, "sq_run"))               /* the step sequencer: running, tapes' bits */
         *got = (seq.player[0].stp_run) | (seq.player[1].stp_run) << 1 | (seq.player[2].stp_run) << 2 |
                (seq.player[3].stp_run) << 3;
+    else if (!strcmp(what, "smp_peak"))            /* the sample voices' loudest raw sample, x1000 */
+        *got = (int)(host_smp_peak * 1000.0f), host_smp_peak = 0.0f;
     else if (!strcmp(what, "smp_mask")) {           /* the samples voices played since the last look (bit: number) */
         *got = (int)host_smp_mask;
         host_smp_mask = 0;
@@ -703,6 +706,9 @@ int app_expect(const char *what, int *got)
     else if (!strcmp(what, "backlight")) {
         extern int plat_backlight_level;
         *got = plat_backlight_level;
+    } else if (!strcmp(what, "screen_on")) {        /* the display on (0: asleep, ui.c scr_idle) */
+        extern int host_screen_on;
+        *got = host_screen_on;
     } else if (!strcmp(what, "screen_pct"))         /* the colours' % (BRIGHTNESS, 2026-11-26) */
         *got = bright_real();
     else if (!strcmp(what, "metro_free"))         /* the Tempo page's metronome running on its own (stopped) */
