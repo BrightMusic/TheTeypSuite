@@ -1,7 +1,7 @@
 # The Teyp Suite licensing
 
 The Teyp Suite is a modified version of LOOM-8 by Charles Vestal (<https://github.com/charlesvestal/fm1-loom>): the
-sequencer is replaced by a five-track tape (`app/seq/tape.c`, `docs/TAPE.md`). Everything below holds for it, under the same
+sequencer is replaced by a five-track tape (`app/seq/tape.c`). Everything below holds for it, under the same
 licences.
 
 The Teyp Suite is free software, file by file: each file says its licence in its first lines (`SPDX-License-Identifier`).

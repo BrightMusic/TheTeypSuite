@@ -7025,6 +7025,40 @@ static void ukit_staff(float cx, float top, int note, uint16_t c)   /* a treble 
         }
     }
 }
+static void ukit_mode_pic(float cx, float cy, float s, int m, uint16_t c)   /* one-shot, loop, reverse, ping-pong,
+                                                  * warp; s its size (back in MODE's frame, the user 2026-12-19) */
+{
+    const float w = 50.0f * s, x0 = cx - w / 2, x1 = cx + w / 2;
+    if (m == SM_LOOP) {                              /* a circle, its arrow round it */
+        const float r = 14.0f * s;
+        float px = cx + r, py = cy;
+        for (int i = 1; i <= 30; i++) {
+            const float a = 0.8f * (float)i / 30.0f, x = cx + r * fm_sin_turns(0.25f + a), y = cy - r * fm_sin_turns(a);
+            cv_linef(px, py, x, y, c, 3.0f * s);
+            px = x, py = y;
+        }
+        {
+            const float hx = cx + r * fm_sin_turns(0.25f + 0.8f), hy = cy - r * fm_sin_turns(0.8f);
+            const float hd[6] = {hx + 7.0f * s, hy + 1.0f * s, hx - 3.0f * s, hy - 6.0f * s, hx - 2.0f * s, hy + 6.0f * s};
+            cv_poly(hd, 3, c);
+        }
+        return;
+    }
+    cv_linef(x0 + 4.0f * s, cy, x1 - 4.0f * s, cy, c, 3.0f * s);
+    if (m == SM_ONESHOT || m == SM_STEADY || m == SM_PINGPONG) {   /* the head right */
+        const float hd[6] = {x1 + 2.0f * s, cy, x1 - 10.0f * s, cy - 7.0f * s, x1 - 10.0f * s, cy + 7.0f * s};
+        cv_poly(hd, 3, c);
+    }
+    if (m == SM_REVERSE || m == SM_PINGPONG) {       /* the head left */
+        const float hd[6] = {x0 - 2.0f * s, cy, x0 + 10.0f * s, cy - 7.0f * s, x0 + 10.0f * s, cy + 7.0f * s};
+        cv_poly(hd, 3, c);
+    }
+    if (m == SM_ONESHOT)                             /* once: a stop at the end */
+        cv_linef(x1 + 4.0f * s, cy - 9.0f * s, x1 + 4.0f * s, cy + 9.0f * s, c, 3.0f * s);
+    if (m == SM_STEADY)                              /* the same speed: even ticks */
+        for (int i = 0; i < 4; i++)
+            cv_linef(x0 + 6.0f * s + (float)i * 10.0f * s, cy + 6.0f * s, x0 + 6.0f * s + (float)i * 10.0f * s, cy + 11.0f * s, c, 2.0f * s);
+}
 static void ukit_speaker(float cx, float cy, float lv, uint16_t c)   /* a loudspeaker, its waves as loud as the level */
 {
     const float body[8] = {cx - 22.0f, cy - 6.0f, cx - 14.0f, cy - 6.0f, cx - 14.0f, cy + 6.0f, cx - 22.0f, cy + 6.0f};
@@ -7120,11 +7154,13 @@ static void draw_ukit_card(int trk)
                 static const char *const MN[NSM] = {"one-shot", "loop", "reverse", "ping-pong", "warp"};
                 const int32_t lx0 = 6, lx1 = 182, cx = (lx0 + lx1) / 2, fy = 70, fh = 32, gap = 12;
                 const uint16_t c = KNOB_C[0], cf = c565_mix(K_BG, c, 120);
-                const int32_t cw = text_w(&FONT_23, MN[md]) + 16;   /* MODE as Preset's list, across (the user
-                                                      * 2026-12-18/19): the pick framed in the middle, the others in a
-                                                      * row on both sides, cut off at the strip's ends (loom_cx0/1) */
+                const int32_t tw = text_w(&FONT_23, MN[md]), pw = 44, cw = pw + 6 + tw + 16;   /* MODE as Preset's list,
+                                                      * across (the user 2026-12-18/19): the pick framed in the middle,
+                                                      * its picture left of its name, the others in a row on both sides,
+                                                      * cut off at the strip's ends (loom_cx0/1) */
                 cv_frame(cx - cw / 2, fy, cw, fh, 6, c, K_BG);
-                text_c(cx, cap_y(fy, fh - 1, &FONT_23), &FONT_23, MN[md], c);
+                ukit_mode_pic((float)(cx - cw / 2 + 8 + pw / 2), (float)fy + (float)fh * 0.5f - 1.0f, 0.72f, md, c);
+                cv_text(cx - cw / 2 + 8 + pw + 6, cap_y(fy, fh - 1, &FONT_23), &FONT_23, MN[md], c);
                 loom_cx0 = lx0, loom_cx1 = lx1, ga_pic = 1;   /* (cut off on purpose: not for the layout check) */
                 for (int d = -1; d <= 1; d += 2) {
                     int32_t x = d < 0 ? cx - cw / 2 - gap : cx + cw / 2 + gap;
