@@ -262,7 +262,7 @@ static uint16_t patch_ink(int t, int p)
  * oscillator 2, level, sub, noise; rayon's fall); a kit or an FX track Engine and Play; the conductor Engine, Play (routing), Sub (Follow) */
 enum { P_ARRANGE, P_ENGINE, P_PLAY, P_PLAY2, P_SUB, P_ENV, P_FILTER, P_ENV2, P_KITF, P_CHARACTER, P_SENDS,
        P_FX1, P_FX2, P_LFO, P_LFO2, P_PLAYERS, P_PLAYERS2, P_PLAYERS3, P_MIX, P_MASTER, P_MASTER3, P_GLFO, P_TUNE,
-       P_METRO, P_TEMPO, P_SETUP, P_FLOW, P_STATUS, P_SAVE, P_SOUND, P_CHORDS, P_GFX, P_SCALE, P_STEP, P_REFINE, P_SREC, P_CLICK, P_QUANT, P_CHAIN, P_DEBUG, P_MIDIDBG, NPAGES };   /* (P_QUANT: SEL's Quant, a tape's own, 2026-12-13) */   /* (P_CLICK: Metronome, after Tempo, 2026-12-13) */   /* (P_REFINE: EDIT's Engine, P_SREC: Sample Record,
+       P_METRO, P_TEMPO, P_SETUP, P_FLOW, P_STATUS, P_SAVE, P_SOUND, P_CHORDS, P_GFX, P_SCALE, P_STEP, P_REFINE, P_SREC, P_CLICK, P_QUANT, P_CHAIN, P_DEBUG, P_MIDIDBG, P_MIDIDIAG, NPAGES };   /* (P_QUANT: SEL's Quant, a tape's own, 2026-12-13) */   /* (P_CLICK: Metronome, after Tempo, 2026-12-13) */   /* (P_REFINE: EDIT's Engine, P_SREC: Sample Record,
                                                                  * 2026-11-27) */   /* P_SAVE: SAVE's songs; P_SOUND: EDIT's first page (the
                                                                  * engine, the preset, scramble), before Engine */
 static const char *const PAGE_NAME[NPAGES] = {"Tape", "Adjust", "Polyphony", "Pitch", "Sub", "Amplitude",
@@ -271,7 +271,7 @@ static const char *const PAGE_NAME[NPAGES] = {"Tape", "Adjust", "Polyphony", "Pi
                                               "Master EQ", "Master out", "Master LFO", "Tuning", "Tempo",
                                               "Pitch Bend", "Setup", "Signal Flow", "System", "Projects", "Preset", "Chords", "Background Noise", "Scale",
                                               "Sequencer", "Combination", "Sample Recorder", "Metronome", "Quantization",
-                                              "Scene Remix", "Debug", "MIDI"};
+                                              "Scene Remix", "Debug", "MIDI", "MIDI Diag"};
 static char *s_cat(char *b, const char *s);
 static char *num_s(uint32_t v, char *b);
 static const char *const GLFO_SHAPE[NGS + 1] = {"off", "sine", "triangle", "saw up", "saw down", "square", "random"};
@@ -351,7 +351,7 @@ static int page_group(int p)
     if (p == P_GFX || p == P_GLFO || p == P_FX1 || p == P_FX2 || p == P_MIX || p == P_MASTER || p == P_MASTER3)
         return 4;                                    /* (LFO's, "Global: Sound", 2026-12-02: the LFO, FX I, FX II,
                                                       * Background Noise, Mix, the Master LFO, Master EQ, Master out) */
-    if (p == P_METRO || p == P_CLICK || p == P_TUNE || p == P_TEMPO || p == P_STATUS || p == P_DEBUG || p == P_MIDIDBG)
+    if (p == P_METRO || p == P_CLICK || p == P_TUNE || p == P_TEMPO || p == P_STATUS || p == P_DEBUG || p == P_MIDIDBG || p == P_MIDIDIAG)
         return 6;                                    /* (GLO's, "Global: Setup", 2026-12-02: Tempo, Tuning, Pitch
                                                       * Bend, System Settings) */
     for (uint32_t i = 0; i < NPAGE_BTN; i++)
@@ -1283,7 +1283,7 @@ static int page_global(int p)                        /* (on every tape alike: no
 {
     return p == P_MASTER || p == P_MASTER3 || p == P_SETUP || p == P_FLOW || p == P_STATUS || p == P_TUNE ||
            p == P_METRO || p == P_CLICK || p == P_TEMPO || p == P_SAVE || p == P_GLFO || p == P_FX1 || p == P_FX2 || p == P_GFX ||
-           p == P_CHAIN || p == P_DEBUG || p == P_MIDIDBG;   /* (Scene Chain: the song's, 2026-12-14) */   /* (Master LFO: all tapes, 2026-11-21) */
+           p == P_CHAIN || p == P_DEBUG || p == P_MIDIDBG || p == P_MIDIDIAG;   /* (Scene Chain: the song's, 2026-12-14) */   /* (Master LFO: all tapes, 2026-11-21) */
 }
 static int knob_foot(void)
 {
@@ -1382,7 +1382,7 @@ static int group_n(int g)
         return 2;                                    /* (Sends, Character last; FX I, II, Background Noise: GLO's,
                                                       * 2026-11-25) */
     if (b == B_GLO)
-        return 5 + 2 * dbg_on;                                    /* (Global: Setup, 2026-12-02: grp_page's GLOP) */
+        return 5 + 3 * dbg_on;   /* (DEBUG, MIDI, MIDI Diag: unlocked) */                                    /* (Global: Setup, 2026-12-02: grp_page's GLOP) */
     return PAGE_BTN[g].n;
 }
 /* a button's i-th page now (ARP's depend on the player: the arp has Hold before Weave; the conductor and the
@@ -1456,12 +1456,13 @@ static int grp_page(int g, int i)
     }
     if (PAGE_BTN[g].btn == B_GLO) {                  /* GLO (2026-11-25): the effects, the mix, the master, then the
                                                       * tempo, tuning, bend and the settings */
-        static const uint8_t GLOP[7] = {P_CHAIN, P_METRO, P_TUNE, P_TEMPO, P_STATUS, P_DEBUG, P_MIDIDBG};   /* (DEBUG and MIDI: unlocked on System,
+        static const uint8_t GLOP[8] = {P_CHAIN, P_METRO, P_TUNE, P_TEMPO, P_STATUS, P_DEBUG, P_MIDIDBG, P_MIDIDIAG};   /* (the
+                                                      * secret menu: DEBUG, MIDI, MIDI Diag, the user 2026-12-19) */   /* (DEBUG and MIDI: unlocked on System,
                                                       * the user 2026-12-18) */   /* (MIDI after DEBUG, unlocked with it, 2026-12-18) */   /* (Scene Remix first, the user 2026-12-18) */   /* (Debug: unlocked, 2026-12-18) */   /* (Scene Chain after Pitch
                                                       * Bend, 2026-12-14) */   /* (the metronome on Tempo again,
                                                       * 2026-12-13) */   /* (the sound's pages: LFO's,
                                                       * 2026-12-02) */
-        return GLOP[(i % (5 + 2 * dbg_on) + 5 + 2 * dbg_on) % (5 + 2 * dbg_on)];
+        return GLOP[(i % (5 + 3 * dbg_on) + 5 + 3 * dbg_on) % (5 + 3 * dbg_on)];
     }
     return PAGE_BTN[g].first + i;
 }
@@ -4781,12 +4782,14 @@ static int32_t tape_row(int k, int key, int32_t *ph)   /* the row's top; *ph its
         n = 1;
     if (r >= n)
         r = n - 1;
-    if (H / n < 2) {                                 /* (too many for a pixel between: 1 px rows, spread) */
+    const int32_t R = H - (n - 1);                   /* (the rows' pixels: 1 px over the top one, under the bottom one
+                                                      * and between each two, 2026-12-19) */
+    if (R < n) {                                     /* (too many for a pixel between: 1 px rows, spread) */
         *ph = 1;
         return TP_Y0 + k * TP_LP + 1 + (n > 1 ? r * (H - 1) / (n - 1) : 0);
     }
-    *ph = (r + 1) * H / n - r * H / n - (n > 1 ? 1 : 0);
-    return TP_Y0 + k * TP_LP + 1 + r * H / n;
+    *ph = (r + 1) * R / n - r * R / n;
+    return TP_Y0 + k * TP_LP + 1 + r * R / n + r;
 }
 static uint8_t tape_lo[TAPE_N] = {128, 128, 128, 128, 128}, tape_hi[TAPE_N], tape_range_reset;
 /* the paper a lane has (2026-11-16): from its first note to its last note's end, whole between them (SPLIT's cuts
@@ -7115,22 +7118,26 @@ static void draw_ukit_card(int trk)
                 cv_rect(x0 + px - 1, wy - 4, 3, wh + 8, K_TEXT);
             {
                 static const char *const MN[NSM] = {"one-shot", "loop", "reverse", "ping-pong", "warp"};
-                const int32_t lx0 = 6, lx1 = 182, cx = (lx0 + lx1) / 2, fy = 70, fh = 32, gap = 10;
+                const int32_t lx0 = 6, lx1 = 182, cx = (lx0 + lx1) / 2, fy = 70, fh = 32, gap = 12;
                 const uint16_t c = KNOB_C[0], cf = c565_mix(K_BG, c, 120);
                 const int32_t cw = text_w(&FONT_23, MN[md]) + 16;   /* MODE as Preset's list, across (the user
-                                                      * 2026-12-18): the pick framed in the middle, its neighbours
-                                                      * faint beside it, where they fit whole */
+                                                      * 2026-12-18/19): the pick framed in the middle, the others in a
+                                                      * row on both sides, cut off at the strip's ends (loom_cx0/1) */
                 cv_frame(cx - cw / 2, fy, cw, fh, 6, c, K_BG);
                 text_c(cx, cap_y(fy, fh - 1, &FONT_23), &FONT_23, MN[md], c);
+                loom_cx0 = lx0, loom_cx1 = lx1, ga_pic = 1;   /* (cut off on purpose: not for the layout check) */
                 for (int d = -1; d <= 1; d += 2) {
-                    const int i = md + d;
-                    if (i < 0 || i >= NSM)
-                        continue;
-                    const felucca_font_t *f = &FONT_20;
-                    const int32_t w = text_w(f, MN[i]), x = d < 0 ? cx - cw / 2 - gap - w : cx + cw / 2 + gap;
-                    if (x >= lx0 && x + w <= lx1)
-                        cv_text(x, cap_y(fy, fh - 1, f), f, MN[i], cf);
+                    int32_t x = d < 0 ? cx - cw / 2 - gap : cx + cw / 2 + gap;
+                    for (int i = md + d; i >= 0 && i < NSM; i += d) {
+                        const int32_t w = text_w(&FONT_20, MN[i]);
+                        if (d < 0)
+                            x -= w;
+                        if (x + w > lx0 && x < lx1)
+                            cv_text(x, cap_y(fy, fh - 1, &FONT_20), &FONT_20, MN[i], cf);
+                        x = d < 0 ? x - gap : x + w + gap;
+                    }
                 }
+                loom_cx0 = 0, loom_cx1 = 1 << 20, ga_pic = 0;
                 ukit_speaker(210.0f, 86.0f, (float)lv / 127.0f, KNOB_C[1]);   /* (LEVEL KNOB 2) */
             }
         }                                            /* (no "empty" under the keys, 2026-12-18) */
@@ -9547,7 +9554,7 @@ static void draw_mididbg(void)
     const char *nm = "";                             /* (the device's name read only with APP_USB_HOST_NAME) */
 #endif
     uint32_t h = hash_u(hash_u(2166136261u, 0x3D1Du), (uint32_t)hs | (uint32_t)host << 4 | (uint32_t)MAIN_H << 8 |
-                        (uint32_t)midi_out_on << 30 | (uint32_t)dbg_on << 31);
+                        (uint32_t)(ui.page == P_MIDIDIAG) << 29 | (uint32_t)midi_out_on << 30 | (uint32_t)dbg_on << 31);
     for (int i = 0; i < 8; i++)
         h = hash_u(h, dg[i]);
     h = hash_s(hash_u(hash_u(h, ni), no), nm);
@@ -9555,7 +9562,8 @@ static void draw_mididbg(void)
         return;
     for (int pass = 0; pass < 2; pass++) {
         big_pass_begin(pass);
-        for (int r = 0; r < 2; r++) {                /* HOST, DEVICE: the pick framed (as System's USB list) */
+        for (int r = 0; r < 2 && ui.page == P_MIDIDBG; r++) {   /* HOST, DEVICE: the pick framed (as System's USB
+                                                      * list) */
             const int32_t cx = 62 + r * 116, fw = 104;
             const int pk = host == (r == 0);
             const uint16_t c = KNOB_C[0];
@@ -9563,12 +9571,26 @@ static void draw_mididbg(void)
                 cv_frame(cx - fw / 2, 4, fw, 30, 6, c, K_BG);
             text_c(cx, cap_y(4, 29, &FONT_21), &FONT_21, r ? "DEVICE" : "HOST", pk ? c : c565_mix(K_BG, c, 120));
         }
-        {
+        if (ui.page == P_MIDIDBG) {                  /* MIDI: the plug, MIDI's arrows out of and into it: out KNOB 2's,
+                                                      * faint while MIDI OUT is off (back, the user 2026-12-19) */
+            const float cx = 74.0f, cy = 107.0f;   /* (the group in the card's middle, measured) */
+            pic_usb(cx, cy, K_DIM);
+            for (int a = 0; a < 2; a++) {
+                const uint16_t oc = a ? K_DIM : midi_out_on ? KNOB_C[1] : c565_mix(K_BG, KNOB_C[1], 90);
+                const float ay = a ? cy + 20.0f : cy - 20.0f, x0 = cx + 26.0f, x1 = cx + 66.0f,
+                            tip = a ? x0 : x1, bk = a ? x0 + 14.0f : x1 - 14.0f;
+                const float hd[6] = {tip, ay, bk, ay - 9.0f, bk, ay + 9.0f};
+                cv_linef(a ? bk - 1.0f : x0, ay, a ? x1 : bk + 1.0f, ay, oc, 5.0f);
+                cv_poly(hd, 3, oc);
+                cv_text((int32_t)x1 + 10, cap_y((int32_t)ay - 14, 29, &FONT_23), &FONT_23, a ? "in" : "out", oc);
+            }
+        } else {                                     /* MIDI Diag: what the host saw at its last try (the keyboard's
+                                                      * test, 2026-12-18; its own page, the user 2026-12-19) */
             static const char *const HS[3] = {"off", "looking", "connected"};
             char v[12][24];
             const char *L[12] = {"host", "device", "probe", "VID:PID", "config bytes", "device class", "interfaces",
                                  "MIDI ep in/out", "probes", "MIDI in, USB", "MIDI out, USB", "MIDI OUT"};
-            const int32_t rh = 12, y0 = 38;
+            const int32_t rh = 14, y0 = 8;
             for (int i = 0; i < 12; i++)
                 v[i][0] = 0;
             s_cat(v[0], HS[hs < 3 ? hs : 0]);
@@ -9660,7 +9682,7 @@ static void ink_follow(void)                         /* another track: its ink, 
                                                             (ui.page == P_PLAYERS && !is_aux(trk) && !is_drum(trk)) ||
                                                             ui.page == P_SOUND || ui.page == P_REFINE || ui.page == P_SREC ||
                                                             ui.page == P_CHARACTER || (is_drum(trk) && ui.page == P_PLAY) ||
-                                                            ui.page == P_STATUS || ui.page == P_GLFO || ui.page == P_DEBUG || ui.page == P_MIDIDBG ||
+                                                            ui.page == P_STATUS || ui.page == P_GLFO || ui.page == P_DEBUG || ui.page == P_MIDIDBG || ui.page == P_MIDIDIAG ||
                                                             ui.page == P_ARRANGE ? 5   /* (Projects,
                                                       * Chords: one card, 2026-11-17) */
                                                           : two_rows_page(ui.page) ? 3
@@ -11818,7 +11840,7 @@ static void draw_page(void)
     case P_TUNE: draw_tune(); break;
     case P_SETUP: draw_setup(); break;
     case P_DEBUG: draw_debug(); break;
-    case P_MIDIDBG: draw_mididbg(); break;
+    case P_MIDIDBG: case P_MIDIDIAG: draw_mididbg(); break;
     default: draw_status(); break;
     }
     theme = keep_th;

@@ -1,0 +1,19 @@
+# Kabel ab waehrend der Aufnahme: die Aufnahme endet und bleibt erhalten (2 s).
+wait 300
+turn PRESET 2
+knob 3 engine sample
+tap EDIT
+turn ALGO 1
+expect page Sample_Recorder
+wait 50
+usbin 1
+wait 100
+turn K1 -4
+wait 50
+turn K4 -1
+wait 2000
+expect sampler_state 3
+usbin 0
+wait 300
+expect sampler_state 4
+expect sampler_ds 21

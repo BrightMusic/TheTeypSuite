@@ -311,7 +311,8 @@ _Static_assert(UO_N == PLAT_USB_IN_N, "the ring the app reads");
 uint32_t plat_usb_in_w(void) { return uo_w; }
 uint32_t plat_usb_in_at(uint32_t i) { return uo_ring[i & (UO_N - 1u)]; }
 uint32_t plat_usb_in_pkts(void) { return uo.pkts; }
-int plat_usb_in_live(void) { return uo.alt && usb.config; }
+int plat_usb_in_live(void) { return uo.alt && usb.config && !usb.suspended; }   /* (unplugged: no frames for
+                                                  * 100 ms, usb.suspended; the config lingers, 2026-12-19) */
 #else
 uint32_t plat_usb_in_w(void) { return 0; }
 uint32_t plat_usb_in_at(uint32_t i) { (void)i; return 0; }

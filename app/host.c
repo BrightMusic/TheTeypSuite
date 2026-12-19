@@ -456,6 +456,14 @@ int app_expect(const char *what, int *got)
         *got = (int)(sr_room(&a, &b) / 1024u);
     } else if (!strcmp(what, "sampler_ramkb"))
         *got = (int)(sr_ram_bytes() / 1024u);
+    else if (!strcmp(what, "sampler_state"))        /* 0 idle, 1 armed, 2 ready, 3 recording, 4 done, 5 saving */
+        *got = (int)sr.state;
+    else if (!strcmp(what, "sampler_hint"))         /* the "Connect phone/PC" hint shown (as draw_sampler asks) */
+        *got = !(sr.state == SR_DONE && sr.n) && sr.state != SR_REC && sr.state != SR_FLUSH && !sr_live();
+    else if (!strcmp(what, "sampler_ds"))           /* its take's length, tenths of a second */
+        *got = (int)((sr.n * 10u + SR_RATE / 2u) / SR_RATE);
+    else if (!strcmp(what, "sampler_ds"))           /* its take's length, tenths of a second */
+        *got = (int)((sr.n * 10u + SR_RATE / 2u) / SR_RATE);
     else if (!strcmp(what, "sampler_n"))            /* its take's samples so far */
         *got = (int)sr.n;
     else if (!strcmp(what, "sampler_play"))         /* PLAY playing the take's kept part */

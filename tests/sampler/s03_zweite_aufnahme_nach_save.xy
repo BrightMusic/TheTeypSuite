@@ -1,0 +1,48 @@
+# Nach SAVE (Monitor 1,5 s stumm) laeuft eine zweite Aufnahme ebenso durch (3 s).
+wait 300
+turn PRESET 2
+knob 3 engine sample
+tap EDIT
+turn ALGO 1
+expect page Sample_Recorder
+wait 50
+usbin 1
+wait 100
+turn K1 -4
+wait 50
+turn K4 -1
+wait 2000
+turn K4 1
+wait 100
+tap SEL
+wait 300
+expect sampler_state 2
+expect sampler_hint 0
+turn K4 -1
+wait 250
+expect sampler_state 3
+wait 250
+expect sampler_state 3
+wait 250
+expect sampler_state 3
+wait 250
+expect sampler_state 3
+wait 250
+expect sampler_state 3
+wait 250
+expect sampler_state 3
+wait 250
+expect sampler_state 3
+wait 250
+expect sampler_state 3
+wait 250
+expect sampler_state 3
+wait 250
+expect sampler_state 3
+wait 250
+expect sampler_state 3
+wait 250
+expect sampler_state 3
+turn K4 1
+wait 100
+expect sampler_ds 31

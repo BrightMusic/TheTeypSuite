@@ -1389,8 +1389,10 @@ void plat_usb_play_gain(uint32_t q12) { usb_play_q12 = q12 > 4096u ? 4096u : q12
  * by the simulated time (44.1 per ms): a 440 Hz sine at half scale, struck every half second, a packet a millisecond */
 static int usb_in_on;
 static uint32_t usb_in_t0;
-void plat_usb_in_test(int on) { usb_in_on = on != 0; usb_in_t0 = now_ms; }
-uint32_t plat_usb_in_w(void) { return usb_in_on ? (now_ms - usb_in_t0) * 441u / 10u : 0u; }
+static int usb_in_stall;                         /* (usbin 2: connected, the ring standing, as on the device while
+                                                  * nobody reads it, 2026-12-19) */
+void plat_usb_in_test(int on) { usb_in_on = on != 0; usb_in_stall = on == 2; usb_in_t0 = now_ms; }
+uint32_t plat_usb_in_w(void) { return usb_in_stall ? 2048u : usb_in_on ? (now_ms - usb_in_t0) * 441u / 10u : 0u; }
 uint32_t plat_usb_in_at(uint32_t i)
 {
     double ph = (double)i * 440.0 / 44100.0, t = (double)(i % 22050u) / 22050.0;   /* (a hit every half second,

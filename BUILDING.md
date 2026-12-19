@@ -80,8 +80,7 @@ against `app/build/thetapesuite.fwsc`; the browser build; and the whole app in f
 and the layout audit. Silent: the audio goes to WAV files. fm1-base's own tests: `base/tests/run_tests.sh`.
 
 `app/build/host/thetapesuite_host SCRIPT OUTDIR` runs one script: fm1-base's commands are at the top of
-`base/host/plat_host.c`, The Teyp Suite's own at the top of `app/host.c`. `tools/gen_screens.sh` makes the manual's
-screenshots (`tools/manual_screens.xy`).
+`base/host/plat_host.c`, The Teyp Suite's own at the top of `app/host.c`.
 
 ## Install
 

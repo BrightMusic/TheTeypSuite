@@ -339,6 +339,7 @@ static int loom_fill;                                /* a name filling its key b
                                                       * checked against the key's edge */
 static int loom_up;                                  /* text turned a quarter left (read bottom to top) about loom_o* */
 static int32_t loom_ox, loom_oy;
+static int32_t loom_cx0, loom_cx1 = 1 << 20;   /* (a column range text is clipped to: a carousel's strip, 2026-12-19) */
 static int32_t loom_text(int32_t x, int32_t y, const loom_font_t *f, const char *s, uint16_t c)
 {
 #ifdef GFX_AUDIT
@@ -388,7 +389,7 @@ static int32_t loom_text(int32_t x, int32_t y, const loom_font_t *f, const char 
 #endif
                 if (a && (uint32_t)px < cv_w && py == cv_y0 - 1)   /* (its shadow over the seam) */
                     loom_fx(px, py, c, a * 256u / 15u);
-                if (!a || (uint32_t)px >= cv_w || py < cv_y0 || py >= cv_y1)
+                if (!a || (uint32_t)px >= cv_w || py < cv_y0 || py >= cv_y1 || px < loom_cx0 || px >= loom_cx1)
                     continue;
                 loom_fx(px, py, c, a * 256u / 15u);
                 if (a == 15u) {

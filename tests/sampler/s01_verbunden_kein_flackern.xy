@@ -1,0 +1,71 @@
+# Verbunden, der USB-Ring steht (wie am Geraet, solange niemand liest): der Hinweis bleibt 3 s lang weg
+# (alle 100 ms geprueft). Die Fassung aus Runde 51 liess ihn hier flackern.
+wait 300
+turn PRESET 2
+knob 3 engine sample
+tap EDIT
+turn ALGO 1
+expect page Sample_Recorder
+wait 50
+usbin 2
+wait 100
+expect sampler_hint 0
+wait 100
+expect sampler_hint 0
+wait 100
+expect sampler_hint 0
+wait 100
+expect sampler_hint 0
+wait 100
+expect sampler_hint 0
+wait 100
+expect sampler_hint 0
+wait 100
+expect sampler_hint 0
+wait 100
+expect sampler_hint 0
+wait 100
+expect sampler_hint 0
+wait 100
+expect sampler_hint 0
+wait 100
+expect sampler_hint 0
+wait 100
+expect sampler_hint 0
+wait 100
+expect sampler_hint 0
+wait 100
+expect sampler_hint 0
+wait 100
+expect sampler_hint 0
+wait 100
+expect sampler_hint 0
+wait 100
+expect sampler_hint 0
+wait 100
+expect sampler_hint 0
+wait 100
+expect sampler_hint 0
+wait 100
+expect sampler_hint 0
+wait 100
+expect sampler_hint 0
+wait 100
+expect sampler_hint 0
+wait 100
+expect sampler_hint 0
+wait 100
+expect sampler_hint 0
+wait 100
+expect sampler_hint 0
+wait 100
+expect sampler_hint 0
+wait 100
+expect sampler_hint 0
+wait 100
+expect sampler_hint 0
+wait 100
+expect sampler_hint 0
+wait 100
+expect sampler_hint 0
+expect sampler_state 2

@@ -137,13 +137,9 @@ static uint32_t sr_play_end;                     /* (PLAY ended by itself: when;
 static int sr_live(void)                         /* (audio comes in: the packets still counting; unplugged, a config can
                                                   * linger, 2026-12-18) */
 {
-    static uint32_t lw, lt;                      /* (2026-12-18: the ring's write index moving, as a take reads it;
-                                                  * unplugged, the config lingers on the device: the hint never came
-                                                  * back. Runde 48's packet count stopped takes: not that one) */
-    const uint32_t w = plat_usb_in_w(), now = plat_ms();
-    if (w != lw || !lt)
-        lw = w, lt = now | 1u;
-    return plat_usb_in_live() && now - lt < 800u;
+    return plat_usb_in_live();                   /* (as before Runde 51: the ring's write index stops whenever nobody
+                                                  * reads it, e.g. while the monitoring is muted; it ended takes after
+                                                  * ~50 ms. Unplugged: plat_usb_in_live asks the bus, 2026-12-19) */
 }
 extern volatile uint8_t eng_lend_req, eng_lent;   /* (engine.c: the effects' lines lent) */
 uint8_t *eng_lines(int i, uint32_t *bytes);

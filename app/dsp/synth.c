@@ -2165,9 +2165,14 @@ static void voice_release(voice_t *v)
     }
 }
 
-static void key_release(voice_t *v)             /* a key let go: the release (a sample kit's key: ~10 ms, every mode,
-                                                  * the user 2026-12-18) */
+static void key_release(voice_t *v)             /* a key let go: the release (a sample kit's key: ~10 ms); a one-shot
+                                                  * sample rings out to its end (it frees its voice there, smp_run's
+                                                  * done; the user 2026-12-19) */
 {
+    if (v->engine == EG_SAMPLE && (int)v->c.ex[7] == SM_ONESHOT && v->c.ex[0] > 0.0f) {
+        v->held = 0;
+        return;
+    }
     voice_release(v);
 }
 
@@ -2255,7 +2260,9 @@ int synth_smp_pos(const synth_t *s, int trk, int idx)   /* (Sample Parameters' p
 {
     for (int i = 0; i < NVOICE; i++) {
         const voice_t *v = &s->v[i];
-        if (v->trk == trk && v->engine == EG_SAMPLE && v->amp.stage != ENV_OFF && (idx < 0 || (int)v->c.ex[6] == idx) &&   /* (idx -1: any) */
+        if (v->trk == trk && v->engine == EG_SAMPLE && v->amp.stage != ENV_OFF && (idx < 0 || (int)v->c.ex[6] == idx) &&   /* (idx -1: any; -2: a one-shot
+                                                  * ringing out, its key let go) */
+            (idx != -2 || (!v->held && (int)v->c.ex[7] == SM_ONESHOT)) &&
             v->o[4] > 0.5f)
             return (int)v->o[0];
     }
@@ -2953,10 +2960,11 @@ static void voice_chunk(synth_t *s, voice_t *v)
                                                   * for good; the user 2026-12-18) */
         if (rc10 == 0.0f)
             rc10 = env_coef(0.01f);
-        c->amp_sl = 1.0f, v->env_in[2] = -1.0f;
+        c->amp_sl = 1.0f, v->env_in[2] = -1.0f;   /* (a one-shot: at full to its end, key_release) */
         if (c->amp_rc > rc10)
             c->amp_rc = rc10, v->env_in[3] = -1.0f;
-    }
+    } else if (v->engine == EG_SAMPLE && (int)c->ex[7] == SM_ONESHOT && c->ex[0] > 0.0f)
+        c->amp_sl = 1.0f, v->env_in[2] = -1.0f;  /* (a sample track's one-shot too: the whole of it at full) */
     /* the filter: 50 Hz .. 20 kHz over the knob, the performance offset, keytrack, velocity */
     {   /* the cutoff and the resonance glide too (~10 ms), as the engine knobs */
         float co = (pf(s, trk, TP_CUT, dest, off) + (float)t->perf.cut + (gd == GD_CUT ? g : 0.0f)) * (8.64385619f / 127.0f)

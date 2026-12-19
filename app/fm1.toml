@@ -46,4 +46,4 @@ description = "The Teyp Suite turns the M-VAVE FM-1 into a five-track tape for c
 tags = ["sequencer", "chords", "arranger", "synth", "midi"]
 install = "https://charlesvestal.github.io/fm1-loom/install/"
 site = "https://charlesvestal.github.io/fm1-loom/"
-screenshot = "docs/img/screen-card.png"
+screenshot = "docs/site/tape.png"

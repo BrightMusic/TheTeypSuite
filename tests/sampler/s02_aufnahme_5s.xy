@@ -1,0 +1,77 @@
+# 5 s Aufnahme laufen ganz durch: Zustand bleibt REC, danach DONE mit 5 s (8 kHz).
+wait 300
+turn PRESET 2
+knob 3 engine sample
+tap EDIT
+turn ALGO 1
+expect page Sample_Recorder
+wait 50
+usbin 1
+wait 100
+turn K1 -4
+wait 50
+turn K4 -1
+wait 250
+expect sampler_state 3
+expect sampler_hint 0
+wait 250
+expect sampler_state 3
+expect sampler_hint 0
+wait 250
+expect sampler_state 3
+expect sampler_hint 0
+wait 250
+expect sampler_state 3
+expect sampler_hint 0
+wait 250
+expect sampler_state 3
+expect sampler_hint 0
+wait 250
+expect sampler_state 3
+expect sampler_hint 0
+wait 250
+expect sampler_state 3
+expect sampler_hint 0
+wait 250
+expect sampler_state 3
+expect sampler_hint 0
+wait 250
+expect sampler_state 3
+expect sampler_hint 0
+wait 250
+expect sampler_state 3
+expect sampler_hint 0
+wait 250
+expect sampler_state 3
+expect sampler_hint 0
+wait 250
+expect sampler_state 3
+expect sampler_hint 0
+wait 250
+expect sampler_state 3
+expect sampler_hint 0
+wait 250
+expect sampler_state 3
+expect sampler_hint 0
+wait 250
+expect sampler_state 3
+expect sampler_hint 0
+wait 250
+expect sampler_state 3
+expect sampler_hint 0
+wait 250
+expect sampler_state 3
+expect sampler_hint 0
+wait 250
+expect sampler_state 3
+expect sampler_hint 0
+wait 250
+expect sampler_state 3
+expect sampler_hint 0
+wait 250
+expect sampler_state 3
+expect sampler_hint 0
+turn K4 1
+wait 100
+expect sampler_state 4
+expect sampler_ds 51

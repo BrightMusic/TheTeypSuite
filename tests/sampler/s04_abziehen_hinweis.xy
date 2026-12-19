@@ -1,0 +1,17 @@
+# Kabel ab: Hinweis kommt; wieder an: Hinweis weg.
+wait 300
+turn PRESET 2
+knob 3 engine sample
+tap EDIT
+turn ALGO 1
+expect page Sample_Recorder
+wait 50
+usbin 1
+wait 300
+expect sampler_hint 0
+usbin 0
+wait 300
+expect sampler_hint 1
+usbin 1
+wait 300
+expect sampler_hint 0

@@ -2416,10 +2416,16 @@ static void key_down(int k)
         w >= 0 && ukit_of(sel_trk()) >= 0 && ukit_key(w) >= 0)   /* a user kit's Kit page: the white
                                                   * key picked (and played), KNOB 1 its sample (R25) */
         ui.ukey = (uint8_t)ukit_key(w);          /* (the kit's key it plays: the octave moved, 2026-11-26) */
-    if (p == P_ENGINE && ukit_of(sel_trk()) >= 0 && !seq.rec && w >= 0)   /* (Sample Parameters: a key stops the
-                                                  * sample sounding, then plays its own; every mode as long as held,
-                                                  * the user 2026-12-18) */
+    if (p == P_ENGINE && ukit_of(sel_trk()) >= 0 && !seq.rec && w >= 0) {   /* (Sample Parameters, the user
+                                                  * 2026-12-18/19: a key while a one-shot rings out, no key held, only
+                                                  * stops it; otherwise it stops what sounds and plays its own) */
+        const int ring = !(ui.keys & ~(1u << k)) && engine_smp_pos(sel_trk(), -2) >= 0;
         engine_choke(sel_trk());
+        if (ring) {
+            ui.kmode[k] = KM_NONE;
+            return;
+        }
+    }
     if (lst.open) {                              /* (the keys play under a list: a preset auditioned as it is picked) */
         keyboard_down(k);
         return;
@@ -4102,7 +4108,7 @@ static void presets(int32_t e)
             fx_pick(ui.page == P_FX1 ? AUX_FX1 : AUX_FX2, d);
         break;
     case P_CHARACTER:                            /* (the character's type: KNOB 1 only) */
-    case P_SAVE: case P_METRO: case P_CLICK: case P_QUANT: case P_TEMPO: case P_TUNE: case P_SETUP: case P_STATUS: case P_FLOW: case P_DEBUG: case P_MIDIDBG:   /* (nothing of a track's here) */
+    case P_SAVE: case P_METRO: case P_CLICK: case P_QUANT: case P_TEMPO: case P_TUNE: case P_SETUP: case P_STATUS: case P_FLOW: case P_DEBUG: case P_MIDIDBG: case P_MIDIDIAG:   /* (nothing of a track's here) */
         break;
     case P_FILTER: case P_KITF:                  /* the filter type (a kit: the key's; Kit filter: the bus on / off) */
         if (!is_aux(trk) && !filter_card(ui.page) && !kit_filter_card(ui.page)) {   /* (a kit's card: no type to pick,
