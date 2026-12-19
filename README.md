@@ -4,6 +4,8 @@ The Teyp Suite turns the M-VAVE FM-1 into a small tape-based studio, in the spir
 patterns. Record onto a tape, then split, glue, lift, drop and erase pieces of it on bar lines, chain scenes, capture
 what you just played, and sample through USB-C.
 
+Website: <https://brightmusic.github.io/TheTeypSuite/>
+
 It is built on
 [fm1-base](https://github.com/charlesvestal/fm1-base) and [felucca-bsp](https://github.com/hugelton/felucca-bsp), from
 [Felucca](https://github.com/hugelton/Felucca) by Leo Kuroshita (Hügelton Instruments). All credits are below and in `LICENSING.md`.
