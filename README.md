@@ -4,7 +4,7 @@ A small tape studio for the M-VAVE FM-1 – free, open-source firmware.
 
 **Website:** <https://brightmusic.github.io/TheTeypSuite/>
 
-## <kbd>HOME</kbd> + <kbd>EDIT</kbd> – The tape
+## <kbd>HOME</kbd>, <kbd>EDIT</kbd> – The tape
 
 <table>
 <tr><td><img src="docs/site/tape.png" width="240" alt="Tape"></td><td><b>Tape</b><br>Five tapes instead of patterns. Letters mark the scenes.</td></tr>
@@ -14,7 +14,7 @@ A small tape studio for the M-VAVE FM-1 – free, open-source firmware.
 <tr><td><img src="docs/site/punch-in.png" width="240" alt="Punch-in"></td><td><b>Punch-in</b><br>Effects on the keys, played live.</td></tr>
 </table>
 
-## <kbd>SAVE</kbd> + <kbd>SEL</kbd> – Songs and samples
+## <kbd>SAVE</kbd>, <kbd>SEL</kbd> – Songs and samples
 
 <table>
 <tr><td><img src="docs/site/projects.png" width="240" alt="Save"></td><td><b>Save</b><br>Three songs on the device.</td></tr>
@@ -38,7 +38,7 @@ A small tape studio for the M-VAVE FM-1 – free, open-source firmware.
 <tr><td><img src="docs/site/sequencer.png" width="240" alt="Sequencer"></td><td><b>Sequencer</b><br>Melodic steps, or a pattern mix with ratchets.</td></tr>
 </table>
 
-## <kbd>FX</kbd> + <kbd>LFO</kbd> – Effects
+## <kbd>FX</kbd>, <kbd>LFO</kbd> – Effects
 
 <table>
 <tr><td><img src="docs/site/fx-sends.png" width="240" alt="FX Sends"></td><td><b>FX Sends</b><br>How much of a tape goes to each effect.</td></tr>
