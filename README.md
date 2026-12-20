@@ -76,7 +76,7 @@ A small tape studio for the M-VAVE FM-1 – free, open-source firmware.
 
 ## Install
 
-Hold OCT− and OCT+ for 5 seconds (update mode), then `python3 base/tools/fm1_install.py thetapesuite.fwsc`. At your own
+Hold OCT− and OCT+ for 5 seconds (update mode), then `python3 base/tools/fm1_install.py theteypsuite.fwsc`. At your own
 risk; M-VAVE's firmware can be put back. Building: `BUILDING.md`. Licence: GPL-3.0 as a whole (`COPYING`), most files
 MPL-2.0 (`LICENSE`); where the code comes from: `LICENSING.md`.
 

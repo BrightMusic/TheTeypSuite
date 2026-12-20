@@ -3,19 +3,19 @@
 # Copyright (C) 2026 Charles Vestal
 """The Teyp Suite's user sample bank: WAV files into the FM-1's flash over USB-MIDI, beside the factory samples.
 
-  thetapesuite_samples.py info                          what the bank holds now
-  thetapesuite_samples.py load [--rate R] SPEC ...      replace the bank with these (up to 32), and the factory set
-  thetapesuite_samples.py erase [--all]                 empty the bank: the factory set left in it (--all: that too)
-  thetapesuite_samples.py factory [--make-room]         The Teyp Suite's sounds added after the samples there (the installer's step);
+  theteypsuite_samples.py info                          what the bank holds now
+  theteypsuite_samples.py load [--rate R] SPEC ...      replace the bank with these (up to 32), and the factory set
+  theteypsuite_samples.py erase [--all]                 empty the bank: the factory set left in it (--all: that too)
+  theteypsuite_samples.py factory [--make-room]         The Teyp Suite's sounds added after the samples there (the installer's step);
                                                 --make-room: if they do not fit, your samples made smaller to fit
-  thetapesuite_samples.py build [--rate R] OUT.bin SPEC ...   no device: the bank's image into OUT.bin
+  theteypsuite_samples.py build [--rate R] OUT.bin SPEC ...   no device: the bank's image into OUT.bin
                                                 (the host simulator loads it: "samples OUT.bin")
-  thetapesuite_samples.py syx [--rate R] OUT.syx SPEC ...     no device: the SysEx frames "load" would send (and "info"),
+  theteypsuite_samples.py syx [--rate R] OUT.syx SPEC ...     no device: the SysEx frames "load" would send (and "info"),
                                                 into OUT.syx (the host simulator plays them through: "upload OUT.syx")
-  thetapesuite_samples.py backup OUT.bin                the bank as it is, read back from the FM-1, into OUT.bin
-  thetapesuite_samples.py restore IN.bin                put a backup (or a "build" image, or the web backup page's .loom8
+  theteypsuite_samples.py backup OUT.bin                the bank as it is, read back from the FM-1, into OUT.bin
+  theteypsuite_samples.py restore IN.bin                put a backup (or a "build" image, or the web backup page's .loom8
                                                 file: its samples) back: the bank replaced
-  thetapesuite_samples.py extract DUMP.bin OUT.bin      no device: the bank out of a full flash dump (1 MB: fm1t.py dump,
+  theteypsuite_samples.py extract DUMP.bin OUT.bin      no device: the bank out of a full flash dump (1 MB: fm1t.py dump,
                                                 fm1_rescue.py), into OUT.bin for "restore"
 
   SPEC: [NAME=]file.wav[:ROOT][@BARS][%RATE], or "factory": the factory set (the kits' drums, the instruments,
@@ -176,7 +176,7 @@ def is_factory_set(p):
 
 def at_rate_stored(p, rate):
     """a sample kept as stored (bank:FILE, a backup) at a lower rate: decoded, resampled, its level kept (one
-    generation of ADPCM more), as the installer's makeRoom (thetapesuite_samples.js atRateKept)"""
+    generation of ADPCM more), as the installer's makeRoom (theteypsuite_samples.js atRateKept)"""
     name, st, root, loop, bars, old, flags = p
     y = sio.resample([float(v) for v in sio.ima_decode(st.adp, st.n)], old, rate)
     s16 = [max(-32768, min(32767, int(round(v)))) for v in y]

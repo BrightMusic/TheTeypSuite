@@ -36,8 +36,8 @@ import sys
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parents[1]
-SIZE_FILES = ["app/ui.c", "app/pages.c", "app/project.c", "app/lz.c", "app/samples.c", "app/gfx_thetapesuite.c", "app/app.c",
-              "app/plat_thetapesuite.c", "base/device/panel.c", "base/device/main_fm1.c", "base/device/gfx.c",
+SIZE_FILES = ["app/ui.c", "app/pages.c", "app/project.c", "app/lz.c", "app/samples.c", "app/gfx_theteypsuite.c", "app/app.c",
+              "app/plat_theteypsuite.c", "base/device/panel.c", "base/device/main_fm1.c", "base/device/gfx.c",
               "base/device/storage.c", "base/bsp/chip/ota.c", "base/device/announce.c", "base/device/backup.c"]
 COLD = {
     "dsp/drumline.c": ["start", "knob", "drumline_filter", "drumline_hit", "reso_set", "drumline_init"],

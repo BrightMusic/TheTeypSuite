@@ -108,7 +108,7 @@ MADE_AFTER = [("vinyl", vinyl, 11025)]               # made here, after the inst
 # recordings (app/samples/: one bar each as labelled, mono, cut from the source loops), after the made ones: name,
 # file, rate the user bank keeps it at, bars. Not in the image since 0.7 (94 KB): their places stay (projects name
 # samples by number) as empty rows, filled from the user bank by name when the break pack is installed (the samples
-# page's "Add the breaks", tools/thetapesuite_samples.py breaks) (a break: the slice engine plays it at the song's tempo, slice 1 on
+# page's "Add the breaks", tools/theteypsuite_samples.py breaks) (a break: the slice engine plays it at the song's tempo, slice 1 on
 # BREAK_ROOT; choke is labelled 69 BPM but is a half-time beat at 138, so its cut holds two bars). The breaks:
 # free loops posted on Reddit by u/FCTRYBEATS, their words "You have my full permission to use these loops in commercial
 # or personal projects" (LICENSING.md has the source)

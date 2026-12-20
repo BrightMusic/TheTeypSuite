@@ -1,5 +1,5 @@
 """Build fm1-base's host simulator with emcc for Node (NODERAWFS: the real files), skipping the Pillow generators.
-Usage: python build_host_node.py <repo root>  ->  app/build/host/thetapesuite_host.js"""
+Usage: python build_host_node.py <repo root>  ->  app/build/host/theteypsuite_host.js"""
 import os, sys, subprocess
 from pathlib import Path
 

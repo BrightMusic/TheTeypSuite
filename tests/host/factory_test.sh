@@ -7,9 +7,9 @@ cd "$(dirname "$0")/../.."
 mkdir -p build/host build/gen
 PY="${PYTHON:-python3}"
 "$PY" tools/gen_samples.py build/gen/samples.h build/gen/wav >/dev/null
-"$PY" tools/thetapesuite_samples.py build build/gen/factory_bank.bin 'piano two=build/gen/wav/piano.wav:60%16k' \
+"$PY" tools/theteypsuite_samples.py build build/gen/factory_bank.bin 'piano two=build/gen/wav/piano.wav:60%16k' \
     'sweep two=build/gen/wav/sweep.wav:57' >/dev/null
-"$PY" tools/thetapesuite_samples.py build --no-factory build/gen/user_bank_nofactory.bin 'piano two=build/gen/wav/piano.wav:60%16k' \
+"$PY" tools/theteypsuite_samples.py build --no-factory build/gen/user_bank_nofactory.bin 'piano two=build/gen/wav/piano.wav:60%16k' \
     'sweep two=build/gen/wav/sweep.wav:57' >/dev/null
 ${CC:-cc} -O2 -std=c99 -Wall -Wextra -Werror -DPLAT_HOST -DSMP_FACT_MOVED -Iapp/dsp -Ibase/include -Ibuild/gen \
     -o build/host/factory_test tests/host/factory_test.c app/dsp/sample.c -lm

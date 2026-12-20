@@ -71,19 +71,19 @@ jobs:
         if [[ "$GITHUB_REF" == refs/tags/* ]]; then
           version=${GITHUB_REF_NAME#v}
           ./build.sh --release "$version"
-          cp "app/build/thetapesuite-$version.fwsc" build/release-assets/
-          cp "app/build/thetapesuite-$version-res.bin" build/release-assets/   # (the 909 cymbals: the installer writes them)
-          cp app/build/thetapesuite.bin "build/release-assets/thetapesuite-$version-app.bin"
+          cp "app/build/theteypsuite-$version.fwsc" build/release-assets/
+          cp "app/build/theteypsuite-$version-res.bin" build/release-assets/   # (the 909 cymbals: the installer writes them)
+          cp app/build/theteypsuite.bin "build/release-assets/theteypsuite-$version-app.bin"
           # the app for host apps (base/README.md, .rfm1)
           ./build.sh --rfm1 --release "$version"
-          cp "app/build/thetapesuite-$version.rfm1" build/release-assets/
+          cp "app/build/theteypsuite-$version.rfm1" build/release-assets/
         else
           ./build.sh
-          cp app/build/thetapesuite.fwsc build/release-assets/
-          cp app/build/thetapesuite-res.bin build/release-assets/
-          cp app/build/thetapesuite.bin build/release-assets/thetapesuite-app.bin
+          cp app/build/theteypsuite.fwsc build/release-assets/
+          cp app/build/theteypsuite-res.bin build/release-assets/
+          cp app/build/theteypsuite.bin build/release-assets/theteypsuite-app.bin
           ./build.sh --rfm1
-          cp app/build/rfm1/thetapesuite-dev+*.rfm1 build/release-assets/thetapesuite.rfm1
+          cp app/build/rfm1/theteypsuite-dev+*.rfm1 build/release-assets/theteypsuite.rfm1
         fi
         # the firmware described for hubs (base/docs/FIRMWARE-JSON.md)
         cp app/build/firmware.json build/release-assets/

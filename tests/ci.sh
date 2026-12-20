@@ -5,7 +5,7 @@
 set -u
 cd "$(dirname "$0")/.."
 N=${NODE:-node}; PY=${PYTHON:-python3}
-H=app/build/host/thetapesuite_host.js
+H=app/build/host/theteypsuite_host.js
 mkdir -p app/build; rm -f $H   # (a failed build must not leave the last one to test)
 "$PY" tools/build_host_node.py . > app/build/host_build.log 2>&1
 [ -f $H ] || { tail -30 app/build/host_build.log; echo "host build FAILED"; exit 1; }

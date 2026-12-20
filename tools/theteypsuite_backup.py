@@ -5,10 +5,10 @@ Each version is a full copy of the sources (without app/build) plus the built fi
   ../backups/<YYYY-MM-DD_HHMMSS>_<label>/
 next to the project folder, with an entry in ../backups/VERSIONS.md.
 
-  python tools/thetapesuite_backup.py save "label"     a new version of the current state
-  python tools/thetapesuite_backup.py list             the versions, newest last
-  python tools/thetapesuite_backup.py diff <version>   the files changed since that version
-  python tools/thetapesuite_backup.py restore <version>
+  python tools/theteypsuite_backup.py save "label"     a new version of the current state
+  python tools/theteypsuite_backup.py list             the versions, newest last
+  python tools/theteypsuite_backup.py diff <version>   the files changed since that version
+  python tools/theteypsuite_backup.py restore <version>
         the project back to that version (the current state is saved first as "vor-restore")
 
 <version> is a folder name or the start of one (for example "2026-11-12_14").
@@ -24,7 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BACKUPS = os.path.join(os.path.dirname(ROOT), "backups")
 LOG = os.path.join(BACKUPS, "VERSIONS.md")
 SKIP_DIRS = {os.path.join("app", "build"), ".git", "__pycache__", "node_modules"}
-FIRMWARE = [os.path.join("app", "build", f) for f in ("thetapesuite.fwsc", "thetapesuite-res.bin", "firmware.json")]
+FIRMWARE = [os.path.join("app", "build", f) for f in ("theteypsuite.fwsc", "theteypsuite-res.bin", "firmware.json")]
 
 
 def skipped(rel):
@@ -51,7 +51,7 @@ def versions():
 def find(prefix):
     hits = [v for v in versions() if v.startswith(prefix)]
     if not hits:
-        sys.exit("keine Version beginnt mit %r (python tools/thetapesuite_backup.py list)" % prefix)
+        sys.exit("keine Version beginnt mit %r (python tools/theteypsuite_backup.py list)" % prefix)
     if len(hits) > 1 and prefix not in hits:
         sys.exit("mehrdeutig: " + ", ".join(hits))
     return os.path.join(BACKUPS, prefix if prefix in hits else hits[0])
@@ -88,7 +88,7 @@ def save(label):
 
 def diff(prefix):
     old = find(prefix)
-    a, b = set(files(old)) - {f for f in files(old) if f.startswith("_firmware") or f == "thetapesuite.fwsc"}, set(files(ROOT))
+    a, b = set(files(old)) - {f for f in files(old) if f.startswith("_firmware") or f == "theteypsuite.fwsc"}, set(files(ROOT))
     changed = [f for f in sorted(a & b) if not filecmp.cmp(os.path.join(old, f), os.path.join(ROOT, f), shallow=False)]
     for f in sorted(b - a):
         print("neu      ", f)
@@ -102,7 +102,7 @@ def diff(prefix):
 def restore(prefix):
     old = find(prefix)
     save("vor-restore")
-    keep = set(f for f in files(old) if not f.startswith("_firmware") and f != "thetapesuite.fwsc")   # (the root's .fwsc: a copy)
+    keep = set(f for f in files(old) if not f.startswith("_firmware") and f != "theteypsuite.fwsc")   # (the root's .fwsc: a copy)
     for rel in files(ROOT):                           # files the version did not have: removed
         if rel not in keep:
             os.remove(os.path.join(ROOT, rel))

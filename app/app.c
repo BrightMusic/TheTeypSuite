@@ -1,16 +1,16 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 /* The Teyp Suite on fm1-base: the app's unity build (compiled into fm1-base's device/unity.c after the platform, and into its
  * simulator host/plat_host.c) and the glue between fm1-base's contract (app.h) and The Teyp Suite's parts: its drawing
- * (gfx_thetapesuite.c), the engine (engine.c; the DSP and the sequencer in dsp/ and seq/, their own -O2 units), the project
+ * (gfx_theteypsuite.c), the engine (engine.c; the DSP and the sequencer in dsp/ and seq/, their own -O2 units), the project
  * (project.c), the pages (pages.c), the input (ui.c), the user sample bank over USB (samples.c), and on the FM-1 its
- * platform extras (plat_thetapesuite.c: the second core, the profiler's clock, the supplies). */
+ * platform extras (plat_theteypsuite.c: the second core, the profiler's clock, the supplies). */
 #ifdef PLAT_HOST
 static uint8_t splash_done = 1;                      /* (the simulator: no splash in the scenarios) */
 #else
 static uint8_t splash_done;                          /* (ui_init: no clearing under it, 2026-11-26: the flash after 1 s) */
 #endif
 #include "res.c"                                    /* the resource region's sections (fm1-base plat_res) */
-#include "gfx_thetapesuite.c"
+#include "gfx_theteypsuite.c"
 #include "engine.c"
 #include "project.c"
 #include "demo.c"                                   /* (the example songs: an empty slot's) */
@@ -20,7 +20,7 @@ static uint8_t splash_done;                          /* (ui_init: no clearing un
 #include "samples.c"
 #include "sampler.c"
 #ifndef PLAT_HOST
-#include "plat_thetapesuite.c"
+#include "plat_theteypsuite.c"
 #else
 static uint32_t render_t0(void);
 static uint32_t render_pct(uint32_t t0, uint32_t n);

@@ -1,5 +1,5 @@
 # The Teyp Suite's build settings (fm1-base's tools/build.py: ./build.sh)
-name = "thetapesuite"                  # the build's files: thetapesuite.fwsc, thetapesuite-X.Y.fwsc, thetapesuite_host (APP_NAME, TEYP, is in app.h)
+name = "theteypsuite"                  # the build's files: theteypsuite.fwsc, theteypsuite-X.Y.fwsc, theteypsuite_host (APP_NAME, TEYP, is in app.h)
 id_prefix = "FM-1_10"          # package identity: dev FM-1_1000, releases FM-1_10XXYYZZ (every single digit was taken)
 usb_manufacturer = "The Teyp Suite"
 usb_product = "The Teyp Suite FM-1"
@@ -25,8 +25,8 @@ unity_opt = "z"                                   # the UI and the platform at -
 # the code that never runs per sample built for size (LLVM's minsize: Melodee's idea; tools/size_fns.py)
 ir_pass = "../tools/size_fns.py"
 # the generated headers: The Teyp Suite's fonts, the wavetables, the factory samples, this build's number, the presets
-gen = ["../tools/gen_font.py {gen}/thetapesuite_font.h", "../tools/gen_wavetables.py {gen}/wavetables.h",
-       "../tools/gen_samples.py {gen}/samples.h", "../tools/gen_build.py {gen}/thetapesuite_build.h",
+gen = ["../tools/gen_font.py {gen}/theteypsuite_font.h", "../tools/gen_wavetables.py {gen}/wavetables.h",
+       "../tools/gen_samples.py {gen}/samples.h", "../tools/gen_build.py {gen}/theteypsuite_build.h",
        "../tools/gen_presets.py {gen}/presets.h", "../tools/gen_kits.py {gen}/kits.h",
        "../tools/gen_res.py {gen}/res.bin"]
 # the resource region (tools/gen_res.py: the 909 cymbals' samples, 71 KB, and the large type faces, 16 KB), written

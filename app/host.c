@@ -23,9 +23,9 @@
  *   storesave FILE, storeload FILE   the simulated flash's store to a file, and back (an old build's projects)
  *   cores N                      the second core on (1) or off (0): its job then runs in place
  *   passkey N                    a Bluetooth pairing waits for code N (the header shows it; -1 none)
- *   samples FILE                 the user sample bank from FILE (an image from tools/thetapesuite_samples.py build), as an
+ *   samples FILE                 the user sample bank from FILE (an image from tools/theteypsuite_samples.py build), as an
  *                                upload would leave it (empty at boot)
- *   upload FILE                  an upload's SysEx frames (tools/thetapesuite_samples.py syx), each through samples.c as from
+ *   upload FILE                  an upload's SysEx frames (tools/theteypsuite_samples.py syx), each through samples.c as from
  *                                USB; a frame not answered, or answered with an error, fails the run
  *   expect WHAT VALUE            besides fm1-base's: tape_n, tape_tN (track N's events), tape_head, tape_loop
  *                                (on * 100000 + in * 1000 + out), tape_clip (bars * 10000 + events), tape_memo (the
@@ -49,7 +49,7 @@
  *                                runs, out of the result: render.sh sets 0)
  *   LOOM_MSTSET=comp=0,pump=0    master knobs held at these values whatever the script sets (at each "mst" and at
  *                                "stats reset", which every song has before its "wav")
- * LOOM_THEME=N: the screenshots in theme N (ui.c). The layout audit (gfx_thetapesuite.c): its findings fail the run. */
+ * LOOM_THEME=N: the screenshots in theme N (ui.c). The layout audit (gfx_theteypsuite.c): its findings fail the run. */
 float host_smp_rate;
 float host_smp_peak;                                  /* the sample voices' loudest raw sample since the last "expect smp_peak" */
 unsigned host_smp_mask;                             /* the samples the voices played since the last "expect smp_mask" */
@@ -1234,7 +1234,7 @@ static void host_env(void)                          /* LOOM_SOLO, LOOM_MST (once
     if ((e = getenv("LOOM_LOAD")) && *e)            /* the guard's input fixed (a script's "load N" still wins) */
         load_force = atoi(e);
 #ifdef GFX_AUDIT
-    if ((e = getenv("LOOM_MARGIN")) && *e)          /* the layout audit's margin check: labels N px apart (gfx_thetapesuite.c) */
+    if ((e = getenv("LOOM_MARGIN")) && *e)          /* the layout audit's margin check: labels N px apart (gfx_theteypsuite.c) */
         ga_margin = atoi(e);
 #endif
     if ((e = getenv("LOOM_MST")) && *e)
@@ -1772,7 +1772,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
             host_fails++;
         } else
             printf("  ok readback %s: %u bytes\n", a, (unsigned)nb);
-    } else if (!strcmp(cmd, "upload")) {            /* upload FILE: the SysEx frames of an upload (tools/thetapesuite_samples.py
+    } else if (!strcmp(cmd, "upload")) {            /* upload FILE: the SysEx frames of an upload (tools/theteypsuite_samples.py
                                                      * syx), each through samples.c as from USB, its answer checked */
         static uint8_t fr[2048];
         FILE *uf = fopen(a, "rb");
@@ -2000,7 +2000,7 @@ int app_host_fails(void)
         printf("HINTS: %d too wide\n", msg_too_wide);
     host_fails += msg_too_wide != 0;
 #ifdef GFX_AUDIT
-    if (ga_findings)                                /* the layout audit (gfx_thetapesuite.c): labels must not clip, touch or overlap */
+    if (ga_findings)                                /* the layout audit (gfx_theteypsuite.c): labels must not clip, touch or overlap */
         printf("LAYOUT: %u findings\n", (unsigned)ga_findings);
     return host_fails + (ga_findings != 0);
 #else

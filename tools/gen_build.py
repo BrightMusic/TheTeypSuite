@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
-"""This build's sources as a number (LOOM_BUILD, app/plat_thetapesuite.c): a hash of the app's and fm1-base's sources, so a
+"""This build's sources as a number (LOOM_BUILD, app/plat_theteypsuite.c): a hash of the app's and fm1-base's sources, so a
 new build is told apart from the one that ran before it (the second core's bar, kept across an update in .noinit,
 is the old build's: a new build starts with two cores again). The same sources give the same number (and image).
 XY_BENCH=1 in the environment: a build with the hardware profiler (app/dsp/bench.c, tools/hw_bench.py), its own number;

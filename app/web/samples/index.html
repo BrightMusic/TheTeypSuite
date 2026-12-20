@@ -3,7 +3,7 @@
      The Teyp Suite's samples page: the user sample bank on the FM-1 as a list, user 1, user 2 ... as the sample knob counts
      them after the factory samples (Chrome or Edge, Web MIDI). Connect reads the bank back (samples.c SMP_READ, 17):
      add, replace, rename, reorder and remove samples, set a sample's root note and its bars (a loop for the slice
-     engine); Send builds the bank as tools/thetapesuite_samples.py does (thetapesuite_samples.js, inlined at LIB by
+     engine); Send builds the bank as tools/theteypsuite_samples.py does (theteypsuite_samples.js, inlined at LIB by
      tools/make_pages.py; tests/host/samples_web.mjs checks the two agree), the samples read back kept as stored, and
      writes it with the bank's protocol (BEGIN 11, WRITE 12, HDR 16, END 13; ERASE 14 for an empty bank). -->
 <html lang="en">
@@ -118,7 +118,7 @@
   <p class="small">Sending replaces the whole bank: the samples already there are kept exactly as they are. The FM-1's
     sound stops for a moment while it writes. Removing or moving a sample renumbers the ones after it, so a track
     that used one plays its new neighbour instead. The bank holds about 18 seconds at 22 kHz, 35 at 11 kHz.</p>
-  <p class="small">Also from the command line: <code>tools/thetapesuite_samples.py</code>, in
+  <p class="small">Also from the command line: <code>tools/theteypsuite_samples.py</code>, in
     <a href="https://github.com/charlesvestal/fm1-loom">the source</a>. The Teyp Suite is MPL-2.0, built on fm1-base and
     felucca-bsp, from Felucca by Leo Kuroshita (Hügelton Instruments). <a href="../manual/#samples">The manual's Samples section</a>.</p>
 </main>

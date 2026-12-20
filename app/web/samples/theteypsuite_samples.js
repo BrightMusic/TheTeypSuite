@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
-// The Teyp Suite's user sample bank in the browser: tools/thetapesuite_samples.py and tools/sampleio.py (its numpy path) as plain
+// The Teyp Suite's user sample bank in the browser: tools/theteypsuite_samples.py and tools/sampleio.py (its numpy path) as plain
 // functions, so the samples page (app/web/samples/index.html) builds the bank the command line builds: the same
 // layout and header byte for byte, the same sound within a rounding (numpy sums a convolution in its own order).
-// tests/host/samples_web.mjs checks it against thetapesuite_samples.py. Copyright (C) 2026 Charles Vestal.
+// tests/host/samples_web.mjs checks it against theteypsuite_samples.py. Copyright (C) 2026 Charles Vestal.
 //
 // Keep the order of operations of sampleio.py when touching these.
 
@@ -200,7 +200,7 @@ export function imaDecode(b, n) {
 export function sampleBytes(n) { return Math.ceil(n / BLK) * 4 + Math.floor((Math.floor((n + 1) / 2) + 3) / 4) * 4; }
 export function bytesPerSecond(rate) { return rate * (0.5 + 4.0 / BLK); }
 
-// a file's samples at a rate, ready for the bank (thetapesuite_samples.at_rate): {s: Int16Array, loop}
+// a file's samples at a rate, ready for the bank (theteypsuite_samples.at_rate): {s: Int16Array, loop}
 export function atRate(x, sr, loop, rate) {
   const s = toInt16(emphasis(resample(x, sr, rate)));
   const lp = loop ? [Math.trunc(loop[0] * rate / sr), Math.trunc((loop[1] + 1) * rate / sr)] : null;
@@ -364,7 +364,7 @@ export function parseHeader(hdr) {
   return { count, ver, dataLen: v.getUint32(8, true), crc: v.getUint32(12, true), entries: out };
 }
 
-// thetapesuite_samples.pack7: groups of up to 7 bytes, each preceded by their top bits; and back
+// theteypsuite_samples.pack7: groups of up to 7 bytes, each preceded by their top bits; and back
 export function pack7(b) {
   const out = [];
   for (let i = 0; i < b.length; i += 7) {
@@ -385,7 +385,7 @@ export function unpack7(a) {
   return new Uint8Array(out);
 }
 
-// thetapesuite_samples.frames: the upload's frames, [command, args, timeout ms, what]
+// theteypsuite_samples.frames: the upload's frames, [command, args, timeout ms, what]
 export function* frames(image) {
   yield [11, [0], 10000, "begin"];
   for (let off = BANK_HDR; off < image.length; off += 256)
@@ -395,7 +395,7 @@ export function* frames(image) {
   yield [13, [0], 20000, "end"];
 }
 
-// thetapesuite_samples.build: the bank from items in order, each either kept ({name, n, root, loop, bars, rate, ckb, adpcm}:
+// theteypsuite_samples.build: the bank from items in order, each either kept ({name, n, root, loop, bars, rate, ckb, adpcm}:
 // read back) or new ({name, x, sr, loop (the file's), root, bars, rate: its own or null}); rate: for the new ones that
 // did not choose (null: auto, the highest of AUTO at which all fits). -> {img, chose}; throws TooLong.
 // cache (a Map) keeps each new item's samples at a rate between calls.

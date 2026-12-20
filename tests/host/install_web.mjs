@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-// The installer's steps for The Teyp Suite (app/web/install_app.js on app/web/samples/thetapesuite_samples.js, assembled as
+// The installer's steps for The Teyp Suite (app/web/install_app.js on app/web/samples/theteypsuite_samples.js, assembled as
 // tools/make_pages.py assembles them for fm1-base's web/installer.html APP) against a simulated FM-1 on a Web MIDI
 // shaped port, speaking app/samples.c's commands (PING 25, SINFO 15, READ 17, BEGIN 11, WRITE 12, HDR 16, END 13):
 //   1. an old The Teyp Suite's bank (version 2) with room: nothing asked; after, the user's samples first, kept byte for byte
@@ -14,7 +14,7 @@ import { readFileSync } from "node:fs";
 
 const PY = process.argv[2] || process.env.PYTHON || "python3";
 const strip = (src) => src.replace(/^export\s+/gm, "").replace(/^import .*?;\n/gm, "");
-const LIB = strip(readFileSync("app/web/samples/thetapesuite_samples.js", "utf8"));
+const LIB = strip(readFileSync("app/web/samples/theteypsuite_samples.js", "utf8"));
 const APP = new Function(LIB + "\n" + readFileSync("app/web/install_app.js", "utf8") + "\nreturn { before, after };")();
 const L = new Function(LIB + "\nreturn { BANK_HDR, BANK_SIZE, BLK, BLK_V2, HDR_USED, NFENT, E_FACTORY, userBank, " +
   "pack7, unpack7, crc32, parseHeader, keptOf, isFactory, sampleBytes };")();

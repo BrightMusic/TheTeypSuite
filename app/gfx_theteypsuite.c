@@ -17,7 +17,7 @@ typedef struct {               /* proportional, see tools/gen_font.py */
     const uint16_t *off;       /* byte offset of each glyph's nibbles */
     const uint8_t *data;
 } loom_font_t;
-#include "thetapesuite_font.h"
+#include "theteypsuite_font.h"
 
 #if defined PLAT_HOST && !defined PLAT_WEB
 #define GFX_AUDIT 1                                  /* the layout audit: LAYOUT lines on stdout (host.c counts them) */

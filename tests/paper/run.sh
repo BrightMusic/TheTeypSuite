@@ -1,7 +1,7 @@
 #!/bin/sh
 # Papier-Tests (tests/paper, 2026-12-13): sh tests/paper/run.sh (aus fm1-loom-main/)
 N=${NODE:-node}
-H=app/build/host/thetapesuite_host.js
+H=app/build/host/theteypsuite_host.js
 D=$(cd "$(dirname "$0")" && pwd)
 O=/c/tmp/paper_out; mkdir -p $O
 f=0; n=0

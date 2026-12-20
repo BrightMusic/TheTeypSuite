@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MPL-2.0
 // The Teyp Suite's sample bank as a section of the backup file (fm1-base's web/backup page, EXTRAS; tag "LSMP"): read back
 // through SMP_READ (17), written as the samples page writes it (BEGIN 11, WRITE 12, HDR 16, END 13; ERASE 14 for a
-// bank with no samples), app/samples.c. The section is the bank's image as tools/thetapesuite_samples.py backup / extract
+// bank with no samples), app/samples.c. The section is the bank's image as tools/theteypsuite_samples.py backup / extract
 // make it (the 2048-byte header, then the data; a header alone with a count of 0 for an empty bank), so
-// "thetapesuite_samples.py restore" takes the file too. tools/make_pages.py inlines it after app/web/samples/thetapesuite_samples.js,
+// "theteypsuite_samples.py restore" takes the file too. tools/make_pages.py inlines it after app/web/samples/theteypsuite_samples.js,
 // both inside one function that returns EXTRAS; tests/host/backup_web.mjs runs it against a simulated FM-1.
 const SB = [0x7D, 0x46, 0x4C];
 const SB_RC = { 1: "size or offset", 2: "erase", 3: "write", 4: "not begun", 5: "header", 6: "the data's check",

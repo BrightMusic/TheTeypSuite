@@ -1101,7 +1101,7 @@ static int32_t segs(int32_t x, int32_t y, const felucca_font_t *f, const char *s
 
 /* --------------------------------------------------------- the model --- */
 /* the bands, top to bottom: the header, the main band (a page's picture), the tag, the knobs, the hints (the
- * encoders' line, the footer). Large type (Setup > SEL > LARGE TYPE, gfx_thetapesuite.c loom_type) gives the header, the
+ * encoders' line, the footer). Large type (Setup > SEL > LARGE TYPE, gfx_theteypsuite.c loom_type) gives the header, the
  * tag and the knobs more room and the picture less; the hints stay where and as they are */
 typedef struct { int16_t hdr_h, main_y, main_h, tag_y, tag_h, knb_y, knb_h, enc_y, foot_y; } bands_t;
 static const bands_t BANDS[6] = {{24, 24, 120, 144, 14, 158, 50, 208, 224},
@@ -1182,7 +1182,7 @@ static const bands_t *band = &BANDS[0];
 #define KNB_H (band->knb_h)
 #define ENC_Y (band->enc_y)
 #define FOOT_Y (band->foot_y)
-#define LARGE (band == &BANDS[1] || band == &BANDS[2])   /* large type on (its faces there: gfx_thetapesuite.c lt_on) */
+#define LARGE (band == &BANDS[1] || band == &BANDS[2])   /* large type on (its faces there: gfx_theteypsuite.c lt_on) */
 #define TWO_ROWS (band == &BANDS[3])                 /* two rows of knobs (ENV's Filter) */
 #define TOOL_BAND (band == &BANDS[4])                /* the tape's tools' keys under the knobs */
 #define PIC_H (MAIN_H - 32)                          /* an engine's picture under its name (88 today) */
@@ -9727,11 +9727,11 @@ static void ink_follow(void)                         /* another track: its ink, 
                                                             ui.page == P_GFX ||
                                                             ui.page == P_SENDS ? 5
                                                           : 0) : 1];
-                                                     /* (large type: its faces there, gfx_thetapesuite.c; ENV's Filter: two
+                                                     /* (large type: its faces there, gfx_theteypsuite.c; ENV's Filter: two
                                                       * rows of knobs, but for a list or a card: they take the
                                                       * normal bands, a list two of MAIN_H at most) */
     theme = THEME_OF_PROJ();
-    for (int k = 0; k < 4; k++)                      /* (their shadow: gfx_thetapesuite.c loom_fx) */
+    for (int k = 0; k < 4; k++)                      /* (their shadow: gfx_theteypsuite.c loom_fx) */
         loom_ink[k] = KNOB_C[k];
     skeuo_on = theme == &THEMES[THEME_TEYP];
     cv_grain(SKEUO ? K_BG : 0);                      /* (teyp: the background's walnut grain) */

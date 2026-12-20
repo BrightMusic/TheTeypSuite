@@ -23,7 +23,7 @@
 #define APP_CANVAS_PX (240u * 136u)     /* the tallest band, the main one, is 240 x 120; 136: a big card's upper half
                                         * down to row 160, Debug's BUFFER double (pages.c big_pass_begin, 2026-11-21) */
 #define APP_SYS_TEXT                    /* fm1-base's own screens (crash, update, restore, calibration) in The Teyp Suite's faces:
-                                         * gfx_thetapesuite.c app_sys_*; fm1-base's are then not linked (18 KB) */
+                                         * gfx_theteypsuite.c app_sys_*; fm1-base's are then not linked (18 KB) */
 
 /* the store, all in the data area: the panel calibration (the platform's, where every fm1-base firmware keeps it),
  * the user presets at 0xDE000, then NPROJ project slots of PROJ_NOBJ objects each (the settings, then the LZ chunks
@@ -70,7 +70,7 @@ enum { OBJ_PANEL, OBJ_PRESETS, OBJ_PROJ0, OBJ_SSET = OBJ_PROJ0 + NPROJ * PROJ_NO
 
 /* backup and restore over USB (fm1-base's backup.c; base/tools/fm1_backup.py, base/web/backup): the user presets
  * and the three project slots, all or nothing. Not the user sample bank (raw flash, not store objects: its source is
- * the player's own WAVs, tools/thetapesuite_samples.py); a restore writes only the objects listed here, never its windows */
+ * the player's own WAVs, tools/theteypsuite_samples.py); a restore writes only the objects listed here, never its windows */
 #define APP_BACKUP_OBJS {OBJ_PRESETS, \
     OBJ_PROJ0 + 0, OBJ_PROJ0 + 1, OBJ_PROJ0 + 2, OBJ_PROJ0 + 3, OBJ_PROJ0 + 4, OBJ_PROJ0 + 5, OBJ_PROJ0 + 6, \
     OBJ_PROJ0 + 7, OBJ_PROJ0 + 8, OBJ_PROJ0 + 9, OBJ_PROJ0 + 10, OBJ_PROJ0 + 11, OBJ_PROJ0 + 12, OBJ_PROJ0 + 13, \
@@ -120,7 +120,7 @@ void app_host_ms(void);
 #endif
 
 /* The Teyp Suite's own platform extras, beyond fm1-base's plat.h (its second core too: fm1.toml cpu2 = true): on the FM-1 in
- * plat_thetapesuite.c (felucca-bsp's helpers), in the simulator in host.c */
+ * plat_theteypsuite.c (felucca-bsp's helpers), in the simulator in host.c */
 uint32_t plat_cpu_peak_pct(void);       /* the render's peak load since the last call, % */
 uint32_t plat_cycles(void);             /* a cycle counter for the profiler (ISR) */
 int plat_store_load_prev(uint32_t obj, void *dst, uint32_t max);   /* the copy before the current one (a torn stream) */

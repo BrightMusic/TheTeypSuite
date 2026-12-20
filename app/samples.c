@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MPL-2.0
  * Copyright (C) 2026 Charles Vestal */
-/* The Teyp Suite's user sample bank over USB-MIDI SysEx (tools/thetapesuite_samples.py): F0 7D 46 4C cmd args.. F7, the
+/* The Teyp Suite's user sample bank over USB-MIDI SysEx (tools/theteypsuite_samples.py): F0 7D 46 4C cmd args.. F7, the
  * the framing X0X's and Felucca's editors also speak, 7-bit bytes, data packed 7 to 8 (a byte of high bits, then up
  * to seven bytes).
  * One bank (slot 0), 216 KB over three flash windows (dsp/sample.h SMP_REG*); an offset is virtual, through the

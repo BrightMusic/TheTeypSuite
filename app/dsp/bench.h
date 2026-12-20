@@ -10,7 +10,7 @@
 #pragma once
 #include <stdint.h>
 #ifndef XY_BENCH
-#include "thetapesuite_build.h"                 /* XY_BENCH (tools/gen_build.py; the host's bench defines it itself) */
+#include "theteypsuite_build.h"                 /* XY_BENCH (tools/gen_build.py; the host's bench defines it itself) */
 #endif
 
 #define BENCH_N 256                     /* samples a run (a block) */

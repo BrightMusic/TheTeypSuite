@@ -26,19 +26,19 @@ run() {
         FAIL=1
     fi
 }
-# the factory samples as WAVs, and a user bank from two of them (one at 16 kHz), as tools/thetapesuite_samples.py would
+# the factory samples as WAVs, and a user bank from two of them (one at 16 kHz), as tools/theteypsuite_samples.py would
 # upload it: its image (tests/scenarios/samples.xy and slice.xy load it) and its SysEx frames (upload.xy plays them
 # through samples.c); the bank tool's own tests (layout over the windows, rates, bounds)
 "$PY" tools/gen_samples.py build/gen/samples.h build/gen/wav >/dev/null
-run sample-bank sh -c "'$PY' tools/thetapesuite_samples.py build build/gen/user_bank.bin 'piano two=build/gen/wav/piano.wav:60%16k' \
-    'sweep two=build/gen/wav/sweep.wav:57' && '$PY' tools/thetapesuite_samples.py syx build/gen/user_bank.syx \
+run sample-bank sh -c "'$PY' tools/theteypsuite_samples.py build build/gen/user_bank.bin 'piano two=build/gen/wav/piano.wav:60%16k' \
+    'sweep two=build/gen/wav/sweep.wav:57' && '$PY' tools/theteypsuite_samples.py syx build/gen/user_bank.syx \
     'piano two=build/gen/wav/piano.wav:60%16k' 'sweep two=build/gen/wav/sweep.wav:57'"
 run bank-tool "$PY" tests/host/bank_test.py
 # the units' own tests, written beside them (their WAVs in build/host/)
 for t in synth braids drumline fx tape factory; do
     run "$t" sh "tests/host/${t}_test.sh"
 done
-if command -v node >/dev/null 2>&1; then           # the samples page's bank against thetapesuite_samples.py's
+if command -v node >/dev/null 2>&1; then           # the samples page's bank against theteypsuite_samples.py's
     run samples-web node tests/host/samples_web.mjs "$PY"
     # the backup page's sample section (app/web/backup/extras.js) against a simulated FM-1 and the command line
     run backup-web node tests/host/backup_web.mjs "$PY"
@@ -53,19 +53,19 @@ else
     echo "  skip dsp-hash (no reference: tests/host/dsp_hash.sh save, before a change)"
 fi
 # the update path, against The Teyp Suite's package (fm1-base's tests; ./build.sh first)
-if [ -f $B/thetapesuite.fwsc ]; then
-    run ota-entry sh -c "$CC -w -o $OUT/ota_test base/tests/ota_test.c && $OUT/ota_test $B/thetapesuite.fwsc"
-    run update-loader sh -c "head -c 200000 $B/thetapesuite.bin > $OUT/old_app.bin && \
+if [ -f $B/theteypsuite.fwsc ]; then
+    run ota-entry sh -c "$CC -w -o $OUT/ota_test base/tests/ota_test.c && $OUT/ota_test $B/theteypsuite.fwsc"
+    run update-loader sh -c "head -c 200000 $B/theteypsuite.bin > $OUT/old_app.bin && \
         $PY base/tools/fm1pkg_make.py $OUT/old_app.bin $B/loader/ota.bin $OUT/old.fwsc >/dev/null && \
-        $CC -w -o $OUT/ldr_test base/tests/ldr_test.c && $OUT/ldr_test $OUT/old.fwsc $B/thetapesuite.fwsc"
+        $CC -w -o $OUT/ldr_test base/tests/ldr_test.c && $OUT/ldr_test $OUT/old.fwsc $B/theteypsuite.fwsc"
 else
-    echo "  skip update path (no $B/thetapesuite.fwsc: ./build.sh)"
+    echo "  skip update path (no $B/theteypsuite.fwsc: ./build.sh)"
 fi
 run host-build sh build.sh --host
 run lookahead sh tests/host/lookahead_test.sh    # (needs the simulator just built)
 # a bank image larger than the bank's windows is refused by the simulator's loader (as the tool and the FM-1 refuse it)
 run bank-too-big sh -c "mkdir -p $OUT/big && head -c 221185 /dev/zero > $OUT/big.bin && \
-    printf 'samples $OUT/big.bin\n' > $OUT/big.xy && ! $B/host/thetapesuite_host $OUT/big.xy $OUT/big > $OUT/big.out 2>&1 && \
+    printf 'samples $OUT/big.bin\n' > $OUT/big.xy && ! $B/host/theteypsuite_host $OUT/big.xy $OUT/big > $OUT/big.out 2>&1 && \
     grep -q 'larger than' $OUT/big.out"
 if command -v emcc >/dev/null 2>&1 && command -v node >/dev/null 2>&1; then   # the browser build, when it can be built
     run emu sh -c "sh build.sh --web >/dev/null && node tests/host/emu_test.mjs $B/emu/app.wasm"
@@ -77,18 +77,18 @@ fi
 for s in tests/scenarios/*.xy; do
     n=$(basename "$s" .xy)
     rm -rf "$B/scenarios/$n" && mkdir -p "$B/scenarios/$n"
-    run "scenario-$n" $B/host/thetapesuite_host "$s" "$B/scenarios/$n"
+    run "scenario-$n" $B/host/theteypsuite_host "$s" "$B/scenarios/$n"
 done
 # the USB audio input's ten channels as usbtracks.xy recorded them: the tracks in their own, at their level, before their pan
 run usb-channels "$PY" tests/usbtracks_check.py "$B/scenarios/usbtracks"
 # every page, engine and type, through the layout audit (tools/layout_sweep.py)
 "$PY" tools/layout_sweep.py build/gen/layout_sweep.xy
 rm -rf "$B/scenarios/layout_sweep" && mkdir -p "$B/scenarios/layout_sweep"
-run layout-sweep $B/host/thetapesuite_host build/gen/layout_sweep.xy "$B/scenarios/layout_sweep"
+run layout-sweep $B/host/theteypsuite_host build/gen/layout_sweep.xy "$B/scenarios/layout_sweep"
 # the same in large type (Setup > SEL > LARGE TYPE: its faces from the resource region, built in here)
 "$PY" -c "import sys; s = open(sys.argv[1]).read(); open(sys.argv[2], 'w').write(s.replace('wait 300\\n', 'wait 300\\nlarge 1\\n', 1))" \
     build/gen/layout_sweep.xy build/gen/layout_sweep_large.xy
 rm -rf "$B/scenarios/layout_sweep_large" && mkdir -p "$B/scenarios/layout_sweep_large"
-run layout-sweep-large $B/host/thetapesuite_host build/gen/layout_sweep_large.xy "$B/scenarios/layout_sweep_large"
+run layout-sweep-large $B/host/theteypsuite_host build/gen/layout_sweep_large.xy "$B/scenarios/layout_sweep_large"
 [ $FAIL -eq 0 ] && echo "all tests passed" || echo "TESTS FAILED"
 exit $FAIL

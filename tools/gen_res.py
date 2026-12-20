@@ -3,7 +3,7 @@
 """The Teyp Suite's resource region (fm1-base's device/res.c; fm1.toml resources): what the firmware keeps out of its image,
 written by the installer after an update and read in place. Its sections:
   N9S1  the 909 cymbals' samples (tools/gen_909res.py: dsp/d909.c reads them)
-  LFT1  the large type faces (tools/gen_font.py LARGE, blob: app/gfx_thetapesuite.c loom_large_load)
+  LFT1  the large type faces (tools/gen_font.py LARGE, blob: app/gfx_theteypsuite.c loom_large_load)
 The payload (little-endian): u32 magic "LRS1", u16 count, u16 0; count entries of u32 tag, u32 offset (from the
 payload's start), u32 length; the sections, each 4-aligned. Deterministic: the same bytes every run.
 

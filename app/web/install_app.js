@@ -3,7 +3,7 @@
 // drums, the instruments, the sweep, the vinyl) live in the user sample bank, marked as the factory set's, after the
 // user's samples. Before writing: the bank read from The Teyp Suite running (if one is), and whether the factory set fits
 // beside it; if not, asked: the user's samples made smaller to fit (makeRoom), the install without the set, or
-// nothing. After: the set added, the bank sent. tools/make_pages.py inlines app/web/samples/thetapesuite_samples.js before this
+// nothing. After: the set added, the bank sent. tools/make_pages.py inlines app/web/samples/theteypsuite_samples.js before this
 // and wraps both into one expression: ({ before, after }).
 
 const FACTORY_URL = "../samples/factory.bin";

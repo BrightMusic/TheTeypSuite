@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Charles Vestal
 """The Teyp Suite's sample helpers, shared by tools/gen_samples.py (the factory bank compiled into the image) and
-tools/thetapesuite_samples.py (the user bank, uploaded over USB): WAV reading, resampling, IMA ADPCM with
+tools/theteypsuite_samples.py (the user bank, uploaded over USB): WAV reading, resampling, IMA ADPCM with
 checkpoints, and the user bank's layout (app/dsp/sample.h).
 
 A sample is mono IMA ADPCM, 4 bits a sample, the low nibble first, from predictor 0 / index 0: the factory's at
