@@ -99,7 +99,7 @@ jobs:
         fi
         set +u; source "$RUNNER_TEMP/emsdk/emsdk_env.sh"; set -u
         sh tests/ci.sh
-      packages: build/release-assets/*
+      packages: build/release-assets/*.fwsc   # (only the firmware on the release page: the user's wish, 2026-12-20)
 
   verify:
     needs: firmware

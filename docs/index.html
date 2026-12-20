@@ -28,6 +28,12 @@
   h1, h2 { font-weight: 800; letter-spacing: .01em; line-height: 1.05; text-align: center; }
   h1 { font-size: clamp(28px, 6vh, 64px); }
   h2 { font-size: clamp(24px, 5vh, 52px); }
+  .keys { display: flex; justify-content: center; align-items: center; gap: 1.2vh; }
+  .key { display: inline-block; min-width: 2.6em; padding: .35em .5em .3em; border-radius: .28em; font-size: clamp(18px, 3.6vh, 38px);
+    font-weight: 800; letter-spacing: .04em; color: #ece4d4; text-align: center; line-height: 1;
+    background: linear-gradient(#5a5652, #3b3835); border: 1px solid #222; box-shadow: 0 .12em 0 #1a1918, 0 .2em .4em rgba(0,0,0,.45),
+    inset 0 1px 0 rgba(255,255,255,.18); }
+  .keys .plus { font-size: clamp(18px, 3.6vh, 38px); font-weight: 800; color: var(--dim); }
   .sub { color: var(--dim); font-size: clamp(14px, 2.4vh, 24px); margin-top: .6vh; text-align: center; }
   ul { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: .8vh 1.2vw;
     margin: 2.2vh 0 2.4vh; max-width: 1200px; }
@@ -74,7 +80,7 @@
 </section>
 
 <section class="slide">
-  <h2>HOME + EDIT</h2>
+  <h2 class="keys" aria-label="HOME + EDIT"><span class="key">HOME</span><span class="plus">+</span><span class="key">EDIT</span></h2>
   <p class="sub">The tape</p>
   <ul>
     <li><b>Record</b> onto five tapes, in loops or straight through</li>
@@ -93,7 +99,7 @@
 </section>
 
 <section class="slide">
-  <h2>SAVE + SEL</h2>
+  <h2 class="keys" aria-label="SAVE + SEL"><span class="key">SAVE</span><span class="plus">+</span><span class="key">SEL</span></h2>
   <p class="sub">Songs and samples</p>
   <ul>
     <li><b>Three songs</b> on the device</li>
@@ -111,7 +117,7 @@
 </section>
 
 <section class="slide">
-  <h2>ARP</h2>
+  <h2 class="keys" aria-label="ARP"><span class="key">ARP</span></h2>
   <p class="sub">Play</p>
   <ul>
     <li><b>Scale</b> on the white keys</li>
@@ -126,7 +132,7 @@
 </section>
 
 <section class="slide">
-  <h2>SEQ</h2>
+  <h2 class="keys" aria-label="SEQ"><span class="key">SEQ</span></h2>
   <p class="sub">Sequencer</p>
   <ul>
     <li><b>Melodic</b> steps with note length</li>
@@ -138,7 +144,7 @@
 </section>
 
 <section class="slide">
-  <h2>FX + LFO</h2>
+  <h2 class="keys" aria-label="FX + LFO"><span class="key">FX</span><span class="plus">+</span><span class="key">LFO</span></h2>
   <p class="sub">Effects</p>
   <ul>
     <li><b>Sends</b> per tape</li>
@@ -155,7 +161,7 @@
 </section>
 
 <section class="slide">
-  <h2>LFO</h2>
+  <h2 class="keys" aria-label="LFO"><span class="key">LFO</span></h2>
   <p class="sub">The whole song</p>
   <ul>
     <li><b>Delay</b>, chorus, flanger</li>
@@ -173,7 +179,7 @@
 </section>
 
 <section class="slide">
-  <h2>ENV</h2>
+  <h2 class="keys" aria-label="ENV"><span class="key">ENV</span></h2>
   <p class="sub">Envelope and filter</p>
   <ul>
     <li><b>Envelope</b> per tape</li>
@@ -186,7 +192,7 @@
 </section>
 
 <section class="slide">
-  <h2>GLO</h2>
+  <h2 class="keys" aria-label="GLO"><span class="key">GLO</span></h2>
   <p class="sub">Song and device</p>
   <ul>
     <li><b>Scene Remix:</b> your song in a new order</li>

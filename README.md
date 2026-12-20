@@ -4,7 +4,7 @@ A small tape studio for the M-VAVE FM-1 – free, open-source firmware.
 
 **Website:** <https://brightmusic.github.io/TheTeypSuite/>
 
-## HOME + EDIT – The tape
+## <kbd>HOME</kbd> + <kbd>EDIT</kbd> – The tape
 
 <table>
 <tr><td><img src="docs/site/tape.png" width="240" alt="Tape"></td><td><b>Tape</b><br>Five tapes instead of patterns. Letters mark the scenes.</td></tr>
@@ -14,7 +14,7 @@ A small tape studio for the M-VAVE FM-1 – free, open-source firmware.
 <tr><td><img src="docs/site/punch-in.png" width="240" alt="Punch-in"></td><td><b>Punch-in</b><br>Effects on the keys, played live.</td></tr>
 </table>
 
-## SAVE + SEL – Songs and samples
+## <kbd>SAVE</kbd> + <kbd>SEL</kbd> – Songs and samples
 
 <table>
 <tr><td><img src="docs/site/projects.png" width="240" alt="Save"></td><td><b>Save</b><br>Three songs on the device.</td></tr>
@@ -24,7 +24,7 @@ A small tape studio for the M-VAVE FM-1 – free, open-source firmware.
 <tr><td><img src="docs/site/sample-parameters.png" width="240" alt="Sample Parameters"></td><td><b>Sample Parameters</b><br>One-shot, loop, ping-pong, warp; start and end per key.</td></tr>
 </table>
 
-## ARP – Play
+## <kbd>ARP</kbd> – Play
 
 <table>
 <tr><td><img src="docs/site/scale.png" width="240" alt="Scale"></td><td><b>Scale</b><br>The white keys play the scale.</td></tr>
@@ -32,13 +32,13 @@ A small tape studio for the M-VAVE FM-1 – free, open-source firmware.
 <tr><td><img src="docs/site/chords.png" width="240" alt="Chords"></td><td><b>Chords</b><br>One key, a whole chord, with strum.</td></tr>
 </table>
 
-## SEQ – Sequencer
+## <kbd>SEQ</kbd> – Sequencer
 
 <table>
 <tr><td><img src="docs/site/sequencer.png" width="240" alt="Sequencer"></td><td><b>Sequencer</b><br>Melodic steps, or a pattern mix with ratchets.</td></tr>
 </table>
 
-## FX + LFO – Effects
+## <kbd>FX</kbd> + <kbd>LFO</kbd> – Effects
 
 <table>
 <tr><td><img src="docs/site/fx-sends.png" width="240" alt="FX Sends"></td><td><b>FX Sends</b><br>How much of a tape goes to each effect.</td></tr>
@@ -47,7 +47,7 @@ A small tape studio for the M-VAVE FM-1 – free, open-source firmware.
 <tr><td><img src="docs/site/master-out.png" width="240" alt="Master out"></td><td><b>Master out</b><br>Compressor and pump.</td></tr>
 </table>
 
-## LFO – The whole song
+## <kbd>LFO</kbd> – The whole song
 
 <table>
 <tr><td><img src="docs/site/fx1.png" width="240" alt="FX I"></td><td><b>FX I</b><br>Delay, chorus or flanger.</td></tr>
@@ -57,14 +57,14 @@ A small tape studio for the M-VAVE FM-1 – free, open-source firmware.
 <tr><td><img src="docs/site/mix.png" width="240" alt="Mix"></td><td><b>Mix</b><br>Level and pan per tape.</td></tr>
 </table>
 
-## ENV – Envelope and filter
+## <kbd>ENV</kbd> – Envelope and filter
 
 <table>
 <tr><td><img src="docs/site/amplitude.png" width="240" alt="Amplitude"></td><td><b>Amplitude</b><br>Attack, decay, sustain, release.</td></tr>
 <tr><td><img src="docs/site/filter.png" width="240" alt="Filter"></td><td><b>Filter</b><br>Low cut and high cut.</td></tr>
 </table>
 
-## GLO – Song and device
+## <kbd>GLO</kbd> – Song and device
 
 <table>
 <tr><td><img src="docs/site/scene-remix.png" width="240" alt="Scene Remix"></td><td><b>Scene Remix</b><br>Chain the song's scenes in any order.</td></tr>
