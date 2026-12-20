@@ -1,23 +1,37 @@
 # The Teyp Suite for the M-VAVE FM-1
 
-The Teyp Suite turns the M-VAVE FM-1 into a small tape-based studio, in the spirit of the OP-1: five tapes instead of
-patterns. Record onto a tape, then split, glue, lift, drop and erase pieces of it on bar lines, chain scenes, capture
-what you just played, and sample through USB-C.
+A small tape studio for the M-VAVE FM-1 – free, open-source firmware.
 
-Website: <https://brightmusic.github.io/TheTeypSuite/>
+**Website:** <https://brightmusic.github.io/TheTeypSuite/>
 
-It is built on
-[fm1-base](https://github.com/charlesvestal/fm1-base) and [felucca-bsp](https://github.com/hugelton/felucca-bsp), from
-[Felucca](https://github.com/hugelton/Felucca) by Leo Kuroshita (Hügelton Instruments). All credits are below and in `LICENSING.md`.
+<table>
+<tr><td><img src="docs/site/tape.png" width="240" alt="Tape"></td><td><b>Tape</b><br>Five tapes instead of patterns. Record, loop, overdub; letters mark the scenes.</td></tr>
+<tr><td><img src="docs/site/tape-tools.png" width="240" alt="Tape Tools"></td><td><b>Tape Tools</b><br>Split, glue, lift, drop, erase and insert bars – with undo.</td></tr>
+<tr><td><img src="docs/site/scene-remix.png" width="240" alt="Scene Remix"></td><td><b>Scene Remix</b><br>Play the scenes of your song in a new order.</td></tr>
+<tr><td><img src="docs/site/quantization.png" width="240" alt="Quantization"></td><td><b>Quantization</b><br>Per tape, 1/4 to 1/16. The notes stay as you played them.</td></tr>
+<tr><td><img src="docs/site/preset.png" width="240" alt="Preset"></td><td><b>Preset</b><br>Pick a category, then a sound.</td></tr>
+<tr><td><img src="docs/site/combination.png" width="240" alt="Combination"></td><td><b>Combination</b><br>The engine and model behind a sound. Turn the heart to keep it as a favourite.</td></tr>
+<tr><td><img src="docs/site/adjust.png" width="240" alt="Adjust"></td><td><b>Adjust</b><br>Four knobs per engine, each with its own picture.</td></tr>
+<tr><td><img src="docs/site/drumkit.png" width="240" alt="Drum kits"></td><td><b>Drum kits</b><br>Eight kits, one sound per white key. The dice shuffles a key.</td></tr>
+<tr><td><img src="docs/site/scale.png" width="240" alt="Scale"></td><td><b>Scale</b><br>The white keys play the scale – no wrong notes.</td></tr>
+<tr><td><img src="docs/site/chords.png" width="240" alt="Chords"></td><td><b>Chords</b><br>One key, a whole chord, with strum.</td></tr>
+<tr><td><img src="docs/site/arpeggiator.png" width="240" alt="Arpeggiator"></td><td><b>Arpeggiator</b><br>Pattern, range and rate.</td></tr>
+<tr><td><img src="docs/site/sequencer.png" width="240" alt="Sequencer"></td><td><b>Sequencer</b><br>Melodic steps, or a pattern mix with ratchets.</td></tr>
+<tr><td><img src="docs/site/tempo.png" width="240" alt="Tempo"></td><td><b>Tempo</b><br>Tap tempo, time signature and metronome.</td></tr>
+<tr><td><img src="docs/site/sample-recorder.png" width="240" alt="Sample Recorder"></td><td><b>Sample Recorder</b><br>Record from a phone or PC over USB-C, then trim.</td></tr>
+<tr><td><img src="docs/site/sample-kit.png" width="240" alt="Sample Kit"></td><td><b>Sample Kit</b><br>Your samples on the keys, each at its own pitch.</td></tr>
+<tr><td><img src="docs/site/sample-parameters.png" width="240" alt="Sample Parameters"></td><td><b>Sample Parameters</b><br>One-shot, loop, reverse, ping-pong or warp, start and end per key.</td></tr>
+<tr><td><img src="docs/site/filter.png" width="240" alt="Filter"></td><td><b>Filter</b><br>Low cut and high cut per tape.</td></tr>
+<tr><td><img src="docs/site/character.png" width="240" alt="Character"></td><td><b>Character</b><br>Drive or fold.</td></tr>
+<tr><td><img src="docs/site/fx2.png" width="240" alt="FX II"></td><td><b>FX II</b><br>Lush or studio reverb.</td></tr>
+<tr><td><img src="docs/site/master-lfo.png" width="240" alt="Master LFO"></td><td><b>Master LFO</b><br>Vibrato, tremolo, swell, filter or pan over the whole song.</td></tr>
+</table>
 
-Installing is at your own risk. The M-VAVE firmware can be put back with M-VAVE's or fm1-base's installer.
+## Install
 
-## Building and testing
-
-The Teyp Suite is an app (`app/`) on fm1-base (`base/`, with felucca-bsp in `base/bsp`; included here as files, with this firmware's changes). See `BUILDING.md`.
-`tests/run_tests.sh` runs everything on the host, silently (the audio goes to WAV files). `LICENSING.md` says
-where the code comes from. The Teyp Suite is GPL-3.0-only as a whole (`COPYING`), for its fm6 engine and 909 models; most of its files are
-MPL-2.0 (`LICENSE`), each on its own.
+Hold OCT− and OCT+ for 5 seconds (update mode), then `python3 base/tools/fm1_install.py thetapesuite.fwsc`. At your own
+risk; M-VAVE's firmware can be put back. Building: `BUILDING.md`. Licence: GPL-3.0 as a whole (`COPYING`), most files
+MPL-2.0 (`LICENSE`); where the code comes from: `LICENSING.md`.
 
 ## Credits
 

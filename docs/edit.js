@@ -1,11 +1,7 @@
 /* The site's edit mode (index.html?edit): texts editable in place, bullets and screenshots added, moved, deleted,
  * SAVE downloads the edited index.html. Nothing here reaches the published page: SAVE strips it again. */
 (() => {
-  const IMGS = ['splash', 'tape', 'tape-tools', 'scene-remix', 'quantization', 'tempo', 'projects', 'preset',
-    'combination', 'adjust-knit', 'adjust-rayon', 'adjust-jacquard', 'adjust-bellows', 'adjust-cane', 'adjust-voile',
-    'adjust-oriental', 'drumkit', 'drumkit-adjust', 'polyphony', 'scale', 'chords', 'arpeggiator', 'sample-recorder',
-    'sample-kit', 'sample-parameters', 'kit-amplitude', 'amplitude', 'filter', 'fx-sends', 'character', 'fx1', 'fx2',
-    'background-noise', 'master-lfo', 'master-eq', 'master-out', 'mix', 'tuning', 'system', 'pitch-bend'];
+  const IMGS = ['tape', 'tape-tools', 'scene-remix', 'quantization', 'projects', 'preset', 'combination', 'adjust', 'drumkit', 'polyphony', 'scale', 'chords', 'arpeggiator', 'sequencer', 'tempo', 'sample-recorder', 'sample-kit', 'sample-parameters', 'amplitude', 'filter', 'fx-sends', 'character', 'fx1', 'fx2', 'background-noise', 'master-lfo', 'master-eq', 'mix', 'splash'];
   const css = document.createElement('style');
   css.id = 'ed-css';
   css.textContent = `

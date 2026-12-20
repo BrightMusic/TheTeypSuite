@@ -102,8 +102,8 @@ void app_init(void)
     engine_set_core2(plat_cpu2_run, plat_cpu2_wait);
 #endif
 #if FM1B_USB_HOST
-    plat_usb_host(1), usb_want = 1, usb_quiet = 1;              /* (every start MIDI, the keyboard's port; System Settings turns it
-                                                  * to the computer, for an update too: the user 2026-12-13) */
+    usb_want = 0;                                /* (every start the computer's, the driver's own start: the user
+                                                  * 2026-12-20; MIDI turns it to a keyboard's, not saved) */
 #endif
 }
 
