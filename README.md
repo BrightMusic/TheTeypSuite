@@ -76,9 +76,12 @@ A small tape studio for the M-VAVE FM-1 – free, open-source firmware.
 
 ## Install
 
-Hold OCT− and OCT+ for 5 seconds (update mode), then `python3 base/tools/fm1_install.py theteypsuite.fwsc`. At your own
-risk; M-VAVE's firmware can be put back. Building: `BUILDING.md`. Licence: GPL-3.0 as a whole (`COPYING`), most files
-MPL-2.0 (`LICENSE`); where the code comes from: `LICENSING.md`.
+1. Download [M-Flasher](https://github.com/jvitkauskas/m-flasher) for your Mac or PC.
+2. Download `theteypsuite-X.Y.fwsc` from the [latest release](https://github.com/BrightMusic/TheTeypSuite/releases/latest),
+   connect the FM-1 with a USB data cable, and flash it with M-Flasher (Flash firmware).
+
+At your own risk; M-VAVE's firmware can be put back the same way. Building: `BUILDING.md`. Licence: GPL-3.0 as a whole
+(`COPYING`), most files MPL-2.0 (`LICENSE`); where the code comes from: `LICENSING.md`.
 
 ## Credits
 
