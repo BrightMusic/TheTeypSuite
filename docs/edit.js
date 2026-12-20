@@ -1,7 +1,7 @@
 /* The site's edit mode (index.html?edit): texts editable in place, bullets and screenshots added, moved, deleted,
  * SAVE downloads the edited index.html. Nothing here reaches the published page: SAVE strips it again. */
 (() => {
-  const IMGS = ['tape', 'tape-tools', 'scene-remix', 'quantization', 'projects', 'preset', 'combination', 'adjust', 'drumkit', 'polyphony', 'scale', 'chords', 'arpeggiator', 'sequencer', 'tempo', 'sample-recorder', 'sample-kit', 'sample-parameters', 'amplitude', 'filter', 'fx-sends', 'character', 'fx1', 'fx2', 'background-noise', 'master-lfo', 'master-eq', 'mix', 'splash'];
+  const IMGS = ['splash', 'tape', 'tape-loop', 'tape-tools', 'tape-tools-all', 'punch-in', 'projects', 'sample-recorder', 'sample-kit-preset', 'sample-kit', 'sample-parameters', 'scale', 'arpeggiator', 'chords', 'sequencer', 'fx-sends', 'character', 'background-noise', 'master-out', 'fx1', 'fx2', 'master-lfo', 'master-eq', 'mix', 'amplitude', 'filter', 'scene-remix', 'tempo', 'tuning', 'pitch-bend', 'system'];
   const css = document.createElement('style');
   css.id = 'ed-css';
   css.textContent = `
